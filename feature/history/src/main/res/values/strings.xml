@@ -23,4 +23,5 @@
     <string name="control_today">Today</string>
     <string name="control_yesterday">Yesterday</string>
     <string name="control_body_description">Body map with the injections of the period. Tap a point to see when it was used.</string>
+    <string name="control_edit">Fix or delete</string>
 </resources>

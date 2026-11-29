@@ -23,4 +23,5 @@
     <string name="control_today">Hoy</string>
     <string name="control_yesterday">Ayer</string>
     <string name="control_body_description">Mapa del cuerpo con los pinchazos del periodo. Toca un punto para ver cuándo se usó.</string>
+    <string name="control_edit">Corregir o borrar</string>
 </resources>

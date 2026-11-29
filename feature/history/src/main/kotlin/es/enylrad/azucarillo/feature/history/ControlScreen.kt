@@ -1,6 +1,19 @@
 package es.enylrad.azucarillo.feature.history
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +81,9 @@ private fun ControlContent(
     onSiteClick: (Site) -> Unit,
 ) {
     AppAccent(AzAccent.Brand)
+    // The injection open in the editor; any history row opens it, to fix or delete it.
+    var editing by rememberSaveable { mutableStateOf<Long?>(null) }
+    val onEdit: (Injection) -> Unit = { editing = it.id }
     AzScreen(
         title = stringResource(R.string.control_title),
         onBack = onBack,
@@ -102,7 +118,7 @@ private fun ControlContent(
                 }
             }
         }
-        SelectedSite(state, Modifier.azEntrance(2))
+        SelectedSite(state, onEdit, Modifier.azEntrance(2))
         Zone.entries.forEachIndexed { index, zone ->
             ZoneTemplates(zone, state, marks, onSiteClick, Modifier.azEntrance(3 + index))
         }
@@ -110,8 +126,9 @@ private fun ControlContent(
         if (state.injections.isEmpty()) {
             AzText(stringResource(R.string.control_empty), color = AzucarilloTheme.colors.textSecondary, modifier = Modifier.azEntrance(7))
         }
-        state.byDay.forEach { (day, list) -> DayCard(day, state.today, list) }
+        state.byDay.forEach { (day, list) -> DayCard(day, state.today, list, onEdit) }
     }
+    editing?.let { id -> InjectionEditor(injectionId = id, onDismiss = { editing = null }) }
 }
 
 /** Colors each site by how recently it was used in the period, with its use count. */
@@ -159,7 +176,7 @@ private fun Legend() {
 
 /** Details of the tapped site: how many times and when it was used in the period. */
 @Composable
-private fun SelectedSite(state: ControlUiState, modifier: Modifier = Modifier) {
+private fun SelectedSite(state: ControlUiState, onEdit: (Injection) -> Unit, modifier: Modifier = Modifier) {
     AnimatedVisibility(visible = state.selected != null, modifier = modifier) {
         val site = state.selected ?: return@AnimatedVisibility
         val list = state.selectedInjections
@@ -171,10 +188,13 @@ private fun SelectedSite(state: ControlUiState, modifier: Modifier = Modifier) {
                 color = AzucarilloTheme.colors.textSecondary,
             )
             list.take(MAX_SITE_ROWS).forEach { injection ->
-                AzText(
-                    stringResource(R.string.control_site_row, dayLabel(injection.day, state.today), injection.at.format(TIME), stringResource(injection.meal.nameRes)),
-                    style = AzucarilloTheme.typography.bodySmall,
-                )
+                EditableRow(onClick = { onEdit(injection) }) {
+                    AzText(
+                        stringResource(R.string.control_site_row, dayLabel(injection.day, state.today), injection.at.format(TIME), stringResource(injection.meal.nameRes)),
+                        style = AzucarilloTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -204,12 +224,12 @@ private fun ZoneTemplates(zone: Zone, state: ControlUiState, marks: (Site) -> Si
 }
 
 @Composable
-private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection>) {
+private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection>, onEdit: (Injection) -> Unit) {
     AzCard(Modifier.fillMaxWidth()) {
         AzText(dayLabel(day, today), style = AzucarilloTheme.typography.title)
         injections.forEach { injection ->
             val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EditableRow(onClick = { onEdit(injection) }) {
                 AzText(injection.at.format(TIME), style = AzucarilloTheme.typography.numeric, color = accent.main)
                 Column(Modifier.weight(1f)) {
                     AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
@@ -217,6 +237,24 @@ private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection
                 }
             }
         }
+    }
+}
+
+/** A history row that opens its injection in the editor, with a pencil to say so. */
+@Composable
+private fun EditableRow(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale(interaction, 0.98f)
+            .clickable(interaction, indication = null, role = Role.Button, onClickLabel = stringResource(R.string.control_edit), onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        content()
+        AzIcon(Icons.Rounded.Edit, contentDescription = null, tint = AzucarilloTheme.colors.textMuted, size = 18.dp)
     }
 }
 

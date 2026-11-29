@@ -41,6 +41,8 @@ internal data class HomeUiState(
     val justMarked: InjectionReceipt? = null,
     /** Changes on every marked injection, to fire the celebration. */
     val celebration: Int = 0,
+    /** The recorded injection open in the editor, if any. */
+    val editing: Long? = null,
 ) {
     val nextSite: Site? get() = next[zone]
     val allDoneToday: Boolean get() = mealsDoneToday.containsAll(Meal.entries)
@@ -51,7 +53,12 @@ internal class HomeViewModel @Inject constructor(
     private val repository: RotationRepository,
 ) : ViewModel() {
 
-    private data class Local(val meal: Meal? = null, val justMarked: InjectionReceipt? = null, val celebration: Int = 0)
+    private data class Local(
+        val meal: Meal? = null,
+        val justMarked: InjectionReceipt? = null,
+        val celebration: Int = 0,
+        val editing: Long? = null,
+    )
 
     private val local = MutableStateFlow(Local())
 
@@ -81,6 +88,7 @@ internal class HomeViewModel @Inject constructor(
             todayInjections = todays,
             justMarked = local.justMarked,
             celebration = local.celebration,
+            editing = local.editing,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -88,8 +96,22 @@ internal class HomeViewModel @Inject constructor(
         viewModelScope.launch { repository.selectZone(zone) }
     }
 
+    /**
+     * A meal still to do becomes the one the next injection is for; a meal already done opens its
+     * injection (the latest, if there are several) to correct it.
+     */
     fun onMealSelected(meal: Meal) {
-        local.update { it.copy(meal = meal) }
+        val recorded = state.value.todayInjections.firstOrNull { it.meal == meal }
+        if (recorded != null) {
+            // An edit makes the pending undo stale: it would put back the old cursor.
+            local.update { it.copy(editing = recorded.id, justMarked = null) }
+        } else {
+            local.update { it.copy(meal = meal) }
+        }
+    }
+
+    fun onEditorClosed() {
+        local.update { it.copy(editing = null) }
     }
 
     fun onInjected() {

@@ -82,6 +82,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.feature.editor.InjectionEditor
 
 @Composable
 internal fun HomeScreen(
@@ -98,6 +99,7 @@ internal fun HomeScreen(
         onInjected = viewModel::onInjected,
         onUndo = viewModel::onUndo,
         onToastDismissed = viewModel::onToastDismissed,
+        onEditorClosed = viewModel::onEditorClosed,
         onOpenSettings = onOpenSettings,
         onOpenControl = onOpenControl,
         onOpenSites = onOpenSites,
@@ -112,6 +114,7 @@ private fun HomeContent(
     onInjected: () -> Unit,
     onUndo: () -> Unit,
     onToastDismissed: () -> Unit,
+    onEditorClosed: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenControl: () -> Unit,
     onOpenSites: () -> Unit,
@@ -142,6 +145,7 @@ private fun HomeContent(
         }
         Confetti(trigger = state.celebration.takeIf { it > 0 })
     }
+    state.editing?.let { id -> InjectionEditor(injectionId = id, onDismiss = onEditorClosed) }
 }
 
 /**
