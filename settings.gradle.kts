@@ -24,3 +24,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Azucarillo"
+
+include(":core:common")
+include(":core:crypto")
+include(":core:preferences")
+include(":core:ui")
