@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sites_title">Puntos de pinchazo</string>
+    <string name="sites_back">Volver</string>
+    <string name="sites_mode_toggle">Activar</string>
+    <string name="sites_mode_next">Elegir siguiente</string>
+    <string name="sites_toggle_hint">Toca un punto para desactivarlo o activarlo. Los desactivados se saltan y la rotación pasa al siguiente.</string>
+    <string name="sites_next_hint">Toca un punto para que sea el siguiente, por si un pinchazo fue en otro sitio.</string>
+    <plurals name="sites_enabled_count">
+        <item quantity="one">%1$d de %2$d puntos activos</item>
+        <item quantity="other">%1$d de %2$d puntos activos</item>
+    </plurals>
+    <string name="sites_enable_all">Todos</string>
+    <string name="sites_reset">Empezar</string>
+    <string name="sites_reset_title">¿Empezar de nuevo?</string>
+    <string name="sites_reset_text">%1$s volverá a empezar por el punto 1 izquierdo. El historial se conserva.</string>
+    <string name="sites_reset_confirm">Empezar de nuevo</string>
+    <string name="sites_cancel">Cancelar</string>
+</resources>
