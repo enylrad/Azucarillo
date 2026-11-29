@@ -54,6 +54,7 @@ fun BodyMap(
     dotRadius: Float = 0.2f,
     onSiteClick: ((Site) -> Unit)? = null,
     contentDescription: String? = null,
+    showLabels: Boolean = true,
 ) {
     val colors = AzucarilloTheme.colors
     val dark = colors.isDark
@@ -124,6 +125,8 @@ fun BodyMap(
             drawCircle(Color.White, radius = r * 1.15f, center = c)
             drawCircle(accent.main, radius = r, center = c)
         }
+        // Too small to read when the body is tiny; the screen then names the side itself.
+        if (!showLabels) return@Canvas
         val style = TextStyle(color = labelColor, fontSize = (mapper.scale * 0.75f).toSp(), fontWeight = FontWeight.Black)
         val left = measurer.measure(leftLabel, style)
         val right = measurer.measure(rightLabel, style)
