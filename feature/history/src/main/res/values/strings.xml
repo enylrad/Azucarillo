@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_title">My injections</string>
+    <string name="control_back">Back</string>
+    <string name="control_period_today">Today</string>
+    <string name="control_period_week">7 days</string>
+    <string name="control_period_month">30 days</string>
+    <plurals name="control_total">
+        <item quantity="one">%1$d injection</item>
+        <item quantity="other">%1$d injections</item>
+    </plurals>
+    <string name="control_recency_today">Today</string>
+    <string name="control_recency_week">This week</string>
+    <string name="control_recency_older">Earlier</string>
+    <string name="control_recency_never">Not used</string>
+    <plurals name="control_site_count">
+        <item quantity="one">Used %1$d time in this period</item>
+        <item quantity="other">Used %1$d times in this period</item>
+    </plurals>
+    <string name="control_site_row">%1$s · %2$s · %3$s</string>
+    <string name="control_history">History</string>
+    <string name="control_empty">No injections in this period yet.</string>
+    <string name="control_today">Today</string>
+    <string name="control_yesterday">Yesterday</string>
+    <string name="control_body_description">Body map with the injections of the period. Tap a point to see when it was used.</string>
+</resources>

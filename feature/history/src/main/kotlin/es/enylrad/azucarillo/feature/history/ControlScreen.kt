@@ -1,0 +1,246 @@
+package es.enylrad.azucarillo.feature.history
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.bodymap.BodyMap
+import es.enylrad.azucarillo.core.bodymap.SiteMark
+import es.enylrad.azucarillo.core.bodymap.SiteTemplate
+import es.enylrad.azucarillo.core.bodymap.accent
+import es.enylrad.azucarillo.core.bodymap.describe
+import es.enylrad.azucarillo.core.bodymap.icon
+import es.enylrad.azucarillo.core.bodymap.nameRes
+import es.enylrad.azucarillo.core.bodymap.recencyColor
+import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
+import es.enylrad.azucarillo.core.designsystem.component.AzCard
+import es.enylrad.azucarillo.core.designsystem.component.AzIcon
+import es.enylrad.azucarillo.core.designsystem.component.AzScreen
+import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
+import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import es.enylrad.azucarillo.core.rotation.model.Injection
+import es.enylrad.azucarillo.core.rotation.model.Recency
+import es.enylrad.azucarillo.core.rotation.model.Side
+import es.enylrad.azucarillo.core.rotation.model.Site
+import es.enylrad.azucarillo.core.rotation.model.Template
+import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.model.template
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@Composable
+internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ControlContent(state, onBack, viewModel::onPeriodSelected, viewModel::onSiteClick)
+}
+
+@Composable
+private fun ControlContent(
+    state: ControlUiState,
+    onBack: () -> Unit,
+    onPeriodSelected: (Period) -> Unit,
+    onSiteClick: (Site) -> Unit,
+) {
+    AppAccent(AzAccent.Brand)
+    AzScreen(
+        title = stringResource(R.string.control_title),
+        onBack = onBack,
+        backDescription = stringResource(R.string.control_back),
+    ) {
+        if (state.loading) return@AzScreen
+        AzSegmented(
+            options = Period.entries,
+            selected = state.period,
+            onSelect = onPeriodSelected,
+            label = { stringResource(it.labelRes) },
+            modifier = Modifier.azEntrance(0),
+        )
+        val marks = recencyMarks(state)
+        AzCard(Modifier.fillMaxWidth().azEntrance(1), glow = true) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BodyMap(
+                    modifier = Modifier.width(150.dp),
+                    highlight = state.selected,
+                    dots = Site.ALL.associateWith { marks(it).fill },
+                    dotRadius = 0.22f,
+                    onSiteClick = onSiteClick,
+                    contentDescription = stringResource(R.string.control_body_description),
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AzText(
+                        pluralStringResource(R.plurals.control_total, state.injections.size, state.injections.size),
+                        style = AzucarilloTheme.typography.headline,
+                    )
+                    Zone.entries.forEach { zone -> ZoneCount(zone, state.countIn(zone)) }
+                    Legend()
+                }
+            }
+        }
+        SelectedSite(state, Modifier.azEntrance(2))
+        Zone.entries.forEachIndexed { index, zone ->
+            ZoneTemplates(zone, state, marks, onSiteClick, Modifier.azEntrance(3 + index))
+        }
+        SectionHeader(stringResource(R.string.control_history), Modifier.azEntrance(6))
+        if (state.injections.isEmpty()) {
+            AzText(stringResource(R.string.control_empty), color = AzucarilloTheme.colors.textSecondary, modifier = Modifier.azEntrance(7))
+        }
+        state.byDay.forEach { (day, list) -> DayCard(day, state.today, list) }
+    }
+}
+
+/** Colors each site by how recently it was used in the period, with its use count. */
+@Composable
+private fun recencyMarks(state: ControlUiState): (Site) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val byRecency = Recency.entries.associateWith { recencyColor(it) }
+    return { site ->
+        val recency = state.usage[site]?.recency(state.today) ?: Recency.NEVER
+        SiteMark(
+            fill = byRecency.getValue(recency),
+            content = if (recency == Recency.NEVER) colors.textMuted else colors.onAccent,
+            pulse = site == state.selected,
+        )
+    }
+}
+
+@Composable
+private fun ZoneCount(zone: Zone, count: Int) {
+    val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = 22.dp)
+        AzText(stringResource(zone.nameRes), style = AzucarilloTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        AzText(count.toString(), style = AzucarilloTheme.typography.numeric, color = accent.main)
+    }
+}
+
+@Composable
+private fun Legend() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Recency.entries.forEach { recency ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    Modifier
+                        .size(12.dp)
+                        .clip(CircleShape)
+                        .background(recencyColor(recency))
+                        .border(1.dp, AzucarilloTheme.colors.bodyOutline, CircleShape),
+                )
+                AzText(stringResource(recency.labelRes), style = AzucarilloTheme.typography.caption, color = AzucarilloTheme.colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** Details of the tapped site: how many times and when it was used in the period. */
+@Composable
+private fun SelectedSite(state: ControlUiState, modifier: Modifier = Modifier) {
+    AnimatedVisibility(visible = state.selected != null, modifier = modifier) {
+        val site = state.selected ?: return@AnimatedVisibility
+        val list = state.selectedInjections
+        AzCard(Modifier.fillMaxWidth()) {
+            AzText(site.describe(), style = AzucarilloTheme.typography.title)
+            AzText(
+                pluralStringResource(R.plurals.control_site_count, list.size, list.size),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+            )
+            list.take(MAX_SITE_ROWS).forEach { injection ->
+                AzText(
+                    stringResource(R.string.control_site_row, dayLabel(injection.day, state.today), injection.at.format(TIME), stringResource(injection.meal.nameRes)),
+                    style = AzucarilloTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+/** One zone's template(s) colored by recency: easy to see which points rest and which repeat. */
+@Composable
+private fun ZoneTemplates(zone: Zone, state: ControlUiState, marks: (Site) -> SiteMark, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
+    val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
+    AzCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AzIcon(zone.icon, contentDescription = null, tint = accent.main)
+            AzText(stringResource(zone.nameRes), style = AzucarilloTheme.typography.title)
+        }
+        when (zone.template) {
+            Template.ABDOMEN -> SiteTemplate(zone, Side.LEFT, marks, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteClick)
+            Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Side.entries.forEach { side ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label, color = AzucarilloTheme.colors.textSecondary)
+                        SiteTemplate(zone, side, marks, Modifier.fillMaxWidth().height(200.dp), onSiteClick = onSiteClick)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection>) {
+    AzCard(Modifier.fillMaxWidth()) {
+        AzText(dayLabel(day, today), style = AzucarilloTheme.typography.title)
+        injections.forEach { injection ->
+            val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AzText(injection.at.format(TIME), style = AzucarilloTheme.typography.numeric, color = accent.main)
+                Column(Modifier.weight(1f)) {
+                    AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
+                    AzText(injection.site.describe(), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
+    today -> stringResource(R.string.control_today)
+    today.minusDays(1) -> stringResource(R.string.control_yesterday)
+    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+}
+
+private val TIME = DateTimeFormatter.ofPattern("HH:mm")
+private const val MAX_SITE_ROWS = 8
+
+private val Period.labelRes: Int
+    get() = when (this) {
+        Period.Today -> R.string.control_period_today
+        Period.Week -> R.string.control_period_week
+        Period.Month -> R.string.control_period_month
+    }
+
+private val Recency.labelRes: Int
+    get() = when (this) {
+        Recency.TODAY -> R.string.control_recency_today
+        Recency.THIS_WEEK -> R.string.control_recency_week
+        Recency.OLDER -> R.string.control_recency_older
+        Recency.NEVER -> R.string.control_recency_never
+    }

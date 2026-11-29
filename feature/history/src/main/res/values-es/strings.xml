@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_title">Mis pinchazos</string>
+    <string name="control_back">Volver</string>
+    <string name="control_period_today">Hoy</string>
+    <string name="control_period_week">7 días</string>
+    <string name="control_period_month">30 días</string>
+    <plurals name="control_total">
+        <item quantity="one">%1$d pinchazo</item>
+        <item quantity="other">%1$d pinchazos</item>
+    </plurals>
+    <string name="control_recency_today">Hoy</string>
+    <string name="control_recency_week">Esta semana</string>
+    <string name="control_recency_older">Antes</string>
+    <string name="control_recency_never">Sin usar</string>
+    <plurals name="control_site_count">
+        <item quantity="one">Usado %1$d vez en este periodo</item>
+        <item quantity="other">Usado %1$d veces en este periodo</item>
+    </plurals>
+    <string name="control_site_row">%1$s · %2$s · %3$s</string>
+    <string name="control_history">Historial</string>
+    <string name="control_empty">Aún no hay pinchazos en este periodo.</string>
+    <string name="control_today">Hoy</string>
+    <string name="control_yesterday">Ayer</string>
+    <string name="control_body_description">Mapa del cuerpo con los pinchazos del periodo. Toca un punto para ver cuándo se usó.</string>
+</resources>
