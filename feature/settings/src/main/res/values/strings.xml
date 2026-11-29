@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_rotation">Rotation</string>
+    <string name="settings_sites">Injection points</string>
+    <string name="settings_sites_summary">Turn points on or off, choose the next one or start over</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_reminders_switch">Remind me at each meal</string>
+    <string name="settings_reminders_summary">Only if that meal\'s injection isn\'t marked yet.</string>
+    <string name="settings_meal_time">At %1$s · tap to change</string>
+    <string name="settings_hour_minus">One hour earlier</string>
+    <string name="settings_hour_plus">One hour later</string>
+    <string name="settings_minute_minus">Five minutes earlier</string>
+    <string name="settings_minute_plus">Five minutes later</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_summary">Automatic follows your phone\'s dark theme.</string>
+    <string name="settings_theme_system">Automatic</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_summary">%1$s · Change it in the system settings</string>
+    <string name="settings_version">Version</string>
+</resources>

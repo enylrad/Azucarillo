@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_back">Volver</string>
+    <string name="settings_rotation">Rotación</string>
+    <string name="settings_sites">Puntos de pinchazo</string>
+    <string name="settings_sites_summary">Activa o desactiva puntos, elige el siguiente o empieza de nuevo</string>
+    <string name="settings_reminders">Recordatorios</string>
+    <string name="settings_reminders_switch">Avisarme en cada comida</string>
+    <string name="settings_reminders_summary">Solo si el pinchazo de esa comida aún no está marcado.</string>
+    <string name="settings_meal_time">A las %1$s · toca para cambiar</string>
+    <string name="settings_hour_minus">Una hora antes</string>
+    <string name="settings_hour_plus">Una hora después</string>
+    <string name="settings_minute_minus">Cinco minutos antes</string>
+    <string name="settings_minute_plus">Cinco minutos después</string>
+    <string name="settings_save">Guardar</string>
+    <string name="settings_cancel">Cancelar</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_summary">Automático sigue el tema oscuro del móvil.</string>
+    <string name="settings_theme_system">Automático</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_summary">%1$s · Cámbialo en los ajustes del sistema</string>
+    <string name="settings_version">Versión</string>
+</resources>
