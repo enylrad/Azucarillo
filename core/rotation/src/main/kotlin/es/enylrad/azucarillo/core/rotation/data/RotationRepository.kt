@@ -1,5 +1,6 @@
 package es.enylrad.azucarillo.core.rotation.data
 
+import es.enylrad.azucarillo.core.rotation.model.HistoryChange
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.InjectionReceipt
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -7,6 +8,7 @@ import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.rotation.model.Rotation
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.model.cursorsAfterChange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -65,6 +67,33 @@ class RotationRepository @Inject internal constructor(
     suspend fun undo(receipt: InjectionReceipt) = mutex.withLock {
         dao.delete(receipt.injection.id)
         store.setCursor(receipt.injection.site.zone, receipt.previousCursor)
+    }
+
+    /** One recorded injection, or null if it no longer exists. */
+    suspend fun injection(id: Long): Injection? = dao.byId(id)?.toModel()
+
+    /**
+     * Corrects a recorded injection: its meal, site and time (it stays on its day). A zone whose
+     * latest injection changes follows it, see [cursorsAfterChange].
+     */
+    suspend fun updateInjection(id: Long, meal: Meal, site: Site, time: LocalTime) = mutex.withLock {
+        val history = dao.all().mapNotNull { it.toModel() }
+        val before = history.firstOrNull { it.id == id } ?: return@withLock
+        val after = before.copy(meal = meal, site = site, at = before.day.atTime(time.withNano(0)))
+        dao.update(InjectionEntity.from(after.at, after.meal, after.site, id = id))
+        applyCursors(cursorsAfterChange(history, HistoryChange(before, after)))
+    }
+
+    /** Deletes a recorded injection; if it was its zone's latest, the zone goes back with it. */
+    suspend fun deleteInjection(id: Long) = mutex.withLock {
+        val history = dao.all().mapNotNull { it.toModel() }
+        val before = history.firstOrNull { it.id == id } ?: return@withLock
+        dao.delete(id)
+        applyCursors(cursorsAfterChange(history, HistoryChange(before, null)))
+    }
+
+    private suspend fun applyCursors(cursors: Map<Zone, Int>) {
+        cursors.forEach { (zone, cursor) -> store.setCursor(zone, cursor) }
     }
 
     suspend fun setSiteEnabled(site: Site, enabled: Boolean) = store.setDisabled(site, !enabled)
