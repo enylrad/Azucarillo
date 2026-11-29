@@ -1,0 +1,120 @@
+package es.enylrad.azucarillo.feature.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import es.enylrad.azucarillo.core.rotation.model.Injection
+import es.enylrad.azucarillo.core.rotation.model.InjectionReceipt
+import es.enylrad.azucarillo.core.rotation.model.Meal
+import es.enylrad.azucarillo.core.rotation.model.Site
+import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.model.completeDayStreak
+import es.enylrad.azucarillo.core.rotation.model.suggestedMeal
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** Everything the home screen shows. */
+internal data class HomeUiState(
+    val loading: Boolean = true,
+    val zone: Zone = Zone.ABDOMEN,
+    /** The next site of each zone; null for a zone with every site turned off. */
+    val next: Map<Zone, Site?> = emptyMap(),
+    val disabled: Set<Site> = emptySet(),
+    val mealsDoneToday: Set<Meal> = emptySet(),
+    /** The meal the next injection will be recorded for. */
+    val meal: Meal = Meal.BREAKFAST,
+    val streak: Int = 0,
+    val todayInjections: List<Injection> = emptyList(),
+    /** The injection just marked, while it can still be undone. */
+    val justMarked: InjectionReceipt? = null,
+    /** Changes on every marked injection, to fire the celebration. */
+    val celebration: Int = 0,
+) {
+    val nextSite: Site? get() = next[zone]
+    val allDoneToday: Boolean get() = mealsDoneToday.containsAll(Meal.entries)
+}
+
+@HiltViewModel
+internal class HomeViewModel @Inject constructor(
+    private val repository: RotationRepository,
+) : ViewModel() {
+
+    private data class Local(val meal: Meal? = null, val justMarked: InjectionReceipt? = null, val celebration: Int = 0)
+
+    private val local = MutableStateFlow(Local())
+
+    // Re-reads the date and time every minute, so the day rolls over and the meal suggestion
+    // follows the clock while the screen stays open.
+    private val clock = flow {
+        while (true) {
+            emit(repository.today() to repository.now())
+            delay(TICK_MILLIS)
+        }
+    }.distinctUntilChanged { a, b -> a.first == b.first && a.second.hour == b.second.hour && a.second.minute == b.second.minute }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val history = clock.flatMapLatest { (today, _) -> repository.injectionsSince(today.minusDays(HISTORY_DAYS)) }
+
+    val state: StateFlow<HomeUiState> = combine(repository.state, repository.mealPlan, history, clock, local) { rotation, plan, injections, (today, now), local ->
+        val todays = injections.filter { it.day == today }
+        val done = todays.map { it.meal }.toSet()
+        HomeUiState(
+            loading = false,
+            zone = rotation.selectedZone,
+            next = Zone.entries.associateWith { rotation.nextSite(it) },
+            disabled = rotation.disabled,
+            mealsDoneToday = done,
+            meal = local.meal ?: suggestedMeal(now, done, plan),
+            streak = completeDayStreak(injections, today),
+            todayInjections = todays,
+            justMarked = local.justMarked,
+            celebration = local.celebration,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    fun onZoneSelected(zone: Zone) {
+        viewModelScope.launch { repository.selectZone(zone) }
+    }
+
+    fun onMealSelected(meal: Meal) {
+        local.update { it.copy(meal = meal) }
+    }
+
+    fun onInjected() {
+        val current = state.value
+        viewModelScope.launch {
+            val receipt = repository.markInjected(current.zone, current.meal) ?: return@launch
+            // The suggestion takes over again for the next meal.
+            local.update { Local(meal = null, justMarked = receipt, celebration = it.celebration + 1) }
+        }
+    }
+
+    fun onUndo() {
+        val receipt = local.value.justMarked ?: return
+        local.update { it.copy(justMarked = null, meal = receipt.injection.meal) }
+        viewModelScope.launch { repository.undo(receipt) }
+    }
+
+    fun onToastDismissed() {
+        local.update { it.copy(justMarked = null) }
+    }
+
+    private companion object {
+        const val TICK_MILLIS = 30_000L
+
+        /** Enough history for the streak; longer streaks just show this many days. */
+        const val HISTORY_DAYS = 120L
+    }
+}
