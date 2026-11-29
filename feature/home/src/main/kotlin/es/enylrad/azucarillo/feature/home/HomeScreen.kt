@@ -156,12 +156,12 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
         else -> MascotMood.Cheering
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Mascot(mood = mood, size = 64.dp, celebrateKey = state.celebration.takeIf { it > 0 })
+        Mascot(mood = mood, size = 52.dp, celebrateKey = state.celebration.takeIf { it > 0 })
         AzCard(
             Modifier
                 .weight(1f)
                 .semantics(mergeDescendants = true) { heading() },
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         ) {
             val left = Meal.entries.size - state.mealsDoneToday.size
             AzText(
@@ -170,10 +170,10 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                     state.allDoneToday -> stringResource(R.string.home_bubble_all_done)
                     else -> pluralStringResource(R.plurals.home_bubble_left, left, left)
                 },
-                style = AzucarilloTheme.typography.body.copy(fontWeight = FontWeight.SemiBold),
+                style = AzucarilloTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             )
             if (state.streak > 0) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 ProvideAccent(AzAccent.Gold) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         AzIcon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AzucarilloTheme.accent.main, size = 20.dp)
@@ -186,9 +186,9 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AzIconButton(Icons.Rounded.Insights, stringResource(R.string.home_open_control), onOpenControl)
-            AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            AzIconButton(Icons.Rounded.Insights, stringResource(R.string.home_open_control), onOpenControl, size = 40.dp)
+            AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings, size = 40.dp)
         }
     }
 }

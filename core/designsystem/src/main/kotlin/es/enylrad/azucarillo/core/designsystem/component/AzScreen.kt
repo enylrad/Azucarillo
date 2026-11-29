@@ -73,7 +73,7 @@ fun AzScreen(
             if (title != null) {
                 AzTopBar(title = title, onBack = onBack, backDescription = backDescription, actions = actions)
             } else {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(4.dp))
             }
             Column(
                 modifier = Modifier
