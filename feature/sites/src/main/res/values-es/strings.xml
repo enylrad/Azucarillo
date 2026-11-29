@@ -13,7 +13,7 @@
     <string name="sites_enable_all">Todos</string>
     <string name="sites_reset">Empezar</string>
     <string name="sites_reset_title">¿Empezar de nuevo?</string>
-    <string name="sites_reset_text">%1$s volverá a empezar por el punto 1 izquierdo. El historial se conserva.</string>
+    <string name="sites_reset_text">%1$s volverá a empezar por el punto 1 de la izquierda. El historial se conserva.</string>
     <string name="sites_reset_confirm">Empezar de nuevo</string>
     <string name="sites_cancel">Cancelar</string>
 </resources>
