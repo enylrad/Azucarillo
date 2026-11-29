@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -169,7 +170,7 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                     state.allDoneToday -> stringResource(R.string.home_bubble_all_done)
                     else -> pluralStringResource(R.plurals.home_bubble_left, left, left)
                 },
-                style = AzucarilloTheme.typography.title,
+                style = AzucarilloTheme.typography.body.copy(fontWeight = FontWeight.SemiBold),
             )
             if (state.streak > 0) {
                 Spacer(Modifier.height(6.dp))

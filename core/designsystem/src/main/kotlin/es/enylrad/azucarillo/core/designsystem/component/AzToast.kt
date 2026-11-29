@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -65,7 +66,7 @@ fun BoxScope.AzToastHost(
     ) {
         AzCard(modifier = Modifier.fillMaxWidth(), glow = true, opaque = true, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f)) { AzText(lastMessage.orEmpty(), style = AzucarilloTheme.typography.title) }
+                Box(Modifier.weight(1f)) { AzText(lastMessage.orEmpty(), style = AzucarilloTheme.typography.body.copy(fontWeight = FontWeight.SemiBold)) }
                 lastAction?.let { label ->
                     AzButton(
                         text = label,
