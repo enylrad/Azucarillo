@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
@@ -137,13 +138,14 @@ fun AzIconButton(
     tint: Color = Color.Unspecified,
     enabled: Boolean = true,
     loading: Boolean = false,
+    size: Dp = 46.dp,
 ) {
     val colors = AzucarilloTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val alpha by animateFloatAsState(if (enabled) 1f else 0.45f, tween(AzMotion.MEDIUM), label = "iconButtonAlpha")
     Box(
         modifier = modifier
-            .size(46.dp)
+            .size(size)
             .alpha(alpha)
             .pressScale(interaction, pressedScale = 0.88f)
             .clip(CircleShape)
@@ -166,7 +168,7 @@ fun AzIconButton(
             if (isLoading) {
                 AzSpinner(size = 20.dp, color = if (tint == Color.Unspecified) AzucarilloTheme.accent.main else tint)
             } else {
-                AzIcon(icon, contentDescription, tint = tint, size = 22.dp)
+                AzIcon(icon, contentDescription, tint = tint, size = size * 0.48f)
             }
         }
     }

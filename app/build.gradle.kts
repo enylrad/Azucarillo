@@ -20,8 +20,8 @@ android {
 
     defaultConfig {
         applicationId = "es.enylrad.azucarillo"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -70,6 +70,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":core:reminders"))
     implementation(project(":core:update"))
+    implementation(project(":feature:editor"))
     implementation(project(":feature:history"))
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))

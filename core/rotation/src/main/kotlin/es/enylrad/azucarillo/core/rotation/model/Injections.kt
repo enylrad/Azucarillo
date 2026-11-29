@@ -59,3 +59,34 @@ fun usageBySite(injections: List<Injection>): Map<Site, SiteUsage> {
         SiteUsage(site, list.size, list.maxOfOrNull { it.at })
     }
 }
+
+/** A correction to an injection already recorded: [before] is deleted ([after] null) or replaced by [after]. */
+data class HistoryChange(val before: Injection, val after: Injection?)
+
+/**
+ * The zone cursors to set after [change] is applied to [history] (every injection before the
+ * change, [HistoryChange.before] included). Only a zone whose latest injection changes is
+ * returned: its next site then follows its new latest injection, or, if it has none left, goes back
+ * to the deleted site, as Undo does. Any other zone keeps its cursor, so a next site chosen by hand
+ * survives corrections to older injections.
+ */
+fun cursorsAfterChange(history: List<Injection>, change: HistoryChange): Map<Zone, Int> {
+    val updated = history.filter { it.id != change.before.id } + listOfNotNull(change.after)
+    val zones = setOfNotNull(change.before.site.zone, change.after?.site?.zone)
+    return zones.mapNotNull { zone ->
+        val latestBefore = history.latestIn(zone)
+        val latestAfter = updated.latestIn(zone)
+        val same = latestBefore?.id == latestAfter?.id && latestBefore?.site == latestAfter?.site
+        if (same) return@mapNotNull null
+        val cursor = when {
+            latestAfter != null -> Rotation.cursorAfter(latestAfter.site)
+            change.before.site.zone == zone -> Rotation.indexOf(change.before.site)
+            else -> return@mapNotNull null
+        }
+        zone to cursor
+    }.toMap()
+}
+
+/** The most recent injection in [zone]; on equal times, the one recorded last. */
+private fun List<Injection>.latestIn(zone: Zone): Injection? =
+    filter { it.site.zone == zone }.maxWithOrNull(compareBy<Injection> { it.at }.thenBy { it.id })
