@@ -1,0 +1,84 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+out/
+bin/
+gen/
+release/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+
+# ---------------------------------------------------------------------------
+# Gradle and Kotlin caches
+# ---------------------------------------------------------------------------
+.gradle/
+.kotlin/
+# The wrapper jar is the one binary that must be committed.
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---------------------------------------------------------------------------
+# Machine-specific configuration
+# ---------------------------------------------------------------------------
+# SDK path and any developer-only values.
+local.properties
+
+# ---------------------------------------------------------------------------
+# Secrets: release signing and credentials never go in the repository
+# ---------------------------------------------------------------------------
+keystore.properties
+/keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.env
+.env*
+secrets.properties
+
+# ---------------------------------------------------------------------------
+# Android Studio / IntelliJ
+# ---------------------------------------------------------------------------
+*.iml
+*.ipr
+*.iws
+# Shared project settings (code style, compiler) stay versioned; the rest is per machine.
+.idea/*
+!.idea/codeStyles/
+!.idea/compiler.xml
+!.idea/.gitignore
+.navigation/
+
+# ---------------------------------------------------------------------------
+# Logs, profiling and crash dumps
+# ---------------------------------------------------------------------------
+*.log
+*.hprof
+*.trace
+hs_err_pid*
+replay_pid*
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+# Claude Code per-user settings.
+.claude/settings.local.json
+# Python caches from helper scripts.
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------------------
+# Operating systems
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~

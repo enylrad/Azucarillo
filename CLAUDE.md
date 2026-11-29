@@ -1,0 +1,287 @@
+# Working on Azucarillo
+
+Rules for anyone, people or AI assistants, changing this repository. Claude Code loads this file on
+its own; other tools read `AGENTS.md`, which points here.
+
+## Purpose
+
+Azucarillo is an Android app for children with type 1 diabetes. It tells the child, very
+visually, **where the next insulin injection goes**, following the paper rotation templates the
+family's diabetes team gave them:
+
+- **Two templates.** The abdomen template has two lobes with 7 points each (left and right of the
+  navel). The thigh template has 7 points and is used once per leg, **and the same template is
+  used for the arms**.
+- **Three zones, each with its own rotation:** tummy, arms and legs. The child picks the zone; only
+  that zone moves on when an injection is marked.
+- **Order:** 1 left, 1 right, 2 left, 2 right… 7 right, then back to 1 left. Points turned off in
+  the settings are skipped automatically.
+- **The rotation only moves** when "Done, I've injected!" is pressed, and that can be undone for a
+  few seconds.
+- **Five injections a day,** one per meal (breakfast, morning snack, lunch, afternoon snack,
+  dinner), each with an optional reminder at a configurable time.
+- **Body view "as you see yourself in a mirror":** the child's left is on the left of the screen,
+  with big LEFT/RIGHT labels.
+- **Control:** a body map and history of where and when each injection was done, colored by how
+  recently each point was used.
+
+Constraints that shape every feature:
+
+- **The user is a child.** Text is short, big and friendly; the next step is always obvious;
+  mistakes are easy to undo. Never anything that could mislead about *where* to inject: when in
+  doubt, show the body and the template together.
+- **Offline and private.** No accounts, no backend, no analytics. Everything stays on the phone;
+  the only network call is the updater reading GitHub Releases.
+- **Never medical advice.** The app follows the family's templates and choices; it never suggests
+  doses, sites outside the templates or treatment changes.
+- **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
+  artwork or branding of the printed templates.
+
+## Branches
+
+| Branch | Holds | Who writes to it |
+| --- | --- | --- |
+| `master` | Released versions only. Every commit on it is a tagged release. | Release merges from `develop`. |
+| `develop` | The next version, always building and with tests passing. Default branch on GitHub. | Merged pull requests. |
+| `feature/<name>` | One feature or fix in progress, branched from `develop`. | The developer. |
+
+- **Every change starts as a new branch** from an up-to-date `develop`:
+  ```
+  git checkout develop
+  git pull
+  git checkout -b feature/<short-kebab-name>      # fix/<name> for bug fixes
+  ```
+- **Never commit directly to `develop` or `master`.** A branch reaches `develop` through a pull
+  request, which is merged once the build and tests pass:
+  ```
+  git push -u origin feature/<name>
+  gh pr create --base develop --fill
+  gh pr merge --merge --delete-branch
+  ```
+- `gh` must act as the `enylrad` account: `$env:GH_TOKEN = gh auth token -u enylrad`.
+- Keep a branch focused: one feature, its tests and its strings. Unrelated refactors get their own
+  branch.
+
+## Commits
+
+- English only, [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`.
+- **Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`.
+- **Scopes** (optional): a module or area, such as `app`, `rotation`, `bodymap`, `reminders`,
+  `home`, `sites`, `history`, `settings`, `update`, `designsystem`, `i18n`, `release`.
+- **Summary:** lowercase, imperative ("add", not "added"), no final period, 72 characters at most.
+- **Body** (optional): plain technical prose that explains what changed and why, wrapped at 72
+  characters.
+- **One commit per logical change.** Don't mix a feature with an unrelated refactor.
+- **No attribution lines.** No `Co-Authored-By`, no "Generated with…", no mention of an AI tool, in
+  commits or pull requests.
+- Commit and push only when asked. Never rewrite pushed history unless the owner asks for it.
+
+Examples:
+
+```
+feat(home): show the body next to the template
+fix(rotation): skip a turned-off point that was the next one
+docs: describe the release flow
+chore(release): 0.2.0
+```
+
+## Versions and releases
+
+**One release per batch of work.** Features land in `develop` and ship together; don't release
+after every pull request. **Always ask the owner before publishing**: a release is installed on
+the child's phone by the in-app updater.
+
+Steps, once the owner agrees:
+
+1. **Version**, on a `release/<versionName>` branch from `develop`. In `app/build.gradle.kts`, add 1
+   to `versionCode` and raise `versionName`:
+   - minor (`0.1.0` → `0.2.0`) for new features;
+   - patch (`0.2.0` → `0.2.1`) for fixes only.
+2. **Notes.** Write `release-notes/<versionName>.md`, the text of the update dialog and of the
+   GitHub release. It has an `## EN` section and an `## ES` section (the app shows the one matching
+   its language), each with one bullet per user-visible change as `- **Topic**: what changed.`,
+   short and written for the person using the app.
+3. **Check.** Tests and the release build pass (see *Build and test*).
+4. **Commit** `chore(release): <versionName>`, open a pull request into `develop` and merge it.
+5. **Merge into master, tag and push:**
+   ```
+   git checkout master
+   git pull
+   git merge --no-ff develop -m "chore(release): merge <versionName> into master"
+   git tag v<versionName>
+   git push origin master v<versionName>
+   git checkout develop
+   ```
+6. **Publish**, in PowerShell from the repository root, with `master` checked out at the tag:
+   ```
+   git checkout v<versionName>
+   $env:GH_TOKEN = gh auth token -u enylrad
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-release.ps1
+   git checkout develop
+   ```
+   The script runs the tests, builds the signed APK, installs and opens it on an emulator (AVD
+   `Test_Phone`, never a real phone), creates the GitHub release with the APK and the notes, and
+   then **deletes every release older than the newest three, with their tags**. It refuses to run
+   if the tag isn't pushed, `HEAD` isn't the tag, the tag isn't on `master`, or the tree has
+   changes.
+   - **Start the emulator first.** If the script has to boot it, it can hang.
+   - **Run it as its own `powershell` process, without redirecting its output.** It sets
+     `$ErrorActionPreference = "Stop"`, and Gradle prints a harmless "Failed connection handshake"
+     on stderr; inside another session or with `2>` that line becomes a fatal error.
+7. **Confirm:** `gh release list -R enylrad/Azucarillo` shows at most three releases, the new one
+   is *Latest* and has the APK. Close the emulator with `adb emu kill`.
+
+The first install on the child's phone is by hand (the APK from the release). From then on the
+in-app updater does it, once the owner has entered the GitHub token in Settings.
+
+### Secrets
+
+What each credential is, where it lives, and what someone holding it could do. None is ever in
+the repository.
+
+| Secret | Lives in | If it leaks |
+| --- | --- | --- |
+| Signing keystore | `keystore/` and `keystore.properties`, on the owner's PC and its backup. | APKs that install over Azucarillo as updates. Can't be revoked: guard it. |
+| GitHub token | The phone, sealed with an Android Keystore key (`core:crypto`). | Reading the private repository's releases (it must be fine-grained and read-only). Revoke it on GitHub. |
+
+Losing the keystore means no later version can be installed over the current one, so the owner
+keeps a backup of `keystore/` and `keystore.properties`.
+
+Phone stores that hold a credential are left out of Android backups (`backup_rules.xml`,
+`data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
+The rotation and the injection history *are* backed up, so a new phone keeps them.
+
+## Architecture
+
+Multi-module, split by feature, with the shared build setup in `build-logic` convention plugins.
+
+```
+app/                 Assembles the app: Application, MainActivity, nav graph, DI for AppInfo, signing.
+build-logic/         azucarillo.android.application / .library / .compose / .feature,
+                     azucarillo.hilt, azucarillo.jvm.library. Shared build settings go here.
+core/bodymap         Compose drawings: the body map, the two templates, site marks and names.
+core/common          Pure Kotlin (no Android): AppInfo, version comparison, plain helpers.
+core/crypto          TokenCipher: seals stored credentials with an Android Keystore key.
+core/designsystem    Theme, reusable components, mascot and confetti. No business logic.
+core/preferences     The user's app-wide choices (theme).
+core/reminders       Meal reminders: alarms, notification channel, boot/time-change receivers.
+core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
+                     DataStore for cursors, turned-off points and meal plan; Room for injections.
+core/ui              UI helpers shared by features, such as UiText.
+core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
+feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
+feature/sites        Injection points: turn points on or off, choose the next one, start over.
+feature/history      Control: body map and templates colored by recency, history by day.
+feature/settings     Settings: points, reminders, theme, language, version, the updater block.
+feature/update       Updater UI: the update dialog and the Settings block.
+```
+
+Rules:
+
+- **Dependencies point inwards.** `app` → `feature:*` → `core:*`. Core modules never depend on
+  features; nothing depends on `app`. A feature may use another feature only through a public
+  composable meant to be embedded (as `feature:settings` does with `UpdateSettingsSection`).
+- **Inside a module, layers by package:** `model/` (pure types and logic), `data/` (I/O,
+  repositories), `ui/` or a screen package (ViewModel + composables). `data` never imports UI.
+- **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
+  order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
+- **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
+  screens all draw from it, so a point is always in the same place.
+- **Screens** follow route → stateless content: the public/route composable gets its ViewModel
+  with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
+  which is the one previews and tests use.
+- **ViewModels** expose `StateFlow` or Compose state and take events; they never hold a `Context`
+  and return text as `UiText` or resource ids, not as built strings.
+- **Navigation** is type-safe: each feature declares `@Serializable` routes and a
+  `NavGraphBuilder.<name>Screen(...)` extension plus `NavController.navigateTo<Name>()`, and
+  `app/navigation/AzucarilloNavHost.kt` wires them.
+- **DI** is Hilt with KSP. Bind interfaces in a `di/` Hilt module of the module that implements
+  them.
+- **Versions** live only in `gradle/libs.versions.toml`. `minSdk` is 26 (Android 8): guard newer
+  APIs with `Build.VERSION.SDK_INT` checks.
+
+### Adding a feature module
+
+1. Create `feature/<name>/build.gradle.kts`:
+   ```kotlin
+   plugins { alias(libs.plugins.azucarillo.android.feature) }
+   android { namespace = "es.enylrad.azucarillo.feature.<name>" }
+   ```
+2. `include(":feature:<name>")` in `settings.gradle.kts` and add it to `app/build.gradle.kts`.
+3. Code under `src/main/kotlin/es/enylrad/azucarillo/feature/<name>/`, with `<Name>Navigation.kt`.
+4. Strings in `src/main/res/values/strings.xml` and `src/main/res/values-es/strings.xml`.
+5. Register its screen in `AzucarilloNavHost`.
+
+## Design
+
+The look is made for a child around 10 to 12: **fun and game-like, never babyish**. Every screen is built
+from the app's own design system in `core:designsystem`; feature modules never use Material 3
+components (the dependency isn't even on their classpath). When a design decision isn't covered
+here, ask the owner before inventing one.
+
+- **Style: candy + glow.** A softly animated gradient background (violet night in dark, peach and
+  pink in light); content on rounded cards; primary actions glow in the accent color; heavy,
+  big type.
+- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; violet
+  as the brand color, gold for achievements, red for destructive actions. A screen sets the
+  app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
+  does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
+  features.
+- **Light and dark themes**, both first-class. The theme follows the system by default and can be
+  forced to Light or Dark in Settings.
+- **Always animated.** Screens enter with staggered fade/slide (`Modifier.azEntrance`), state
+  changes cross-fade (`AnimatedContent`), buttons scale on press (`Modifier.pressScale`), dialogs
+  and toasts spring in, the next point pulses. Marking an injection celebrates it: confetti, the
+  mascot jumps, a toast with *Undo*. Motion is quick and purposeful.
+- **The mascot** is Azucarillo, a sugar cube with a face, drawn in code (`Mascot`), with moods
+  for happy, cheering (something to do) and celebrating.
+- **Building blocks** (`core:designsystem/component`): `AzScreen`, `AzTopBar`, `AzCard`,
+  `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
+  `AzToastHost`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`, `AzText`, `AzIcon`,
+  `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
+  a new component there rather than styling one-offs inside a feature.
+- **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
+  screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
+- **Glows** use `Modifier.glow` (a blurred drop shadow), never `Modifier.shadow`.
+- Icons come from `material-icons-extended` (just vector shapes), tinted through `AzIcon`.
+
+## Code and text
+
+- **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. Code, identifiers and comments are
+  in English. A comment explains *why*, not *what*; KDoc on public APIs.
+- **Strings.** All user-visible text lives in string resources of the module that shows it:
+  - `res/values/strings.xml` in English, the default;
+  - `res/values-es/strings.xml` in Spanish, with exactly the same keys.
+
+  Counted values use `<plurals>`. Text that must not be translated gets `translatable="false"`
+  (such as the app name). Meal names follow Spain: *desayuno, almuerzo, comida, merienda, cena*.
+- **Language** is not chosen inside the app: Android's per-app language setting does it
+  (`generateLocaleConfig` in `app/build.gradle.kts`), and Settings links to that system page on
+  Android 13+. A new language means a new `values-xx` folder in every module and adding it to
+  `localeFilters`.
+- **`LocalizationTest`** (in `:app`) fails when a key is missing in either language or when Spanish
+  text appears in Kotlin sources under `src/main`.
+- **Saved data must keep loading.** The rotation, turned-off points, meal plan and history must
+  survive every update. If a stored format changes, read the old one too, and add a test; Room
+  schema changes need a migration (schemas are exported to `core/rotation/schemas`).
+- **Never commit** `keystore.properties`, `keystore/`, `local.properties`, tokens or other secrets.
+
+## Build and test
+
+Gradle needs Android Studio's JDK:
+
+```
+export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"     # Git Bash
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
+```
+
+- **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **Debug build:** `./gradlew.bat :app:assembleDebug`.
+- **Release build:** `./gradlew.bat :app:assembleRelease` →
+  `app/build/outputs/apk/release/app-release.apk`.
+- **Smoke test without publishing:** `scripts\publish-release.ps1 -SmokeTestOnly`.
+- A debug build can't be installed over a release build (different signatures): uninstall first.
+
+Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
+templates or body map are also checked on the emulator: the highlighted side and point must match
+the child's real left and right.
