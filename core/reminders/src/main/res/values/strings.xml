@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Meal reminders</string>
+    <string name="reminders_channel_description">A reminder at each meal to inject and mark it.</string>
+    <string name="reminders_title">%1$s: injection time!</string>
+    <string name="reminders_text">Open Azucarillo to see where it goes.</string>
+    <string name="reminders_meal_breakfast">Breakfast</string>
+    <string name="reminders_meal_mid_morning">Morning snack</string>
+    <string name="reminders_meal_lunch">Lunch</string>
+    <string name="reminders_meal_afternoon_snack">Afternoon snack</string>
+    <string name="reminders_meal_dinner">Dinner</string>
+</resources>
