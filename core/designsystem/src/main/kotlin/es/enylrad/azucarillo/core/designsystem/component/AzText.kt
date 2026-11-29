@@ -3,6 +3,7 @@ package es.enylrad.azucarillo.core.designsystem.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +26,7 @@ fun AzText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
+    autoSize: TextAutoSize? = null,
 ) {
     val resolved = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
     BasicText(
@@ -33,6 +35,7 @@ fun AzText(
         style = style.copy(color = resolved, textAlign = textAlign ?: style.textAlign),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        autoSize = autoSize,
     )
 }
 

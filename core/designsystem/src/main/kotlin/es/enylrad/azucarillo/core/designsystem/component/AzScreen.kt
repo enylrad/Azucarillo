@@ -1,5 +1,6 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +22,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,11 +43,13 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 /**
  * Standard screen: top bar and a scrolling column with system-bar insets. It is transparent: the
  * app draws one [AzBackground] behind its navigation, so screen transitions never show a seam or
- * the window behind. [toast] shows a transient message over the content.
+ * the window behind. Without a [title] there is no top bar (the content brings its own header).
+ * [bottomBar] stays pinned above the navigation bar while the content scrolls behind it, so the
+ * main action is always in reach. [toast] shows a transient message, above the bottom bar.
  */
 @Composable
 fun AzScreen(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     backDescription: String? = null,
@@ -49,8 +58,11 @@ fun AzScreen(
     onToastDismiss: () -> Unit = {},
     toastAction: String? = null,
     onToastAction: () -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val density = LocalDensity.current
+    var barHeight by remember { mutableStateOf(0.dp) }
     Box(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -58,17 +70,43 @@ fun AzScreen(
                 .statusBarsPadding()
                 .imePadding(),
         ) {
-            AzTopBar(title = title, onBack = onBack, backDescription = backDescription, actions = actions)
+            if (title != null) {
+                AzTopBar(title = title, onBack = onBack, backDescription = backDescription, actions = actions)
+            } else {
+                Spacer(Modifier.height(12.dp))
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (bottomBar != null) 12.dp else 16.dp),
             ) {
                 content()
-                Spacer(Modifier.height(24.dp))
+                // Room for the last card to scroll out from under the pinned bar.
+                Spacer(Modifier.height(24.dp + barHeight))
+            }
+        }
+        if (bottomBar != null) {
+            val colors = AzucarilloTheme.colors
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                    // Fades the content into the background so the bar reads as its own layer.
+                    .background(
+                        Brush.verticalGradient(
+                            0f to colors.backgroundBottom.copy(alpha = 0f),
+                            0.3f to colors.backgroundBottom.copy(alpha = 0.97f),
+                            1f to colors.backgroundBottom,
+                        ),
+                    )
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp),
+            ) {
+                bottomBar()
             }
         }
         AzToastHost(
@@ -78,6 +116,7 @@ fun AzScreen(
             durationMillis = if (toastAction != null) ACTION_TOAST_MILLIS else 3500,
             actionLabel = toastAction,
             onAction = onToastAction,
+            bottomOffset = if (bottomBar != null) barHeight else 0.dp,
         )
     }
 }
