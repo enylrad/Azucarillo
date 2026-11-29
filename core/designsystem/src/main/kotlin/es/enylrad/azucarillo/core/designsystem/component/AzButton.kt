@@ -168,7 +168,7 @@ fun AzIconButton(
             if (isLoading) {
                 AzSpinner(size = 20.dp, color = if (tint == Color.Unspecified) AzucarilloTheme.accent.main else tint)
             } else {
-                AzIcon(icon, contentDescription, tint = tint, size = 22.dp)
+                AzIcon(icon, contentDescription, tint = tint, size = size * 0.48f)
             }
         }
     }

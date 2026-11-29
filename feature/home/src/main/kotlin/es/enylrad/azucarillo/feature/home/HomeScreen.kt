@@ -186,9 +186,9 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AzIconButton(Icons.Rounded.Insights, stringResource(R.string.home_open_control), onOpenControl, size = 40.dp)
-            AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings, size = 40.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AzIconButton(Icons.Rounded.Insights, stringResource(R.string.home_open_control), onOpenControl, size = 32.dp)
+            AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings, size = 32.dp)
         }
     }
 }
