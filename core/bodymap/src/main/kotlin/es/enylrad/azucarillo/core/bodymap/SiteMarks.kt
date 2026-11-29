@@ -1,0 +1,79 @@
+package es.enylrad.azucarillo.core.bodymap
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import es.enylrad.azucarillo.core.rotation.model.Recency
+import es.enylrad.azucarillo.core.rotation.model.Rotation
+import es.enylrad.azucarillo.core.rotation.model.Site
+import es.enylrad.azucarillo.core.rotation.model.Zone
+
+/** The accent that represents each zone across the app. */
+val Zone.accent: AzAccent
+    get() = when (this) {
+        Zone.ABDOMEN -> AzAccent.Abdomen
+        Zone.ARMS -> AzAccent.Arms
+        Zone.LEGS -> AzAccent.Legs
+    }
+
+/** How one point is drawn on a template or on the body. */
+@Immutable
+data class SiteMark(
+    val fill: Color,
+    val content: Color,
+    /** The point that goes next: drawn bigger, with a beating ring. */
+    val pulse: Boolean = false,
+    /** Turned off in settings: crossed out. */
+    val crossed: Boolean = false,
+    /** Already used in this round: a tick instead of the number. */
+    val check: Boolean = false,
+)
+
+/**
+ * Marks for the rotation view: the [next] site beats in the zone's color, sites used this round get
+ * a tick, the rest show their number and disabled ones are crossed out.
+ */
+@Composable
+fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val dark = colors.isDark
+    return { site ->
+        val accent = accentColors(site.zone.accent, dark)
+        when {
+            site in disabled -> SiteMark(colors.glass, colors.textMuted, crossed = true)
+            site == next -> SiteMark(accent.main, colors.onAccent, pulse = true)
+            Rotation.isDoneThisRound(site, next) -> SiteMark(accent.main.copy(alpha = 0.35f), colors.textPrimary, check = true)
+            else -> SiteMark(colors.glassStrong, colors.textPrimary)
+        }
+    }
+}
+
+/** Marks for the settings view: on sites in the zone's color, off sites crossed out. */
+@Composable
+fun enabledMarks(disabled: Set<Site>): (Site) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val dark = colors.isDark
+    return { site ->
+        if (site in disabled) {
+            SiteMark(colors.glass, colors.textMuted, crossed = true)
+        } else {
+            SiteMark(accentColors(site.zone.accent, dark).main, colors.onAccent)
+        }
+    }
+}
+
+/** The color of each [Recency] on the control map, from hot (today) to cold (never). */
+@Composable
+fun recencyColor(recency: Recency): Color {
+    val colors = AzucarilloTheme.colors
+    val dark = colors.isDark
+    return when (recency) {
+        Recency.TODAY -> accentColors(AzAccent.Danger, dark).main
+        Recency.THIS_WEEK -> accentColors(AzAccent.Gold, dark).main
+        Recency.OLDER -> accentColors(AzAccent.Legs, dark).main
+        Recency.NEVER -> colors.glassStrong
+    }
+}

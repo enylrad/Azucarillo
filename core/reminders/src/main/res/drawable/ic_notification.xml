@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sugar cube with a smile: the mascot, as a single-color notification icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M7,3h10a4,4 0,0 1,4 4v10a4,4 0,0 1,-4 4h-10a4,4 0,0 1,-4 -4v-10a4,4 0,0 1,4 -4zM9,9.5a1.25,1.25 0,1 0,0.01 0zM15,9.5a1.25,1.25 0,1 0,0.01 0zM8.6,13.6a0.9,0.9 0,0 0,-0.2 1.25a4.4,4.4 0,0 0,7.2 0a0.9,0.9 0,1 0,-1.45 -1.05a2.6,2.6 0,0 1,-4.3 0a0.9,0.9 0,0 0,-1.25 -0.2z" />
+</vector>

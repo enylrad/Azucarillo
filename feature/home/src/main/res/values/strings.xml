@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title" translatable="false">Azucarillo</string>
+    <string name="home_open_control">My injections</string>
+    <string name="home_open_settings">Settings</string>
+    <string name="home_today">TODAY</string>
+    <string name="home_where">WHERE ARE YOU INJECTING?</string>
+    <string name="home_next_title">YOUR NEXT INJECTION</string>
+    <string name="home_point">Point %1$d on the template</string>
+    <string name="home_injected">Done, I\'ve injected!</string>
+    <string name="home_for_meal">For: %1$s</string>
+    <string name="home_done_toast">Great job! %1$s</string>
+    <string name="home_undo">Undo</string>
+    <string name="home_bubble_done">Awesome! See you at the next meal.</string>
+    <string name="home_bubble_all_done">All of today\'s done. You\'re a star!</string>
+    <plurals name="home_bubble_left">
+        <item quantity="one">Just %1$d injection left today!</item>
+        <item quantity="other">%1$d injections left today. Let\'s go!</item>
+    </plurals>
+    <plurals name="home_streak">
+        <item quantity="one">%1$d perfect day</item>
+        <item quantity="other">%1$d perfect days in a row</item>
+    </plurals>
+    <string name="home_no_sites">Every point on %1$s is turned off. Turn some on to keep going.</string>
+    <string name="home_choose_sites">Choose points</string>
+    <string name="home_body_description">Where the template goes on your body</string>
+</resources>

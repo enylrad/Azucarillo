@@ -24,3 +24,21 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Azucarillo"
+
+include(":app")
+
+include(":core:bodymap")
+include(":core:common")
+include(":core:crypto")
+include(":core:designsystem")
+include(":core:preferences")
+include(":core:reminders")
+include(":core:rotation")
+include(":core:ui")
+include(":core:update")
+
+include(":feature:history")
+include(":feature:home")
+include(":feature:settings")
+include(":feature:sites")
+include(":feature:update")

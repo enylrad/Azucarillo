@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bodymap_left_short">LEFT</string>
+    <string name="bodymap_right_short">RIGHT</string>
+    <string name="zone_abdomen">Tummy</string>
+    <string name="zone_arms">Arms</string>
+    <string name="zone_legs">Legs</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="side_left_upper">LEFT</string>
+    <string name="side_right_upper">RIGHT</string>
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_mid_morning">Morning snack</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_afternoon_snack">Afternoon snack</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="site_description">%1$s, %2$s side, point %3$d</string>
+    <string name="template_description">%1$s template</string>
+    <string name="body_description">Body map</string>
+</resources>

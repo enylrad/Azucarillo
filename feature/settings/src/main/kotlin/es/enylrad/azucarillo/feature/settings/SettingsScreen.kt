@@ -1,0 +1,300 @@
+package es.enylrad.azucarillo.feature.settings
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.bodymap.icon
+import es.enylrad.azucarillo.core.bodymap.nameRes
+import es.enylrad.azucarillo.core.designsystem.component.AzButton
+import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
+import es.enylrad.azucarillo.core.designsystem.component.AzCard
+import es.enylrad.azucarillo.core.designsystem.component.AzDialog
+import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
+import es.enylrad.azucarillo.core.designsystem.component.AzListRow
+import es.enylrad.azucarillo.core.designsystem.component.AzScreen
+import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
+import es.enylrad.azucarillo.core.designsystem.component.AzSwitch
+import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
+import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.preferences.model.ThemeMode
+import es.enylrad.azucarillo.core.rotation.model.Meal
+import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+@Composable
+internal fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenSites: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val mealPlan by viewModel.mealPlan.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // Turning reminders on asks for the system permission (Android 13+); refusing leaves them off.
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.onRemindersChange(granted)
+    }
+    SettingsContent(
+        versionName = viewModel.versionName,
+        themeMode = themeMode,
+        onThemeModeChange = viewModel::onThemeModeChange,
+        mealPlan = mealPlan,
+        onRemindersChange = { enabled ->
+            val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            if (enabled && needsPermission) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.onRemindersChange(enabled)
+            }
+        },
+        onMealReminderChange = viewModel::onMealReminderChange,
+        onMealTimeChange = viewModel::onMealTimeChange,
+        onOpenSites = onOpenSites,
+        onBack = onBack,
+    )
+}
+
+@Composable
+private fun SettingsContent(
+    versionName: String,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    mealPlan: MealPlan,
+    onRemindersChange: (Boolean) -> Unit,
+    onMealReminderChange: (Meal, Boolean) -> Unit,
+    onMealTimeChange: (Meal, LocalTime) -> Unit,
+    onOpenSites: () -> Unit,
+    onBack: () -> Unit,
+) {
+    AppAccent(AzAccent.Brand)
+    val context = LocalContext.current
+    // Read through the configuration so the row updates when the language changes.
+    val language = LocalConfiguration.current.locales[0].let { it.getDisplayLanguage(it) }
+        .replaceFirstChar { it.titlecase() }
+    var editingMeal by rememberSaveable { mutableStateOf<Meal?>(null) }
+    AzScreen(
+        title = stringResource(R.string.settings_title),
+        onBack = onBack,
+        backDescription = stringResource(R.string.settings_back),
+    ) {
+        SectionHeader(stringResource(R.string.settings_rotation), Modifier.azEntrance(0))
+        AzCard(Modifier.azEntrance(1)) {
+            AzListRow(
+                title = stringResource(R.string.settings_sites),
+                subtitle = stringResource(R.string.settings_sites_summary),
+                icon = Icons.Rounded.Tune,
+                onClick = onOpenSites,
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_reminders), Modifier.azEntrance(2))
+        AzCard(Modifier.azEntrance(3)) {
+            AzSwitchRow(
+                title = stringResource(R.string.settings_reminders_switch),
+                subtitle = stringResource(R.string.settings_reminders_summary),
+                icon = Icons.Rounded.Notifications,
+                checked = mealPlan.remindersOn,
+                onCheckedChange = onRemindersChange,
+            )
+            AnimatedVisibility(mealPlan.remindersOn) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Spacer(Modifier.height(4.dp))
+                    Meal.entries.forEach { meal ->
+                        MealRow(
+                            meal = meal,
+                            time = mealPlan.timeOf(meal),
+                            enabled = mealPlan.reminders[meal] ?: true,
+                            onEnabledChange = { onMealReminderChange(meal, it) },
+                            onEditTime = { editingMeal = meal },
+                        )
+                    }
+                }
+            }
+        }
+
+        SectionHeader(stringResource(R.string.settings_appearance), Modifier.azEntrance(4))
+        AzCard(Modifier.azEntrance(5)) {
+            AzText(stringResource(R.string.settings_theme), style = AzucarilloTheme.typography.title)
+            AzText(
+                text = stringResource(R.string.settings_theme_summary),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+            AzSegmented(
+                options = ThemeMode.entries,
+                selected = themeMode,
+                onSelect = onThemeModeChange,
+                label = { stringResource(it.labelRes()) },
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_general), Modifier.azEntrance(6))
+        AzCard(Modifier.azEntrance(7)) {
+            // The per-app language page exists from Android 13; before that the app follows the phone.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                AzListRow(
+                    title = stringResource(R.string.settings_language),
+                    subtitle = stringResource(R.string.settings_language_summary, language),
+                    icon = Icons.Rounded.Language,
+                    onClick = { context.openAppLanguageSettings() },
+                )
+            }
+            AzListRow(
+                title = stringResource(R.string.settings_version),
+                subtitle = versionName,
+                icon = Icons.Rounded.Info,
+            )
+        }
+
+        UpdateSettingsSection(Modifier.azEntrance(8))
+    }
+    editingMeal?.let { meal ->
+        TimeDialog(
+            meal = meal,
+            initial = mealPlan.timeOf(meal),
+            onDismiss = { editingMeal = null },
+            onConfirm = { time ->
+                onMealTimeChange(meal, time)
+                editingMeal = null
+            },
+        )
+    }
+}
+
+/** One meal: its icon and name, its time (tap to change) and its own switch. */
+@Composable
+private fun MealRow(meal: Meal, time: LocalTime, enabled: Boolean, onEnabledChange: (Boolean) -> Unit, onEditTime: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AzListRow(
+            title = stringResource(meal.nameRes),
+            subtitle = stringResource(R.string.settings_meal_time, time.format(TIME)),
+            icon = meal.icon,
+            onClick = onEditTime,
+            trailing = {},
+            modifier = Modifier.weight(1f),
+        )
+        val interaction = remember { MutableInteractionSource() }
+        AzSwitch(
+            checked = enabled,
+            modifier = Modifier.toggleable(
+                value = enabled,
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Switch,
+                onValueChange = onEnabledChange,
+            ),
+        )
+    }
+}
+
+/** Hour and minute steppers: simpler for a child than a clock face, and fully in the app's style. */
+@Composable
+private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
+    var minutes by rememberSaveable { mutableStateOf(initial.hour * 60 + initial.minute) }
+    val time = LocalTime.of(minutes / 60, minutes % 60)
+    AzDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(meal.nameRes),
+        actions = {
+            AzButton(stringResource(R.string.settings_cancel), onDismiss, style = AzButtonStyle.Ghost)
+            AzButton(stringResource(R.string.settings_save), { onConfirm(time) })
+        },
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+            Stepper(
+                value = "%02d".format(time.hour),
+                onMinus = { minutes = (minutes - 60 + DAY) % DAY },
+                onPlus = { minutes = (minutes + 60) % DAY },
+                minusDescription = stringResource(R.string.settings_hour_minus),
+                plusDescription = stringResource(R.string.settings_hour_plus),
+            )
+            AzText(":", style = AzucarilloTheme.typography.display)
+            Stepper(
+                value = "%02d".format(time.minute),
+                onMinus = { minutes = (minutes / 60) * 60 + (minutes % 60 - STEP + 60) % 60 },
+                onPlus = { minutes = (minutes / 60) * 60 + (minutes % 60 + STEP) % 60 },
+                minusDescription = stringResource(R.string.settings_minute_minus),
+                plusDescription = stringResource(R.string.settings_minute_plus),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit, minusDescription: String, plusDescription: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AzIconButton(Icons.Rounded.Add, plusDescription, onPlus)
+        AzText(value, style = AzucarilloTheme.typography.display, textAlign = TextAlign.Center)
+        AzIconButton(Icons.Rounded.Remove, minusDescription, onMinus)
+    }
+}
+
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.System -> R.string.settings_theme_system
+    ThemeMode.Light -> R.string.settings_theme_light
+    ThemeMode.Dark -> R.string.settings_theme_dark
+}
+
+/**
+ * The language is chosen in the system's per-app language page rather than in an in-app picker,
+ * so Android stays the single source of truth (it also drives the locale config generated by AGP).
+ */
+private fun Context.openAppLanguageSettings() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    startActivity(
+        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:$packageName".toUri())
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+}
+
+private val TIME = DateTimeFormatter.ofPattern("HH:mm")
+private const val DAY = 24 * 60
+private const val STEP = 5

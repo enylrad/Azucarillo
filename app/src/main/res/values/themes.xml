@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what shows before Compose draws: the window color matches AzBackground's top. -->
+    <style name="Theme.Azucarillo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/az_window</item>
+    </style>
+
+    <color name="az_window">#FFFFF4E6</color>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bodymap_left_short">IZQ</string>
+    <string name="bodymap_right_short">DER</string>
+    <string name="zone_abdomen">Barriga</string>
+    <string name="zone_arms">Brazos</string>
+    <string name="zone_legs">Piernas</string>
+    <string name="side_left">Izquierdo</string>
+    <string name="side_right">Derecho</string>
+    <string name="side_left_upper">IZQUIERDO</string>
+    <string name="side_right_upper">DERECHO</string>
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_mid_morning">Almuerzo</string>
+    <string name="meal_lunch">Comida</string>
+    <string name="meal_afternoon_snack">Merienda</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="site_description">%1$s, lado %2$s, punto %3$d</string>
+    <string name="template_description">Plantilla de %1$s</string>
+    <string name="body_description">Mapa del cuerpo</string>
+</resources>

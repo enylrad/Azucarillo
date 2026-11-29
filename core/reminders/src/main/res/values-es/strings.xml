@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Recordatorios de comidas</string>
+    <string name="reminders_channel_description">Un aviso en cada comida para pincharte y marcarlo.</string>
+    <string name="reminders_title">%1$s: ¡toca pinchazo!</string>
+    <string name="reminders_text">Abre Azucarillo para ver dónde te toca.</string>
+    <string name="reminders_meal_breakfast">Desayuno</string>
+    <string name="reminders_meal_mid_morning">Almuerzo</string>
+    <string name="reminders_meal_lunch">Comida</string>
+    <string name="reminders_meal_afternoon_snack">Merienda</string>
+    <string name="reminders_meal_dinner">Cena</string>
+</resources>

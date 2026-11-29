@@ -1,0 +1,69 @@
+package es.enylrad.azucarillo.core.designsystem.component
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+
+/**
+ * Glass dialog that springs in. [actions] go in a right-aligned row; pass [AzButton]s.
+ * [dismissible] = false keeps it open on outside taps and back, for work in progress.
+ */
+@Composable
+fun AzDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    modifier: Modifier = Modifier,
+    dismissible: Boolean = true,
+    actions: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val visible = remember { MutableTransitionState(false).apply { targetState = true } }
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(dismissOnBackPress = dismissible, dismissOnClickOutside = dismissible),
+    ) {
+        AnimatedVisibility(
+            visibleState = visible,
+            enter = fadeIn() + scaleIn(
+                initialScale = 0.85f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+            ),
+        ) {
+            AzCard(
+                modifier = modifier.fillMaxWidth(),
+                glow = true,
+                opaque = true,
+                contentPadding = PaddingValues(24.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AzText(title, style = AzucarilloTheme.typography.headline)
+                    content()
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        actions()
+                    }
+                }
+            }
+        }
+    }
+}
