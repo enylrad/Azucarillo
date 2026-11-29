@@ -37,6 +37,7 @@ include(":core:rotation")
 include(":core:ui")
 include(":core:update")
 
+include(":feature:editor")
 include(":feature:history")
 include(":feature:home")
 include(":feature:settings")

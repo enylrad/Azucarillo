@@ -9,6 +9,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
@@ -37,7 +38,8 @@ internal data class InjectionEntity(
     }
 
     companion object {
-        fun from(at: LocalDateTime, meal: Meal, site: Site) = InjectionEntity(
+        fun from(at: LocalDateTime, meal: Meal, site: Site, id: Long = 0) = InjectionEntity(
+            id = id,
             at = at.withNano(0).toString(),
             day = at.toLocalDate().toEpochDay(),
             meal = meal.name,
@@ -51,8 +53,18 @@ internal interface InjectionDao {
     @Insert
     suspend fun insert(entity: InjectionEntity): Long
 
+    @Update
+    suspend fun update(entity: InjectionEntity)
+
     @Query("DELETE FROM injections WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM injections WHERE id = :id")
+    suspend fun byId(id: Long): InjectionEntity?
+
+    /** Every injection; a few thousand rows at most after years of use. */
+    @Query("SELECT * FROM injections ORDER BY at DESC")
+    suspend fun all(): List<InjectionEntity>
 
     @Query("SELECT * FROM injections WHERE day >= :fromDay ORDER BY at DESC")
     fun since(fromDay: Long): Flow<List<InjectionEntity>>

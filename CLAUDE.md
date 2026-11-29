@@ -172,6 +172,8 @@ core/update          The updater's model and data: GitHub Releases, download, Pa
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
 feature/history      Control: body map and templates colored by recency, history by day.
+feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded
+                     by home and control.
 feature/settings     Settings: points, reminders, theme, language, version, the updater block.
 feature/update       Updater UI: the update dialog and the Settings block.
 ```
@@ -180,7 +182,8 @@ Rules:
 
 - **Dependencies point inwards.** `app` → `feature:*` → `core:*`. Core modules never depend on
   features; nothing depends on `app`. A feature may use another feature only through a public
-  composable meant to be embedded (as `feature:settings` does with `UpdateSettingsSection`).
+  composable meant to be embedded (as `feature:settings` does with `UpdateSettingsSection`,
+  and home and control with `InjectionEditor`).
 - **Inside a module, layers by package:** `model/` (pure types and logic), `data/` (I/O,
   repositories), `ui/` or a screen package (ViewModel + composables). `data` never imports UI.
 - **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
@@ -237,8 +240,8 @@ here, ask the owner before inventing one.
   for happy, cheering (something to do) and celebrating.
 - **Building blocks** (`core:designsystem/component`): `AzScreen`, `AzTopBar`, `AzCard`,
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
-  `AzToastHost`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`, `AzText`, `AzIcon`,
-  `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
+  `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
+  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
   a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.

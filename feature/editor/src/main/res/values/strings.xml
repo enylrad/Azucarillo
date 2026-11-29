@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_title">Fix injection</string>
+    <!-- Day, time and site as recorded, e.g. "Today, 14:05 · Tummy, left side, point 2". -->
+    <string name="editor_recorded">%1$s, %2$s · %3$s</string>
+    <string name="editor_point">Tap the point</string>
+    <string name="editor_meal">Which meal?</string>
+    <string name="editor_time">Time</string>
+    <string name="editor_hour_minus">One hour earlier</string>
+    <string name="editor_hour_plus">One hour later</string>
+    <string name="editor_minute_minus">Five minutes earlier</string>
+    <string name="editor_minute_plus">Five minutes later</string>
+    <string name="editor_delete">Delete injection</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_delete_title">Delete this injection?</string>
+    <!-- Day, time, meal and site, e.g. "Today, 14:05 · Lunch · Tummy, left side, point 2". -->
+    <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. It can\'t be undone.</string>
+    <string name="editor_delete_confirm">Delete</string>
+    <string name="editor_today">Today</string>
+    <string name="editor_yesterday">Yesterday</string>
+</resources>

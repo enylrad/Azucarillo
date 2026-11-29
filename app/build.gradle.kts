@@ -70,6 +70,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":core:reminders"))
     implementation(project(":core:update"))
+    implementation(project(":feature:editor"))
     implementation(project(":feature:history"))
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))

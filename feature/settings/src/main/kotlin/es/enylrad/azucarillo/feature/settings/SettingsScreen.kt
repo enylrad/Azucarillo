@@ -18,11 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +34,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -48,13 +45,14 @@ import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
-import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzListRow
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitch
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
+import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
@@ -238,8 +236,7 @@ private fun MealRow(meal: Meal, time: LocalTime, enabled: Boolean, onEnabledChan
 /** Hour and minute steppers: simpler for a child than a clock face, and fully in the app's style. */
 @Composable
 private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
-    var minutes by rememberSaveable { mutableStateOf(initial.hour * 60 + initial.minute) }
-    val time = LocalTime.of(minutes / 60, minutes % 60)
+    var time by rememberSaveable { mutableStateOf(initial) }
     AzDialog(
         onDismissRequest = onDismiss,
         title = stringResource(meal.nameRes),
@@ -248,32 +245,16 @@ private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, on
             AzButton(stringResource(R.string.settings_save), { onConfirm(time) })
         },
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-            Stepper(
-                value = "%02d".format(time.hour),
-                onMinus = { minutes = (minutes - 60 + DAY) % DAY },
-                onPlus = { minutes = (minutes + 60) % DAY },
-                minusDescription = stringResource(R.string.settings_hour_minus),
-                plusDescription = stringResource(R.string.settings_hour_plus),
-            )
-            AzText(":", style = AzucarilloTheme.typography.display)
-            Stepper(
-                value = "%02d".format(time.minute),
-                onMinus = { minutes = (minutes / 60) * 60 + (minutes % 60 - STEP + 60) % 60 },
-                onPlus = { minutes = (minutes / 60) * 60 + (minutes % 60 + STEP) % 60 },
-                minusDescription = stringResource(R.string.settings_minute_minus),
-                plusDescription = stringResource(R.string.settings_minute_plus),
-            )
-        }
-    }
-}
-
-@Composable
-private fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit, minusDescription: String, plusDescription: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AzIconButton(Icons.Rounded.Add, plusDescription, onPlus)
-        AzText(value, style = AzucarilloTheme.typography.display, textAlign = TextAlign.Center)
-        AzIconButton(Icons.Rounded.Remove, minusDescription, onMinus)
+        AzTimeStepper(
+            time = time,
+            onTimeChange = { time = it },
+            descriptions = TimeStepperDescriptions(
+                hourMinus = stringResource(R.string.settings_hour_minus),
+                hourPlus = stringResource(R.string.settings_hour_plus),
+                minuteMinus = stringResource(R.string.settings_minute_minus),
+                minutePlus = stringResource(R.string.settings_minute_plus),
+            ),
+        )
     }
 }
 
@@ -296,5 +277,3 @@ private fun Context.openAppLanguageSettings() {
 }
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
-private const val DAY = 24 * 60
-private const val STEP = 5
