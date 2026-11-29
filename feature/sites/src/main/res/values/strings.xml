@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sites_title">Injection points</string>
+    <string name="sites_back">Back</string>
+    <string name="sites_mode_toggle">On / off</string>
+    <string name="sites_mode_next">Choose next</string>
+    <string name="sites_toggle_hint">Tap a point to turn it off or on. Points that are off are skipped and the rotation moves on to the next one.</string>
+    <string name="sites_next_hint">Tap a point to make it the next one, for when an injection went somewhere else.</string>
+    <plurals name="sites_enabled_count">
+        <item quantity="one">%1$d of %2$d points on</item>
+        <item quantity="other">%1$d of %2$d points on</item>
+    </plurals>
+    <string name="sites_enable_all">All on</string>
+    <string name="sites_reset">Start over</string>
+    <string name="sites_reset_title">Start over?</string>
+    <string name="sites_reset_text">%1$s will start again from point 1 on the left. The history is kept.</string>
+    <string name="sites_reset_confirm">Start over</string>
+    <string name="sites_cancel">Cancel</string>
+</resources>

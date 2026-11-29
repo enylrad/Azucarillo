@@ -1,0 +1,9 @@
+# R8 keep rules for the app. AGP combines every file in src/main/keepRules and passes it to R8.
+# See https://d.android.com/r/tools/r8/keep-rules
+
+# Kotlin multi-file facades (SequencesKt, StringsKt, FlowKt...) are chains of package-private parts
+# (SequencesKt__SequencesKt extends SequencesKt___SequencesJvmKt...). R8 can move one part to
+# another package, away from the part it extends, and the release then crashes on start with an
+# IllegalAccessError. Keeping their names keeps them in their package; unused parts are still
+# removed.
+-keepnames class **Kt__*

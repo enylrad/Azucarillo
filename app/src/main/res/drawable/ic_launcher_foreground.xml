@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Azucarillo, the sugar-cube mascot: a rounded cube with a darker back face, a smiling face, pink
+  cheeks and a sparkle. Everything stays inside the 66 dp safe zone (radius 33 around the centre).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Back face, for depth. -->
+    <path
+        android:fillColor="#FFD9CCFF"
+        android:pathData="M42,35h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10v-28a10,10 0,0 1,10 -10z" />
+    <!-- Front face. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39,32h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10v-28a10,10 0,0 1,10 -10z" />
+    <!-- Sugar grains. -->
+    <path
+        android:fillColor="#FFE3DAFF"
+        android:pathData="M37,40m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0M70,39m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0M72,72m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0M36,73m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0" />
+    <!-- Cheeks. -->
+    <path
+        android:fillColor="#66FF4F9A"
+        android:pathData="M40.5,62m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0M65.5,62m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+    <!-- Eyes with a shine. -->
+    <path
+        android:fillColor="#FF2A1A55"
+        android:pathData="M45,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0M61,53m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M46.2,51.6m-1.1,0a1.1,1.1 0,1 1,2.2 0a1.1,1.1 0,1 1,-2.2 0M62.2,51.6m-1.1,0a1.1,1.1 0,1 1,2.2 0a1.1,1.1 0,1 1,-2.2 0" />
+    <!-- Big smile. -->
+    <path
+        android:fillColor="#FF2A1A55"
+        android:pathData="M46,62h14a7,7 0,0 1,-14 0z" />
+    <!-- Sparkle. -->
+    <path
+        android:fillColor="#FFFFD45C"
+        android:pathData="M77,26l1.6,4.4l4.4,1.6l-4.4,1.6l-1.6,4.4l-1.6,-4.4l-4.4,-1.6l4.4,-1.6z" />
+</vector>
