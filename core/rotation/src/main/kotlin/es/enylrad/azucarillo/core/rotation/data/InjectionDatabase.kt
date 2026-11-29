@@ -1,0 +1,71 @@
+package es.enylrad.azucarillo.core.rotation.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.RoomDatabase
+import es.enylrad.azucarillo.core.rotation.model.Injection
+import es.enylrad.azucarillo.core.rotation.model.Meal
+import es.enylrad.azucarillo.core.rotation.model.Site
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDateTime
+
+/**
+ * One marked injection. Meal and site are stored by name ([Meal.name], [Site.key]) so reordering
+ * the enums never changes what old rows mean. [day] is the local epoch day, for daily queries.
+ */
+@Entity(tableName = "injections", indices = [Index("day")])
+internal data class InjectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Local date and time, ISO-8601 (`2026-11-29T08:05:12`). */
+    @ColumnInfo(name = "at") val at: String,
+    @ColumnInfo(name = "day") val day: Long,
+    @ColumnInfo(name = "meal") val meal: String,
+    @ColumnInfo(name = "site") val site: String,
+) {
+    /** Null when a row can't be read (an unknown meal or site), so one bad row never hides the rest. */
+    fun toModel(): Injection? {
+        val meal = Meal.fromStored(meal) ?: return null
+        val site = Site.fromKey(site) ?: return null
+        val at = runCatching { LocalDateTime.parse(at) }.getOrNull() ?: return null
+        return Injection(id, at, meal, site)
+    }
+
+    companion object {
+        fun from(at: LocalDateTime, meal: Meal, site: Site) = InjectionEntity(
+            at = at.withNano(0).toString(),
+            day = at.toLocalDate().toEpochDay(),
+            meal = meal.name,
+            site = site.key,
+        )
+    }
+}
+
+@Dao
+internal interface InjectionDao {
+    @Insert
+    suspend fun insert(entity: InjectionEntity): Long
+
+    @Query("DELETE FROM injections WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM injections WHERE day >= :fromDay ORDER BY at DESC")
+    fun since(fromDay: Long): Flow<List<InjectionEntity>>
+
+    @Query("SELECT * FROM injections WHERE day = :day ORDER BY at DESC")
+    suspend fun onDay(day: Long): List<InjectionEntity>
+}
+
+@Database(entities = [InjectionEntity::class], version = 1, exportSchema = true)
+internal abstract class InjectionDatabase : RoomDatabase() {
+    abstract fun injections(): InjectionDao
+
+    companion object {
+        const val FILE_NAME = "injections.db"
+    }
+}
