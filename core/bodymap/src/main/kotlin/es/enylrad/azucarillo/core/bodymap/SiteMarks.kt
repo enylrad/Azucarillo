@@ -65,6 +65,20 @@ fun enabledMarks(disabled: Set<Site>): (Site) -> SiteMark {
     }
 }
 
+/** Marks for picking a site: the [selected] one beats in the zone's color, the rest show their number. */
+@Composable
+fun selectionMarks(selected: Site?): (Site) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val dark = colors.isDark
+    return { site ->
+        if (site == selected) {
+            SiteMark(accentColors(site.zone.accent, dark).main, colors.onAccent, pulse = true)
+        } else {
+            SiteMark(colors.glassStrong, colors.textPrimary)
+        }
+    }
+}
+
 /** The color of each [Recency] on the control map, from hot (today) to cold (never). */
 @Composable
 fun recencyColor(recency: Recency): Color {
