@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup before Android 12; see data_extraction_rules.xml for Android 12 and later. -->
+<full-backup-content>
+    <!-- The updater's GitHub token never leaves the device. -->
+    <exclude domain="file" path="datastore/updater.preferences_pb" />
+</full-backup-content>

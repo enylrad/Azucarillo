@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Azucarillo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/az_window</item>
+    </style>
+
+    <color name="az_window">#FF1C1446</color>
+</resources>
