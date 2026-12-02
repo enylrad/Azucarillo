@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:backup"))
     implementation(project(":core:preferences"))
     implementation(project(":core:bodymap"))
     implementation(project(":core:rotation"))

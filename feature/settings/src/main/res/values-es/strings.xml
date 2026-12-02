@@ -25,4 +25,32 @@
     <string name="settings_language">Idioma</string>
     <string name="settings_language_summary">%1$s · Cámbialo en los ajustes del sistema</string>
     <string name="settings_version">Versión</string>
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_summary">Guarda tus pinchazos y ajustes en un archivo, para no perderlos si cambias o reinicias el móvil. Tú eliges dónde: el móvil, Drive o cualquier otra app.</string>
+    <string name="backup_export">Exportar</string>
+    <string name="backup_import">Importar</string>
+    <string name="backup_exported">Copia guardada.</string>
+    <string name="backup_export_failed">No se pudo guardar la copia ahí. Prueba en otro sitio.</string>
+    <string name="backup_import_unreadable">Ese archivo no es una copia de Azucarillo, o está dañado.</string>
+    <string name="backup_import_newer">Esa copia es de una versión más nueva de Azucarillo. Actualiza la app primero.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Copia restaurada: %1$d pinchazo.</item>
+        <item quantity="other">Copia restaurada: %1$d pinchazos.</item>
+    </plurals>
+    <string name="backup_auto">Copia automática</string>
+    <string name="backup_auto_off">Una copia cada día en una carpeta que elijas</string>
+    <string name="backup_auto_on">%1$s · última copia %2$s</string>
+    <string name="backup_auto_on_never">%1$s · aún sin copia</string>
+    <string name="backup_auto_folder_unknown">Desconocida</string>
+    <string name="backup_auto_failed">La última copia no se pudo guardar en esa carpeta.</string>
+    <string name="backup_auto_choose">Elegir otra carpeta</string>
+    <string name="backup_restore_title">¿Restaurar esta copia?</string>
+    <plurals name="backup_restore_text">
+        <item quantity="one">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazo). No se puede deshacer.</item>
+        <item quantity="other">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
+    </plurals>
+    <string name="backup_restore_cancel">Cancelar</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+    <string name="backup_today">hoy, %1$s</string>
+    <string name="backup_yesterday">ayer, %1$s</string>
 </resources>
