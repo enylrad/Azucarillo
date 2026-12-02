@@ -18,6 +18,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.update.AppUpdates
+import es.enylrad.azucarillo.feature.pairing.gate.PairingGate
 import es.enylrad.azucarillo.feature.update.dialog.UpdateDialogHost
 import es.enylrad.azucarillo.navigation.AzucarilloNavHost
 import javax.inject.Inject
@@ -44,7 +45,8 @@ class MainActivity : ComponentActivity() {
             AzucarilloTheme(darkTheme = dark) {
                 // One background for every screen: transitions slide content over it.
                 AzBackground {
-                    AzucarilloNavHost()
+                    // Welcome and pairing first; then the app itself.
+                    PairingGate { AzucarilloNavHost() }
                 }
                 UpdateDialogHost()
             }

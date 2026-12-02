@@ -82,6 +82,7 @@ dependencies {
     implementation(project(":feature:editor"))
     implementation(project(":feature:history"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:pairing"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:sites"))
     implementation(project(":feature:update"))

@@ -61,6 +61,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
 import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
 import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
 import java.time.LocalTime
@@ -193,9 +194,11 @@ private fun SettingsContent(
             )
         }
 
-        BackupSettingsSection(Modifier.azEntrance(8))
+        SharingSettingsSection(Modifier.azEntrance(8))
 
-        UpdateSettingsSection(Modifier.azEntrance(9))
+        BackupSettingsSection(Modifier.azEntrance(9))
+
+        UpdateSettingsSection(Modifier.azEntrance(10))
     }
     editingMeal?.let { meal ->
         TimeDialog(

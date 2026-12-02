@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Hi! Whose phone is this?</string>
+    <string name="welcome_child">It\'s my phone</string>
+    <string name="welcome_child_text">I write down my injections here.</string>
+    <string name="welcome_parent">I\'m a parent</string>
+    <string name="welcome_parent_text">I want to see my child\'s injections from this phone.</string>
+
+    <string name="join_title">Link phones</string>
+    <string name="join_back">Back</string>
+    <string name="join_text">On your child\'s phone, open Settings → My parents → Show code, and scan it from here.</string>
+    <string name="join_name">Your name (optional)</string>
+    <string name="join_name_placeholder">Mum</string>
+    <string name="join_name_hint">Your child will see it on their phone.</string>
+    <string name="join_scan">Scan code</string>
+    <string name="join_debug_code">Code (test builds only)</string>
+    <string name="join_debug_submit">Link</string>
+    <string name="join_error_not_code">That isn\'t an Azucarillo code.</string>
+    <string name="join_error_invalid">That code doesn\'t work any more. Ask for the code to be shown again.</string>
+    <string name="join_error_offline">No connection. Try again when you\'re online.</string>
+    <string name="join_error_newer">The other phone has a newer Azucarillo. Update this one first.</string>
+    <string name="join_error_scan">The scanner couldn\'t open. Try again.</string>
+    <string name="join_error_failed">Couldn\'t link. Try again.</string>
+    <string name="pairing_privacy">The data travels encrypted: only linked phones can read it.</string>
+    <string name="pairing_just_now">just now</string>
+
+    <string name="sharing_title">My parents</string>
+    <string name="sharing_off">Your parents can see your injections from their phone.</string>
+    <string name="sharing_start">Share with my parents</string>
+    <string name="sharing_start_failed">Couldn\'t turn it on. Check the connection and try again.</string>
+    <string name="sharing_viewers">Seen by: %1$s</string>
+    <string name="sharing_viewers_none">Nobody sees it yet. Show the code to your mum or dad.</string>
+    <string name="sharing_viewer_unnamed">a phone</string>
+    <string name="sharing_last_sync">Sent %1$s</string>
+    <string name="sharing_never_synced">Not sent yet</string>
+    <string name="sharing_problem_offline">No connection: it will be sent when you\'re back online.</string>
+    <string name="sharing_problem_failed">Couldn\'t send it. It will try again.</string>
+    <string name="sharing_show_code">Show code</string>
+    <string name="sharing_hide_code">Hide code</string>
+    <string name="sharing_code_description">Code to link a parent\'s phone</string>
+    <string name="sharing_code_hint">Scan it with Azucarillo on your mum\'s or dad\'s phone.</string>
+    <string name="sharing_new_code">New code</string>
+    <string name="sharing_new_code_title">Make a new code?</string>
+    <string name="sharing_new_code_text">The phones that see your injections now will stop seeing them until they scan the new code.</string>
+    <string name="sharing_stop">Stop sharing</string>
+    <string name="sharing_stop_title">Stop sharing?</string>
+    <string name="sharing_stop_text">Your parents will stop seeing your injections. They\'re deleted from the server; nothing changes on your phone.</string>
+    <string name="sharing_new_code_confirm">Change</string>
+    <string name="sharing_stop_confirm">Stop</string>
+    <string name="sharing_cancel">Cancel</string>
+
+    <string name="following_title">My child</string>
+    <string name="following_text">You see your child\'s injections.</string>
+    <string name="following_last_update">Last update from their phone: %1$s</string>
+    <string name="following_never">Nothing has arrived from your child\'s phone yet.</string>
+    <string name="following_problem_offline">No connection: the data may be out of date.</string>
+    <string name="following_problem_revoked">Your child\'s phone stopped sharing or made a new code. Link again to keep seeing it.</string>
+    <string name="following_problem_newer">Update Azucarillo to keep seeing your child\'s data.</string>
+    <string name="following_problem_unreadable">The data can\'t be read. Link again.</string>
+    <string name="following_viewers_hint">One you don\'t recognise? Make a new code on your child\'s phone.</string>
+    <string name="viewer_this_phone">%1$s (this phone)</string>
+    <string name="viewer_this_phone_unnamed">this phone</string>
+    <string name="following_unlink">Unlink</string>
+    <string name="following_unlink_title">Unlink this phone?</string>
+    <string name="following_unlink_text">You\'ll stop seeing your child\'s injections. You can link again by scanning their code.</string>
+</resources>

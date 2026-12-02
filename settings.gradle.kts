@@ -41,6 +41,7 @@ include(":core:update")
 
 include(":feature:editor")
 include(":feature:history")
+include(":feature:pairing")
 include(":feature:home")
 include(":feature:settings")
 include(":feature:sites")

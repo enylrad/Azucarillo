@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -16,7 +17,7 @@ import javax.inject.Singleton
 
 private val Context.userPreferences: DataStore<Preferences> by preferencesDataStore(name = "preferences")
 
-/** The user's app-wide choices, such as the theme. Holds nothing secret. */
+/** The user's app-wide choices, such as the theme and whose phone this is. Holds nothing secret. */
 @Singleton
 class UserPreferences @Inject constructor(@ApplicationContext context: Context) {
 
@@ -30,7 +31,17 @@ class UserPreferences @Inject constructor(@ApplicationContext context: Context) 
         dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
+    /** Whose phone this is; null until chosen on the welcome screen. */
+    val role: Flow<AppRole?> = dataStore.data
+        .map { AppRole.fromStored(it[ROLE]) }
+        .distinctUntilChanged()
+
+    suspend fun setRole(role: AppRole?) {
+        dataStore.edit { if (role == null) it.remove(ROLE) else it[ROLE] = role.name }
+    }
+
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val ROLE = stringPreferencesKey("role")
     }
 }
