@@ -6,10 +6,14 @@
         <exclude domain="file" path="datastore/updater.preferences_pb" />
         <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
         <exclude domain="file" path="datastore/backup.preferences_pb" />
+        <!-- The family key for sharing with the parents' phones never leaves the device. -->
+        <exclude domain="file" path="datastore/sync.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/updater.preferences_pb" />
         <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
         <exclude domain="file" path="datastore/backup.preferences_pb" />
+        <!-- The family key for sharing with the parents' phones never leaves the device. -->
+        <exclude domain="file" path="datastore/sync.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>
