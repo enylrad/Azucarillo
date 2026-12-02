@@ -166,10 +166,14 @@ a reinstall.
 
 - **Without `app/google-services.json` the app builds the same** with sharing unavailable, so
   tests and debug builds don't need it. The release build for the child's phone needs it.
-- **Setting up** (once, by the owner): create a Firebase project; add the Android app
-  `es.enylrad.azucarillo` and download `google-services.json` to `app/`; enable Authentication →
-  Anonymous; create Firestore in a European location (`eur3`); deploy the rules with
-  `firebase deploy --only firestore:rules` (the project link, `.firebaserc`, is not committed).
+- **Setting up** (once, done with the Firebase CLI logged in as the owner): create the project
+  and the Android app (`firebase projects:create`, `firebase apps:create android ... --package-name
+  es.enylrad.azucarillo`), save the app's config to `app/google-services.json` (`firebase
+  apps:sdkconfig`), point `.firebaserc` at the project (neither file is committed), and run
+  `firebase deploy --only auth,firestore:rules`. `firebase.json` turns on anonymous sign-in and, on
+  the first deploy, creates Firestore in `eur3` (Europe; it can't be moved later). Right after
+  creating a project that deploy fails with a 403 for a few minutes while the Firestore API
+  switches on.
 - **Rules change → test them** in the emulator (Java from Android Studio on the `PATH`):
   ```
   firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
