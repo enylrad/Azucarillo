@@ -10,11 +10,11 @@
     <string name="home_for_meal">Para: %1$s</string>
     <string name="home_done_toast">¡Bien hecho! %1$s</string>
     <string name="home_undo">Deshacer</string>
-    <string name="home_bubble_done">¡Genial! Nos vemos en la próxima comida.</string>
-    <string name="home_bubble_all_done">Todas las de hoy hechas. ¡Eres un crack!</string>
+    <string name="home_bubble_done">¡Genial! Hasta la próxima.</string>
+    <string name="home_bubble_all_done">¡Todos hechos! Eres un crack.</string>
     <plurals name="home_bubble_left">
-        <item quantity="one">¡Solo te queda %1$d pinchazo hoy!</item>
-        <item quantity="other">Te quedan %1$d pinchazos hoy. ¡Vamos!</item>
+        <item quantity="one">¡Solo te queda %1$d pinchazo!</item>
+        <item quantity="other">¡Te quedan %1$d pinchazos hoy!</item>
     </plurals>
     <plurals name="home_streak">
         <item quantity="one">%1$d día perfecto</item>
@@ -23,4 +23,13 @@
     <string name="home_no_sites">Todos los puntos de %1$s están desactivados. Activa alguno para seguir.</string>
     <string name="home_choose_sites">Elegir puntos</string>
     <string name="home_body_description">Dónde va la plantilla en tu cuerpo</string>
+    <string name="home_open_control_parent">Sus pinchazos</string>
+    <string name="home_where_parent">¿DÓNDE LE TOCA?</string>
+    <string name="home_next_title_parent">SU SIGUIENTE PINCHAZO</string>
+    <string name="home_bubble_all_done_parent">Hoy ya están todos.</string>
+    <plurals name="home_bubble_left_parent">
+        <item quantity="one">Le queda %1$d pinchazo hoy.</item>
+        <item quantity="other">Le quedan %1$d pinchazos hoy.</item>
+    </plurals>
+    <string name="home_no_sites_parent">Todos los puntos de %1$s están desactivados en su móvil.</string>
 </resources>

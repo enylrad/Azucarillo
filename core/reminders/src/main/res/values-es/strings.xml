@@ -9,4 +9,8 @@
     <string name="reminders_meal_lunch">Comida</string>
     <string name="reminders_meal_afternoon_snack">Merienda</string>
     <string name="reminders_meal_dinner">Cena</string>
+    <string name="parent_alert_channel">Comidas sin pinchazo</string>
+    <string name="parent_alert_channel_description">Cuando pasa una comida y el móvil de tu hijo o hija no ha registrado su pinchazo.</string>
+    <string name="parent_alert_title">%1$s: aún sin pinchazo</string>
+    <string name="parent_alert_text">Su móvil todavía no lo ha registrado. Puede que se le haya olvidado marcarlo o que no tenga conexión.</string>
 </resources>

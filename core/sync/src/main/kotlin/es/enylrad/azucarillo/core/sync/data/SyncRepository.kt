@@ -1,0 +1,472 @@
+package es.enylrad.azucarillo.core.sync.data
+
+import android.content.Context
+import android.util.Log
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.Blob
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.Source
+import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
+import es.enylrad.azucarillo.core.rotation.data.RotationState
+import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.sync.BuildConfig
+import es.enylrad.azucarillo.core.sync.model.FamilyCrypto
+import es.enylrad.azucarillo.core.sync.model.PairingCode
+import es.enylrad.azucarillo.core.sync.model.Sealed
+import es.enylrad.azucarillo.core.sync.model.SharedDataError
+import es.enylrad.azucarillo.core.sync.model.SharedDataException
+import es.enylrad.azucarillo.core.sync.model.SyncDocuments
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** What sharing looks like on this phone. */
+sealed interface SyncStatus {
+    /** This build has no Firebase configuration, so sharing can't be turned on. */
+    data object Unavailable : SyncStatus
+
+    data object Off : SyncStatus
+
+    /** The child's phone shares its data with the parents' phones in [viewers]. */
+    data class Sharing(
+        val code: PairingCode,
+        val viewers: List<LinkedPhone>,
+        val lastSync: LocalDateTime?,
+        val problem: SyncError?,
+    ) : SyncStatus
+
+    /**
+     * A parent's phone follows the child's; [lastUpdate] is when the child's phone last sent its
+     * data. [viewers] are all the phones following it, this one included.
+     */
+    data class Following(
+        val viewers: List<LinkedPhone>,
+        val lastUpdate: LocalDateTime?,
+        val problem: SyncError?,
+    ) : SyncStatus
+}
+
+/** A parent's phone that follows the child's, with the [name] it gave when it linked. */
+data class LinkedPhone(val id: String, val name: String?, val thisPhone: Boolean)
+
+enum class SyncError {
+    /** No connection right now; it will try again. */
+    Offline,
+
+    /** The scanned code isn't valid, or that family no longer exists. */
+    InvalidCode,
+
+    /** The child's phone stopped sharing or made a new code. */
+    Revoked,
+
+    /** The data can't be decrypted: it wasn't sealed with this family's key. */
+    Unreadable,
+
+    /** The child's phone has a newer version of the app: update this one. */
+    NewerVersion,
+
+    Failed,
+}
+
+class SyncException(val error: SyncError, cause: Throwable? = null) : Exception(error.name, cause)
+
+/**
+ * Shares the child's data with the parents' phones through Firestore, end-to-end encrypted:
+ * documents are sealed with the family key ([FamilyCrypto]) before they leave the child's phone
+ * and opened only on the parents' phones, so the server only ever holds ciphertext. Every phone
+ * signs in anonymously; nobody needs an account. Access rules: `firebase/firestore.rules`.
+ *
+ * The child's phone uploads after every change; a parent's phone listens and mirrors the data
+ * into its own database, so its screens show it as if it were local.
+ */
+@Singleton
+class SyncRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val store: SyncStore,
+    private val rotation: RotationRepository,
+    private val notifier: LinkedPhoneNotifier,
+) {
+    private val app: FirebaseApp? by lazy { FirebaseApp.getApps(context).firstOrNull() ?: emulatorApp() }
+    private val auth by lazy { FirebaseAuth.getInstance(requireNotNull(app)) }
+    private val db by lazy { FirebaseFirestore.getInstance(requireNotNull(app)) }
+
+    /** Debug builds made with `-Pazucarillo.firebaseEmulator=<host>` use the local Firebase emulators. */
+    private fun emulatorApp(): FirebaseApp? {
+        val host = BuildConfig.FIREBASE_EMULATOR_HOST.takeIf { it.isNotEmpty() } ?: return null
+        val options = FirebaseOptions.Builder()
+            .setProjectId("demo-azucarillo")
+            .setApplicationId("1:000000000000:android:0000000000000000")
+            .setApiKey("emulator")
+            .build()
+        return FirebaseApp.initializeApp(context, options).also { app ->
+            FirebaseFirestore.getInstance(app).useEmulator(host, EMULATOR_FIRESTORE_PORT)
+            FirebaseAuth.getInstance(app).useEmulator(host, EMULATOR_AUTH_PORT)
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mutex = Mutex()
+    private val viewers = MutableStateFlow<List<LinkedPhone>>(emptyList())
+    private val problem = MutableStateFlow<SyncError?>(null)
+
+    /** A digest of the last data mirrored on a parent's phone, to skip rewriting the same data. */
+    @Volatile private var mirrored: Int? = null
+
+    /** Whether this build can share at all: it needs the Firebase configuration, kept out of the repository. */
+    val available: Boolean get() = app != null
+
+    val status: Flow<SyncStatus> =
+        combine(store.family, store.lastSync, viewers, problem) { family, last, viewers, problem ->
+            when {
+                !available -> SyncStatus.Unavailable
+                family == null -> SyncStatus.Off
+                family.owner -> SyncStatus.Sharing(family.code, viewers, last, problem)
+                else -> SyncStatus.Following(viewers, last, problem)
+            }
+        }
+
+    val family: Flow<Family?> get() = if (available) store.family else flowOf(null)
+
+    /**
+     * True on a parent's phone: its data is a mirror of the child's, so screens show it read-only
+     * and nothing that belongs to the child (its meal reminders) runs here.
+     */
+    val parentMode: Flow<Boolean> get() = family.map { it?.owner == false }.distinctUntilChanged()
+
+    /** On a parent's phone, how fresh the mirror is; null on the child's phone. */
+    val following: Flow<SyncStatus.Following?> get() = status.map { it as? SyncStatus.Following }.distinctUntilChanged()
+
+    /** Starts uploading (child) or following (parent) for as long as the process lives. */
+    fun start() {
+        if (!available) return
+        scope.launch {
+            store.family.collectLatest { family ->
+                viewers.value = emptyList()
+                problem.value = null
+                mirrored = null
+                when {
+                    family == null -> Unit
+                    family.owner -> share(family.code)
+                    else -> follow(family.code)
+                }
+            }
+        }
+    }
+
+    /** Child: creates a new family with a new key and starts sharing with it. */
+    suspend fun startSharing(): PairingCode = mutex.withLock {
+        ensureAvailable()
+        val code = PairingCode.create()
+        try {
+            online {
+                val uid = signIn()
+                val family = familyRef(code)
+                family.set(mapOf("owner" to uid, "createdAt" to FieldValue.serverTimestamp())).await()
+                family.collection(PRIVATE).document(JOIN).set(mapOf("secret" to code.joinSecret)).await()
+            }
+        } catch (e: SyncException) {
+            // Don't leave a half-made family behind (best effort, like stop()).
+            scope.launch { runCatching { deleteFamily(code) } }
+            throw e
+        }
+        store.save(Family(code, owner = true))
+        code
+    }
+
+    /**
+     * Child: stops sharing and deletes the family from the server, so the parents' phones stop
+     * receiving data; its own data stays. Parent: stops following and deletes the mirrored data,
+     * which was never this phone's.
+     */
+    suspend fun stop() = mutex.withLock {
+        val family = store.family.first() ?: return@withLock
+        store.clear()
+        if (!family.owner) {
+            mirrored = null
+            rotation.restore(RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan()))
+        }
+        // Best effort: if there's no connection now, the server copy is only ciphertext anyway.
+        scope.launch {
+            runCatching { if (family.owner) deleteFamily(family.code) else leaveFamily(family.code) }
+        }
+    }
+
+    /** Child: a new code and key; phones paired with the old one stop receiving data. */
+    suspend fun newCode(): PairingCode {
+        stop()
+        return startSharing()
+    }
+
+    /** Parent: joins the family in [code] and downloads its data. Throws [SyncException]. */
+    suspend fun join(code: PairingCode, name: String?) = mutex.withLock {
+        ensureAvailable()
+        online {
+            val uid = signIn()
+            val member = buildMap<String, Any> {
+                put("secret", code.joinSecret)
+                put("joinedAt", FieldValue.serverTimestamp())
+                name?.trim()?.take(NAME_MAX)?.takeIf { it.isNotEmpty() }?.let { put("name", it) }
+            }
+            try {
+                familyRef(code).collection(MEMBERS).document(uid).set(member).await()
+            } catch (e: FirebaseFirestoreException) {
+                throw if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) SyncException(SyncError.InvalidCode, e) else e
+            }
+            mirror(code, familyRef(code).collection(DATA).get(Source.SERVER).await())
+        }
+        store.save(Family(code, owner = false))
+    }
+
+    /** Parent: fetches the latest data from the server now, as before checking for a missed meal. */
+    suspend fun refresh(): Boolean {
+        val family = store.family.first()?.takeIf { !it.owner && available } ?: return false
+        return runCatching {
+            online { mirror(family.code, familyRef(family.code).collection(DATA).get(Source.SERVER).await()) }
+        }.isSuccess
+    }
+
+    @OptIn(FlowPreview::class)
+    private suspend fun share(code: PairingCode) = coroutineScope {
+        launch { watchViewers(code, noticeNew = false) }
+        val uploaded = mutableMapOf<String, Int>()
+        rotation.changes.debounce(DEBOUNCE_MS).collectLatest {
+            if (retrying { upload(code, uploaded) }) store.setLastSync(LocalDateTime.now())
+        }
+    }
+
+    private suspend fun upload(code: PairingCode, uploaded: MutableMap<String, Int>) {
+        signIn()
+        val documents = SyncDocuments.split(rotation.snapshot(), LocalDateTime.now())
+        val data = familyRef(code).collection(DATA)
+        val remote = data.get().await().documents.map { it.id }.toSet()
+        val batch = db.batch()
+        documents.forEach { (id, plain) ->
+            // Months that didn't change aren't rewritten; the state always is, as a sign of life.
+            if (id !in remote || uploaded[id] != plain.contentHashCode()) {
+                val sealed = FamilyCrypto.seal(code.key, plain, aad(code, id))
+                batch.set(
+                    data.document(id),
+                    mapOf(
+                        "v" to SyncDocuments.FORMAT,
+                        "nonce" to Blob.fromBytes(sealed.nonce),
+                        "data" to Blob.fromBytes(sealed.data),
+                        "updatedAt" to FieldValue.serverTimestamp(),
+                    ),
+                )
+            }
+        }
+        (remote - documents.keys).filter(SyncDocuments::isDocumentId).forEach { batch.delete(data.document(it)) }
+        batch.commit().await()
+        uploaded.clear()
+        documents.forEach { (id, plain) -> uploaded[id] = plain.contentHashCode() }
+    }
+
+    /** Keeps [viewers] current. On a parent's phone ([noticeNew]), also warns about phones linked since it last looked. */
+    private suspend fun watchViewers(code: PairingCode, noticeNew: Boolean) {
+        retrying {
+            val me = signIn()
+            // With metadata changes, the server confirming what the cache had also arrives: that's
+            // the first list to compare with, before any new phone can show up.
+            snapshots { familyRef(code).collection(MEMBERS).addSnapshotListener(MetadataChanges.INCLUDE, it) }.collect { members ->
+                val phones = members.documents
+                    .sortedBy { it.getTimestamp("joinedAt") }
+                    .map { LinkedPhone(it.id, it.getString("name"), thisPhone = it.id == me) }
+                viewers.value = phones
+                // The cache may lack phones the server has; comparing with it would report them as new.
+                if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones)
+            }
+        }
+    }
+
+    private suspend fun noticeNewPhones(phones: List<LinkedPhone>) {
+        val others = phones.filterNot { it.thisPhone }
+        val ids = others.mapTo(mutableSetOf()) { it.id }
+        // The first time, right after linking, every other phone was already there: nothing to warn about.
+        val known = store.knownPhones()
+        if (known != null) others.filter { it.id !in known }.forEach(notifier::newPhone)
+        if (ids != known) store.setKnownPhones(ids)
+    }
+
+    private suspend fun follow(code: PairingCode) = coroutineScope {
+        launch { watchViewers(code, noticeNew = true) }
+        retrying {
+            signIn()
+            snapshots { familyRef(code).collection(DATA).addSnapshotListener(it) }.collect { snapshot ->
+                mirror(code, snapshot)
+                problem.value = null
+            }
+        }
+    }
+
+    /** Opens the family's documents and writes them into this phone's database. */
+    private suspend fun mirror(code: PairingCode, snapshot: QuerySnapshot) {
+        val sealed = snapshot.documents.filter { SyncDocuments.isDocumentId(it.id) }
+        // Nothing yet: the child's phone hasn't uploaded since it started sharing.
+        if (sealed.none { it.id == SyncDocuments.STATE }) return
+        val plain = sealed.associate { it.id to open(code, it) }
+        if (plain[SyncDocuments.STATE] == null) throw SyncException(SyncError.Unreadable)
+        val documents = plain.filterValues { it != null }.mapValues { it.value!! }
+        val digest = documents.entries.sortedBy { it.key }.fold(0) { acc, (id, bytes) ->
+            31 * (31 * acc + id.hashCode()) + bytes.contentHashCode()
+        }
+        if (digest == mirrored) return
+        val shared = try {
+            SyncDocuments.merge(documents)
+        } catch (e: SharedDataException) {
+            throw SyncException(if (e.error == SharedDataError.NewerFormat) SyncError.NewerVersion else SyncError.Unreadable, e)
+        }
+        rotation.restore(shared.snapshot)
+        shared.updatedAt?.let { store.setLastSync(it) }
+        mirrored = digest
+    }
+
+    private fun open(code: PairingCode, document: DocumentSnapshot): ByteArray? {
+        val nonce = document.getBlob("nonce")?.toBytes() ?: return null
+        val data = document.getBlob("data")?.toBytes() ?: return null
+        return FamilyCrypto.open(code.key, Sealed(nonce, data), aad(code, document.id))
+    }
+
+    private suspend fun deleteFamily(code: PairingCode) {
+        signIn()
+        val family = familyRef(code)
+        val batch = db.batch()
+        family.collection(DATA).get(Source.SERVER).await().documents.forEach { batch.delete(it.reference) }
+        family.collection(MEMBERS).get(Source.SERVER).await().documents.forEach { batch.delete(it.reference) }
+        batch.delete(family.collection(PRIVATE).document(JOIN))
+        // Last: the rules check ownership against the family document as it was before the batch.
+        batch.delete(family)
+        batch.commit().await()
+    }
+
+    private suspend fun leaveFamily(code: PairingCode) {
+        val uid = auth.currentUser?.uid ?: return
+        familyRef(code).collection(MEMBERS).document(uid).delete().await()
+    }
+
+    /**
+     * Runs [block] until it succeeds, waiting longer after each failure; gives up, returning false,
+     * if access is gone for good.
+     */
+    private suspend fun retrying(block: suspend () -> Unit): Boolean {
+        var wait = RETRY_FIRST_MS
+        while (true) {
+            try {
+                block()
+                problem.value = null
+                return true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val error = e.toSyncError()
+                Log.w(TAG, "Sync failed: $error", e)
+                problem.value = error
+                if (error == SyncError.Revoked || error == SyncError.NewerVersion) return false
+            }
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(RETRY_MAX_MS)
+        }
+    }
+
+    /** Runs [block], turning a missing connection into [SyncError.Offline] instead of waiting forever. */
+    private suspend fun <T> online(block: suspend () -> T): T {
+        val result = try {
+            withTimeoutOrNull(NETWORK_TIMEOUT_MS) { Result.success(block()) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Sync step failed", e)
+            throw e as? SyncException ?: SyncException(e.toSyncError(), e)
+        }
+        // The Result wrapper tells a timeout apart from a block that returns null, as Task<Void>.await() does.
+        if (result == null) {
+            Log.w(TAG, "Sync step timed out")
+            throw SyncException(SyncError.Offline)
+        }
+        return result.getOrThrow()
+    }
+
+    private suspend fun signIn(): String =
+        auth.currentUser?.uid ?: requireNotNull(auth.signInAnonymously().await().user).uid
+
+    private fun ensureAvailable() {
+        if (!available) throw SyncException(SyncError.Failed)
+    }
+
+    private fun familyRef(code: PairingCode): DocumentReference = db.collection(FAMILIES).document(code.familyId)
+
+    private fun aad(code: PairingCode, id: String) = "${code.familyId}/$id"
+
+    private fun snapshots(
+        listen: (com.google.firebase.firestore.EventListener<QuerySnapshot>) -> com.google.firebase.firestore.ListenerRegistration,
+    ): Flow<QuerySnapshot> = callbackFlow {
+        val registration = listen { value, error ->
+            if (error != null) close(error) else if (value != null) trySend(value)
+        }
+        awaitClose { registration.remove() }
+    }
+
+    private fun Throwable.toSyncError(): SyncError = when (this) {
+        is SyncException -> error
+        is FirebaseNetworkException -> SyncError.Offline
+        is FirebaseFirestoreException -> when (code) {
+            FirebaseFirestoreException.Code.PERMISSION_DENIED,
+            FirebaseFirestoreException.Code.NOT_FOUND,
+            -> SyncError.Revoked
+            FirebaseFirestoreException.Code.UNAVAILABLE,
+            FirebaseFirestoreException.Code.DEADLINE_EXCEEDED,
+            -> SyncError.Offline
+            else -> SyncError.Failed
+        }
+        else -> SyncError.Failed
+    }
+
+    private companion object {
+        const val TAG = "AzucarilloSync"
+        const val FAMILIES = "families"
+        const val PRIVATE = "private"
+        const val JOIN = "join"
+        const val MEMBERS = "members"
+        const val DATA = "data"
+        const val NAME_MAX = 40
+        const val DEBOUNCE_MS = 1_500L
+        const val NETWORK_TIMEOUT_MS = 20_000L
+        const val RETRY_FIRST_MS = 30_000L
+        const val RETRY_MAX_MS = 15 * 60_000L
+        const val EMULATOR_FIRESTORE_PORT = 8080
+        const val EMULATOR_AUTH_PORT = 9099
+    }
+}

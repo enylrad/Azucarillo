@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug builds only. The Firebase emulators on the developer's PC speak plain HTTP; `adb reverse`
+    makes them reachable on the phone's own 127.0.0.1 (see core:sync). Everything else keeps the
+    platform default (HTTPS only), and release builds don't have this file at all.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

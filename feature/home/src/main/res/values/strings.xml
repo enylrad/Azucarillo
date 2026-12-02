@@ -23,4 +23,13 @@
     <string name="home_no_sites">Every point on %1$s is turned off. Turn some on to keep going.</string>
     <string name="home_choose_sites">Choose points</string>
     <string name="home_body_description">Where the template goes on your body</string>
+    <string name="home_open_control_parent">Injections</string>
+    <string name="home_where_parent">WHERE\'S NEXT?</string>
+    <string name="home_next_title_parent">NEXT INJECTION</string>
+    <string name="home_bubble_all_done_parent">All of today\'s are done.</string>
+    <plurals name="home_bubble_left_parent">
+        <item quantity="one">%1$d injection left today.</item>
+        <item quantity="other">%1$d injections left today.</item>
+    </plurals>
+    <string name="home_no_sites_parent">Every point on %1$s is turned off on their phone.</string>
 </resources>

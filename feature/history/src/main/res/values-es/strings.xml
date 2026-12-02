@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="control_title">Mis pinchazos</string>
+    <string name="control_title_parent">Sus pinchazos</string>
     <string name="control_back">Volver</string>
     <string name="control_period_today">Hoy</string>
     <string name="control_period_week">7 días</string>

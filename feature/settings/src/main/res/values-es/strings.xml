@@ -53,4 +53,12 @@
     <string name="backup_restore_confirm">Restaurar</string>
     <string name="backup_today">hoy, %1$s</string>
     <string name="backup_yesterday">ayer, %1$s</string>
+    <string name="settings_parent_alerts">Avisos</string>
+    <string name="settings_parent_alerts_switch">Avisarme si falta un pinchazo</string>
+    <string name="settings_parent_alerts_summary">Si pasa una comida y su móvil no lo ha marcado.</string>
+    <string name="settings_parent_alerts_margin">Cuánto esperar</string>
+    <string name="settings_parent_alerts_margin_summary">Tras la hora de la comida, antes de avisarte.</string>
+    <string name="settings_parent_alerts_30">30 min</string>
+    <string name="settings_parent_alerts_60">1 h</string>
+    <string name="settings_parent_alerts_90">1 h 30</string>
 </resources>

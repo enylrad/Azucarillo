@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="linked_channel">Móviles vinculados</string>
+    <string name="linked_channel_description">Cuando un móvil nuevo empieza a ver los pinchazos de tu hijo o hija.</string>
+    <string name="linked_new_title">Nuevo móvil vinculado: %1$s</string>
+    <string name="linked_new_title_unnamed">Se ha vinculado un móvil nuevo</string>
+    <string name="linked_new_text">Ya puede ver los pinchazos de tu hijo o hija. Si no sabes de quién es, haz un código nuevo en su móvil.</string>
+</resources>

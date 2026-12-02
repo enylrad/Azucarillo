@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Who may read and write the shared family data. The data itself is end-to-end encrypted on the
+// child's phone (core:sync FamilyCrypto), so these rules are a second line of defense: they keep
+// strangers from even seeing the ciphertext and keep anyone but the child's phone from changing it.
+//
+//   families/{fid}                  owner (uid of the child's phone), createdAt
+//   families/{fid}/private/join     secret: the join secret from the pairing QR; no client reads it
+//   families/{fid}/members/{uid}    a parent's phone: secret (must match), joinedAt, name?
+//   families/{fid}/data/{doc}       v, nonce, data (sealed bytes), updatedAt
+//
+// Every phone signs in anonymously. Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function familyPath(fid) {
+      return /databases/$(database)/documents/families/$(fid);
+    }
+
+    function isOwner(fid) {
+      return signedIn() && exists(familyPath(fid)) && get(familyPath(fid)).data.owner == request.auth.uid;
+    }
+
+    function isMember(fid) {
+      return signedIn() && exists(/databases/$(database)/documents/families/$(fid)/members/$(request.auth.uid));
+    }
+
+    match /families/{fid} {
+      allow get: if isOwner(fid) || isMember(fid);
+      allow create: if signedIn()
+        && fid.size() == 22
+        && request.resource.data.keys().hasOnly(['owner', 'createdAt'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isOwner(fid);
+      allow list, update: if false;
+
+      match /private/{doc} {
+        // Only the rules read the join secret (with get(), which ignores these rules).
+        allow read, update: if false;
+        allow create: if isOwner(fid)
+          && doc == 'join'
+          && request.resource.data.keys().hasOnly(['secret'])
+          && request.resource.data.secret is string
+          && request.resource.data.secret.size() == 22;
+        allow delete: if isOwner(fid);
+      }
+
+      match /members/{uid} {
+        // A phone joins as itself, and only with the secret from the QR.
+        allow create, update: if signedIn()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['secret', 'joinedAt', 'name'])
+          && request.resource.data.secret == get(/databases/$(database)/documents/families/$(fid)/private/join).data.secret
+          && request.resource.data.joinedAt == request.time
+          && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 40));
+        // Every phone in the family sees which phones are linked, so the parents notice one they
+        // don't know. A member reads the others' secret, but it already holds that same secret.
+        allow read: if isOwner(fid) || isMember(fid);
+        allow delete: if isOwner(fid) || (signedIn() && uid == request.auth.uid);
+      }
+
+      match /data/{doc} {
+        allow read: if isOwner(fid) || isMember(fid);
+        allow create, update: if isOwner(fid)
+          && (doc == 'state' || doc.matches('m-[0-9]{4}-[0-9]{2}'))
+          && request.resource.data.keys().hasOnly(['v', 'nonce', 'data', 'updatedAt'])
+          && request.resource.data.v is int
+          && request.resource.data.nonce is bytes
+          && request.resource.data.nonce.size() == 12
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() < 900000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(fid);
+      }
+    }
+
+    // Anything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

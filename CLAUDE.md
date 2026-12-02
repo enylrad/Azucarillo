@@ -30,9 +30,12 @@ Constraints that shape every feature:
 - **The user is a child.** Text is short, big and friendly; the next step is always obvious;
   mistakes are easy to undo. Never anything that could mislead about *where* to inject: when in
   doubt, show the body and the template together.
-- **Offline and private.** No accounts, no backend, no analytics. Everything stays on the phone;
-  the only network call is the updater reading GitHub Releases. Backups are files the user
-  picks with the system picker (the phone, or a cloud app's folder); the app never uploads them.
+- **Private: no server can read the data.** No accounts, no analytics. The only network calls
+  are the updater reading GitHub Releases and, once the family pairs a parent's phone, sharing
+  through Firestore, **end-to-end encrypted**: the child's phone seals every document with a
+  family key that travels only in the pairing QR, so Firebase only ever holds ciphertext. Phones
+  sign in anonymously. Backups are files the user picks with the system picker; the app never
+  uploads them.
 - **Never medical advice.** The app follows the family's templates and choices; it never suggests
   doses, sites outside the templates or treatment changes.
 - **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
@@ -144,6 +147,8 @@ the repository.
 | --- | --- | --- |
 | Signing keystore | `keystore/` and `keystore.properties`, on the owner's PC and its backup. | APKs that install over Azucarillo as updates. Can't be revoked: guard it. |
 | GitHub token | The phone, sealed with an Android Keystore key (`core:crypto`). | Reading the private repository's releases (it must be fine-grained and read-only). Revoke it on GitHub. |
+| Family key (in the pairing QR) | The family's phones, sealed with `TokenCipher` in `datastore/sync.preferences_pb`. | Reading that child's shared records. Revoke it with "New code" on the child's phone. |
+| `app/google-services.json` | The owner's PC, next to the keystore. | Not a secret by itself (it names the Firebase project); access is enforced by the rules and the encryption. Kept out of the repository anyway. |
 
 Losing the keystore means no later version can be installed over the current one, so the owner
 keeps a backup of `keystore/` and `keystore.properties`.
@@ -153,6 +158,45 @@ Phone stores that hold a credential are left out of Android backups (`backup_rul
 The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
 a reinstall.
+
+### Firebase (sharing with the parents' phones)
+
+`core:sync` shares the child's data through Firestore; its access rules are in
+`firebase/firestore.rules` and `firebase.json` points the CLI at them.
+
+- **Without `app/google-services.json` the app builds the same** with sharing unavailable, so
+  tests and debug builds don't need it. The release build for the child's phone needs it.
+- **Setting up** (once, done with the Firebase CLI logged in as the owner): create the project
+  and the Android app (`firebase projects:create`, `firebase apps:create android ... --package-name
+  es.enylrad.azucarillo`), save the app's config to `app/google-services.json` (`firebase
+  apps:sdkconfig`), point `.firebaserc` at the project (neither file is committed), and run
+  `firebase deploy --only auth,firestore:rules`. `firebase.json` turns on anonymous sign-in and, on
+  the first deploy, creates Firestore in `eur3` (Europe; it can't be moved later). Right after
+  creating a project that deploy fails with a 403 for a few minutes while the Firestore API
+  switches on.
+- **Rules change → test them** in the emulator (Java from Android Studio on the `PATH`):
+  ```
+  firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
+  ```
+  Run `npm install` in `firebase/test` first. Deploying the rules is publishing: ask the owner.
+- **Trying sharing on two emulators** without a Firebase project: start the local emulators
+  (`firebase emulators:start --only firestore,auth --project demo-azucarillo`), build with
+  `./gradlew.bat :app:assembleDebug -Pazucarillo.firebaseEmulator=127.0.0.1`, and on each
+  emulator run `adb reverse tcp:9099 tcp:9099` and `adb reverse tcp:8080 tcp:8080`. Apps can't
+  use `10.0.2.2` here: they go out through the emulator's Wi-Fi, which doesn't reach the PC. A
+  debug build shows a field to paste the pairing code (`azucarillo://pair?...`) instead of
+  scanning it.
+- **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
+  child's, so home, control and settings hide every action that changes it, and the child's meal
+  reminders don't ring there. Unlinking deletes the mirror.
+- **A parent's phone warns about a missed injection** (`MealReminders`, Settings → Alerts): an
+  alarm at each of the child's meal times plus the parent's wait (30, 60 or 90 minutes) fetches
+  the latest data, then notifies if that meal still has no injection. It runs on the parent's
+  phone, so no server ever sees the data or needs a key.
+- **Every linked phone sees the others**, and a parent's phone notifies when a new one links, so
+  a phone nobody expected doesn't go unnoticed. The fix for an unknown one is "New code".
+- Shared documents are the backup format split by month (`SyncDocuments`), so the "saved data
+  must keep loading" rule covers them too.
 
 ## Architecture
 
@@ -168,14 +212,19 @@ core/bodymap         Compose drawings: the body map, the two templates, site mar
 core/common          Pure Kotlin (no Android): AppInfo, version comparison, plain helpers.
 core/crypto          TokenCipher: seals stored credentials with an Android Keystore key.
 core/designsystem    Theme, reusable components, mascot and confetti. No business logic.
-core/preferences     The user's app-wide choices (theme).
-core/reminders       Meal reminders: alarms, notification channel, boot/time-change receivers.
+core/preferences     The user's app-wide choices (theme, role, a parent's alerts).
+core/reminders       Meal alarms: the child's reminders and a parent's missed-injection alerts,
+                     their notification channels, boot/time-change receivers.
 core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
                      DataStore for cursors, turned-off points and meal plan; Room for injections.
+core/sync            Sharing with the parents' phones: end-to-end encryption, the pairing code,
+                     and the Firestore sync (the child's phone uploads, a parent's mirrors).
 core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
+feature/pairing      Sharing with the parents: the first-run choice (child's phone or a parent's),
+                     the child's QR and "My parents" block in Settings, a parent's scanner.
 feature/history      Control: a map tab (body and templates colored by recency) and a history
                      tab by month.
 feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded

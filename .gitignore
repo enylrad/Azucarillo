@@ -42,6 +42,13 @@ keystore.properties
 *.env
 .env*
 secrets.properties
+# Firebase: the app's configuration and the CLI's project link and logs stay on the owner's PC.
+google-services.json
+.firebaserc
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+firebase/test/node_modules/
 
 # ---------------------------------------------------------------------------
 # Android Studio / IntelliJ

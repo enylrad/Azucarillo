@@ -1,0 +1,51 @@
+package es.enylrad.azucarillo.core.reminders
+
+import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
+import es.enylrad.azucarillo.core.rotation.model.Meal
+import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import java.time.LocalTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ReminderSetupTest {
+
+    private val plan = MealPlan(
+        times = Meal.entries.associateWith { it.defaultTime } + (Meal.DINNER to LocalTime.of(23, 0)),
+        reminders = Meal.entries.associateWith { it != Meal.LUNCH },
+        remindersOn = true,
+    )
+
+    @Test
+    fun `the child's phone rings at the meals with a reminder`() {
+        val times = ReminderSetup(plan, parentAlerts = null).alarmTimes()
+        assertEquals(Meal.entries - Meal.LUNCH, times.keys.toList())
+        assertEquals(Meal.BREAKFAST.defaultTime, times[Meal.BREAKFAST])
+    }
+
+    @Test
+    fun `the child's phone rings at none while reminders are off`() {
+        assertEquals(emptyMap(), ReminderSetup(plan.copy(remindersOn = false), parentAlerts = null).alarmTimes())
+    }
+
+    @Test
+    fun `a parent's phone rings at every meal plus the margin, whatever the child's reminders`() {
+        val times = ReminderSetup(plan.copy(remindersOn = false), ParentAlerts(marginMinutes = 30)).alarmTimes()
+        assertEquals(Meal.entries, times.keys.toList())
+        assertEquals(Meal.LUNCH.defaultTime.plusMinutes(30), times[Meal.LUNCH])
+        // Past midnight it wraps: the alarm rings early the next day.
+        assertEquals(LocalTime.of(23, 30), times[Meal.DINNER])
+        assertEquals(LocalTime.of(0, 30), ReminderSetup(plan, ParentAlerts(marginMinutes = 90)).alarmTimes()[Meal.DINNER])
+    }
+
+    @Test
+    fun `a parent's phone rings at none while its alerts are off`() {
+        assertEquals(emptyMap(), ReminderSetup(plan, ParentAlerts(on = false)).alarmTimes())
+    }
+
+    @Test
+    fun `an unknown stored margin falls back to the default`() {
+        assertEquals(ParentAlerts.DEFAULT_MARGIN, ParentAlerts.marginFromStored(45))
+        assertEquals(90, ParentAlerts.marginFromStored(90))
+        assertEquals(ParentAlerts.DEFAULT_MARGIN, ParentAlerts.marginFromStored(null))
+    }
+}

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="control_title">My injections</string>
+    <string name="control_title_parent">Injections</string>
     <string name="control_back">Back</string>
     <string name="control_period_today">Today</string>
     <string name="control_period_week">7 days</string>

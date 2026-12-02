@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">¡Hola! ¿De quién es este móvil?</string>
+    <string name="welcome_child">Es mi móvil</string>
+    <string name="welcome_child_text">Aquí apunto mis pinchazos.</string>
+    <string name="welcome_parent">Soy madre o padre</string>
+    <string name="welcome_parent_text">Quiero ver los pinchazos de mi hijo o hija desde este móvil.</string>
+
+    <string name="join_title">Vincular móviles</string>
+    <string name="join_back">Volver</string>
+    <string name="join_text">En el móvil de tu hijo o hija, abre Ajustes → Mis padres → Mostrar código, y escanéalo desde aquí.</string>
+    <string name="join_name">Tu nombre (opcional)</string>
+    <string name="join_name_placeholder">Mamá</string>
+    <string name="join_name_hint">Tu hijo o hija lo verá en su móvil.</string>
+    <string name="join_scan">Escanear código</string>
+    <string name="join_debug_code">Código (solo en pruebas)</string>
+    <string name="join_debug_submit">Vincular</string>
+    <string name="join_error_not_code">Eso no es un código de Azucarillo.</string>
+    <string name="join_error_invalid">Ese código ya no vale. Pide que te muestren el código otra vez.</string>
+    <string name="join_error_offline">Sin conexión. Prueba otra vez cuando tengas internet.</string>
+    <string name="join_error_newer">El otro móvil tiene un Azucarillo más nuevo. Actualiza este primero.</string>
+    <string name="join_error_scan">No se pudo abrir el escáner. Prueba otra vez.</string>
+    <string name="join_error_failed">No se pudo vincular. Prueba otra vez.</string>
+    <string name="pairing_privacy">Los datos viajan cifrados: solo los móviles vinculados pueden leerlos.</string>
+    <string name="pairing_just_now">ahora mismo</string>
+
+    <string name="sharing_title">Mis padres</string>
+    <string name="sharing_off">Tus padres pueden ver tus pinchazos desde su móvil.</string>
+    <string name="sharing_start">Compartir con mis padres</string>
+    <string name="sharing_start_failed">No se pudo activar. Comprueba la conexión y prueba otra vez.</string>
+    <string name="sharing_viewers">Lo ven: %1$s</string>
+    <string name="sharing_viewers_none">Aún no lo ve nadie. Enseña el código a tu madre o a tu padre.</string>
+    <string name="sharing_viewer_unnamed">un móvil</string>
+    <string name="sharing_last_sync">Enviado %1$s</string>
+    <string name="sharing_never_synced">Aún no se ha enviado</string>
+    <string name="sharing_problem_offline">Sin conexión: se enviará cuando vuelva internet.</string>
+    <string name="sharing_problem_failed">No se pudo enviar. Se volverá a intentar.</string>
+    <string name="sharing_show_code">Mostrar código</string>
+    <string name="sharing_hide_code">Ocultar código</string>
+    <string name="sharing_code_description">Código para vincular el móvil de tu madre o tu padre</string>
+    <string name="sharing_code_hint">Escanéalo con Azucarillo en el móvil de tu madre o de tu padre.</string>
+    <string name="sharing_new_code">Código nuevo</string>
+    <string name="sharing_new_code_title">¿Hacer un código nuevo?</string>
+    <string name="sharing_new_code_text">Los móviles que ven ahora tus pinchazos dejarán de verlos hasta que escaneen el código nuevo.</string>
+    <string name="sharing_stop">Dejar de compartir</string>
+    <string name="sharing_stop_title">¿Dejar de compartir?</string>
+    <string name="sharing_stop_text">Tus padres dejarán de ver tus pinchazos. Se borran del servidor; en tu móvil no cambia nada.</string>
+    <string name="sharing_new_code_confirm">Cambiar</string>
+    <string name="sharing_stop_confirm">Parar</string>
+    <string name="sharing_cancel">Cancelar</string>
+
+    <string name="following_title">Mi hijo o hija</string>
+    <string name="following_text">Ves los pinchazos de tu hijo o hija.</string>
+    <string name="following_last_update">Última actualización desde su móvil: %1$s</string>
+    <string name="following_updated">Actualizado %1$s</string>
+    <string name="following_never">Aún no ha llegado nada de su móvil.</string>
+    <string name="following_problem_offline">Sin conexión: puede que los datos no estén al día.</string>
+    <string name="following_problem_revoked">Su móvil dejó de compartir o hizo un código nuevo. Vuelve a vincularte para seguir viendo sus pinchazos.</string>
+    <string name="following_problem_newer">Actualiza Azucarillo para seguir viendo sus pinchazos.</string>
+    <string name="following_problem_unreadable">Los datos no se pueden leer. Vuelve a vincularte.</string>
+    <string name="following_viewers_hint">¿Hay alguno que no conoces? Haz un código nuevo en su móvil.</string>
+    <string name="viewer_this_phone">%1$s (este móvil)</string>
+    <string name="viewer_this_phone_unnamed">este móvil</string>
+    <string name="following_unlink">Desvincular</string>
+    <string name="following_unlink_title">¿Desvincular este móvil?</string>
+    <string name="following_unlink_text">Dejarás de ver sus pinchazos. Podrás volver a vincularte escaneando su código.</string>
+</resources>
