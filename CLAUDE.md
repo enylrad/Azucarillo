@@ -30,9 +30,12 @@ Constraints that shape every feature:
 - **The user is a child.** Text is short, big and friendly; the next step is always obvious;
   mistakes are easy to undo. Never anything that could mislead about *where* to inject: when in
   doubt, show the body and the template together.
-- **Offline and private.** No accounts, no backend, no analytics. Everything stays on the phone;
-  the only network call is the updater reading GitHub Releases. Backups are files the user
-  picks with the system picker (the phone, or a cloud app's folder); the app never uploads them.
+- **Private: no server can read the data.** No accounts, no analytics. The only network calls
+  are the updater reading GitHub Releases and, once the family pairs a parent's phone, sharing
+  through Firestore, **end-to-end encrypted**: the child's phone seals every document with a
+  family key that travels only in the pairing QR, so Firebase only ever holds ciphertext. Phones
+  sign in anonymously. Backups are files the user picks with the system picker; the app never
+  uploads them.
 - **Never medical advice.** The app follows the family's templates and choices; it never suggests
   doses, sites outside the templates or treatment changes.
 - **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
@@ -144,6 +147,8 @@ the repository.
 | --- | --- | --- |
 | Signing keystore | `keystore/` and `keystore.properties`, on the owner's PC and its backup. | APKs that install over Azucarillo as updates. Can't be revoked: guard it. |
 | GitHub token | The phone, sealed with an Android Keystore key (`core:crypto`). | Reading the private repository's releases (it must be fine-grained and read-only). Revoke it on GitHub. |
+| Family key (in the pairing QR) | The family's phones, sealed with `TokenCipher` in `datastore/sync.preferences_pb`. | Reading that child's shared records. Revoke it with "New code" on the child's phone. |
+| `app/google-services.json` | The owner's PC, next to the keystore. | Not a secret by itself (it names the Firebase project); access is enforced by the rules and the encryption. Kept out of the repository anyway. |
 
 Losing the keystore means no later version can be installed over the current one, so the owner
 keeps a backup of `keystore/` and `keystore.properties`.
@@ -153,6 +158,25 @@ Phone stores that hold a credential are left out of Android backups (`backup_rul
 The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
 a reinstall.
+
+### Firebase (sharing with the parents' phones)
+
+`core:sync` shares the child's data through Firestore; its access rules are in
+`firebase/firestore.rules` and `firebase.json` points the CLI at them.
+
+- **Without `app/google-services.json` the app builds the same** with sharing unavailable, so
+  tests and debug builds don't need it. The release build for the child's phone needs it.
+- **Setting up** (once, by the owner): create a Firebase project; add the Android app
+  `es.enylrad.azucarillo` and download `google-services.json` to `app/`; enable Authentication →
+  Anonymous; create Firestore in a European location (`eur3`); deploy the rules with
+  `firebase deploy --only firestore:rules` (the project link, `.firebaserc`, is not committed).
+- **Rules change → test them** in the emulator (Java from Android Studio on the `PATH`):
+  ```
+  firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
+  ```
+  Run `npm install` in `firebase/test` first. Deploying the rules is publishing: ask the owner.
+- Shared documents are the backup format split by month (`SyncDocuments`), so the "saved data
+  must keep loading" rule covers them too.
 
 ## Architecture
 
@@ -172,6 +196,8 @@ core/preferences     The user's app-wide choices (theme).
 core/reminders       Meal reminders: alarms, notification channel, boot/time-change receivers.
 core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
                      DataStore for cursors, turned-off points and meal plan; Room for injections.
+core/sync            Sharing with the parents' phones: end-to-end encryption, the pairing code,
+                     and the Firestore sync (the child's phone uploads, a parent's mirrors).
 core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
