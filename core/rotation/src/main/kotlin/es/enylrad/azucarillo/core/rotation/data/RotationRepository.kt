@@ -10,6 +10,8 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.cursorsAfterChange
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -100,6 +102,24 @@ class RotationRepository @Inject internal constructor(
         dao.delete(id)
         applyCursors(cursorsAfterChange(history, HistoryChange(before, null)))
     }
+
+    /** Everything the rotation keeps, for a backup. */
+    suspend fun snapshot(): RotationSnapshot = mutex.withLock {
+        RotationSnapshot(
+            injections = dao.all().mapNotNull { it.toModel() },
+            state = store.current(),
+            mealPlan = store.mealPlan.first(),
+        )
+    }
+
+    /** Replaces the whole history, rotation and meal plan with [snapshot]'s. */
+    suspend fun restore(snapshot: RotationSnapshot) = mutex.withLock {
+        dao.replaceAll(snapshot.injections.map { InjectionEntity.from(it.at, it.meal, it.site) })
+        store.replace(snapshot.state, snapshot.mealPlan)
+    }
+
+    /** Emits after any change to the history, the rotation or the meal plan. */
+    val changes: Flow<Unit> = combine(dao.count(), store.state, store.mealPlan) { _, _, _ -> }
 
     private suspend fun applyCursors(cursors: Map<Zone, Int>) {
         cursors.forEach { (zone, cursor) -> store.setCursor(zone, cursor) }

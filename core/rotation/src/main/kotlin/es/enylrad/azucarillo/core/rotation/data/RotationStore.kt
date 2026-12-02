@@ -70,6 +70,20 @@ internal class RotationStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[REMINDERS_ON] = enabled }
     }
 
+    /** Replaces the whole rotation and meal plan, for restoring a backup. */
+    suspend fun replace(state: RotationState, plan: MealPlan) {
+        dataStore.edit { prefs ->
+            Zone.entries.forEach { zone -> prefs[cursorKey(zone)] = Rotation.normalize(state.cursorOf(zone)) }
+            prefs[DISABLED] = state.disabled.map { it.key }.toSet()
+            prefs[SELECTED_ZONE] = state.selectedZone.name
+            Meal.entries.forEach { meal ->
+                prefs[mealTimeKey(meal)] = plan.timeOf(meal).toSecondOfDay() / 60
+                prefs[mealReminderKey(meal)] = plan.reminders[meal] ?: true
+            }
+            prefs[REMINDERS_ON] = plan.remindersOn
+        }
+    }
+
     /** Applies several changes at once, such as an injection's cursor move. */
     suspend fun edit(block: (MutablePreferences) -> Unit) {
         dataStore.edit(block)
