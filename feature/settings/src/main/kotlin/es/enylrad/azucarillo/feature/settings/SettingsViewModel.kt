@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.common.AppInfo
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
+import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -40,6 +41,10 @@ internal class SettingsViewModel @Inject constructor(
     val mealPlan: StateFlow<MealPlan> = repository.mealPlan
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MealPlan())
 
+    /** A parent's phone: whether, and how long after each meal, it warns about a missed injection. */
+    val parentAlerts: StateFlow<ParentAlerts> = preferences.parentAlerts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ParentAlerts())
+
     fun onThemeModeChange(mode: ThemeMode) {
         viewModelScope.launch { preferences.setThemeMode(mode) }
     }
@@ -50,6 +55,14 @@ internal class SettingsViewModel @Inject constructor(
 
     fun onMealReminderChange(meal: Meal, enabled: Boolean) {
         viewModelScope.launch { repository.setMealReminder(meal, enabled) }
+    }
+
+    fun onParentAlertsChange(on: Boolean) {
+        viewModelScope.launch { preferences.setParentAlertsOn(on) }
+    }
+
+    fun onParentAlertMarginChange(minutes: Int) {
+        viewModelScope.launch { preferences.setParentAlertMargin(minutes) }
     }
 
     fun onMealTimeChange(meal: Meal, time: LocalTime) {

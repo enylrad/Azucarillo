@@ -185,6 +185,10 @@ a reinstall.
 - **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
   child's, so home, control and settings hide every action that changes it, and the child's meal
   reminders don't ring there. Unlinking deletes the mirror.
+- **A parent's phone warns about a missed injection** (`MealReminders`, Settings → Alerts): an
+  alarm at each of the child's meal times plus the parent's wait (30, 60 or 90 minutes) fetches
+  the latest data, then notifies if that meal still has no injection. It runs on the parent's
+  phone, so no server ever sees the data or needs a key.
 - **Every linked phone sees the others**, and a parent's phone notifies when a new one links, so
   a phone nobody expected doesn't go unnoticed. The fix for an unknown one is "New code".
 - Shared documents are the backup format split by month (`SyncDocuments`), so the "saved data
@@ -204,8 +208,9 @@ core/bodymap         Compose drawings: the body map, the two templates, site mar
 core/common          Pure Kotlin (no Android): AppInfo, version comparison, plain helpers.
 core/crypto          TokenCipher: seals stored credentials with an Android Keystore key.
 core/designsystem    Theme, reusable components, mascot and confetti. No business logic.
-core/preferences     The user's app-wide choices (theme).
-core/reminders       Meal reminders: alarms, notification channel, boot/time-change receivers.
+core/preferences     The user's app-wide choices (theme, role, a parent's alerts).
+core/reminders       Meal alarms: the child's reminders and a parent's missed-injection alerts,
+                     their notification channels, boot/time-change receivers.
 core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
                      DataStore for cursors, turned-off points and meal plan; Room for injections.
 core/sync            Sharing with the parents' phones: end-to-end encryption, the pairing code,
