@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.designsystem.R as DesignR
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
@@ -83,7 +84,7 @@ class MealReminders @Inject constructor(
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val content = open?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE) }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.reminders_title, context.getString(meal.nameRes)))
             .setContentText(context.getString(R.string.reminders_text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(project(":core:rotation"))
+    implementation(project(":core:designsystem"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 }
