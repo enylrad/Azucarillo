@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.SiteUsage
@@ -47,6 +48,8 @@ internal data class ControlUiState(
     val monthInjections: List<Injection> = emptyList(),
     /** The day of the oldest injection, or null when there are none. */
     val firstDay: LocalDate? = null,
+    /** A parent's phone: the child's history, to look at but not to change. */
+    val readOnly: Boolean = false,
 ) {
     /** The history tab's days, newest first. */
     val byDay: List<Pair<LocalDate, List<Injection>>> get() = monthInjections.groupBy { it.day }.toList()
@@ -66,6 +69,7 @@ internal data class ControlUiState(
 @HiltViewModel
 internal class ControlViewModel @Inject constructor(
     private val repository: RotationRepository,
+    sync: SyncRepository,
 ) : ViewModel() {
 
     private val period = MutableStateFlow(Period.Week)
@@ -84,7 +88,7 @@ internal class ControlViewModel @Inject constructor(
         repository.injectionsSince(today.minusDays(p.days - 1)).map { today to it }
     }
 
-    val state: StateFlow<ControlUiState> = combine(period, injections, selected, tab, history) { period, (today, list), selected, tab, history ->
+    private val content = combine(period, injections, selected, tab, history) { period, (today, list), selected, tab, history ->
         ControlUiState(
             loading = false,
             today = today,
@@ -97,7 +101,10 @@ internal class ControlViewModel @Inject constructor(
             monthInjections = history.injections,
             firstDay = history.firstDay,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ControlUiState())
+    }
+
+    val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ControlUiState())
 
     fun onPeriodSelected(value: Period) = period.update { value }
 

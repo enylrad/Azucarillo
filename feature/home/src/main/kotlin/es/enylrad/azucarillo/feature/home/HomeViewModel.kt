@@ -11,6 +11,7 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.completeDayStreak
 import es.enylrad.azucarillo.core.rotation.model.suggestedMeal
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,8 @@ internal data class HomeUiState(
     val celebration: Int = 0,
     /** The recorded injection open in the editor, if any. */
     val editing: Long? = null,
+    /** A parent's phone: the child's day, to look at but not to change. */
+    val readOnly: Boolean = false,
 ) {
     val nextSite: Site? get() = next[zone]
     val allDoneToday: Boolean get() = mealsDoneToday.containsAll(Meal.entries)
@@ -51,6 +54,7 @@ internal data class HomeUiState(
 @HiltViewModel
 internal class HomeViewModel @Inject constructor(
     private val repository: RotationRepository,
+    sync: SyncRepository,
 ) : ViewModel() {
 
     private data class Local(
@@ -58,6 +62,8 @@ internal class HomeViewModel @Inject constructor(
         val justMarked: InjectionReceipt? = null,
         val celebration: Int = 0,
         val editing: Long? = null,
+        /** On a parent's phone, the zone being looked at; the child's choice stays the child's. */
+        val zone: Zone? = null,
     )
 
     private val local = MutableStateFlow(Local())
@@ -74,12 +80,12 @@ internal class HomeViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val history = clock.flatMapLatest { (today, _) -> repository.injectionsSince(today.minusDays(HISTORY_DAYS)) }
 
-    val state: StateFlow<HomeUiState> = combine(repository.state, repository.mealPlan, history, clock, local) { rotation, plan, injections, (today, now), local ->
+    private val content = combine(repository.state, repository.mealPlan, history, clock, local) { rotation, plan, injections, (today, now), local ->
         val todays = injections.filter { it.day == today }
         val done = todays.map { it.meal }.toSet()
         HomeUiState(
             loading = false,
-            zone = rotation.selectedZone,
+            zone = local.zone ?: rotation.selectedZone,
             next = Zone.entries.associateWith { rotation.nextSite(it) },
             disabled = rotation.disabled,
             mealsDoneToday = done,
@@ -90,10 +96,17 @@ internal class HomeViewModel @Inject constructor(
             celebration = local.celebration,
             editing = local.editing,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }
+
+    val state: StateFlow<HomeUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun onZoneSelected(zone: Zone) {
-        viewModelScope.launch { repository.selectZone(zone) }
+        if (state.value.readOnly) {
+            local.update { it.copy(zone = zone) }
+        } else {
+            viewModelScope.launch { repository.selectZone(zone) }
+        }
     }
 
     /**
@@ -101,6 +114,7 @@ internal class HomeViewModel @Inject constructor(
      * injection (the latest, if there are several) to correct it.
      */
     fun onMealSelected(meal: Meal) {
+        if (state.value.readOnly) return
         val recorded = state.value.todayInjections.firstOrNull { it.meal == meal }
         if (recorded != null) {
             // An edit makes the pending undo stale: it would put back the old cursor.
@@ -116,6 +130,7 @@ internal class HomeViewModel @Inject constructor(
 
     fun onInjected() {
         val current = state.value
+        if (current.readOnly) return
         viewModelScope.launch {
             val receipt = repository.markInjected(current.zone, current.meal) ?: return@launch
             // The suggestion takes over again for the next meal.

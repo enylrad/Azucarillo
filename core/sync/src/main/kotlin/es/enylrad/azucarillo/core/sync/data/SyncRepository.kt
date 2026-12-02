@@ -17,6 +17,9 @@ import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
+import es.enylrad.azucarillo.core.rotation.data.RotationState
+import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.sync.BuildConfig
 import es.enylrad.azucarillo.core.sync.model.FamilyCrypto
 import es.enylrad.azucarillo.core.sync.model.PairingCode
@@ -40,6 +43,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -156,6 +161,15 @@ class SyncRepository @Inject constructor(
 
     val family: Flow<Family?> get() = if (available) store.family else flowOf(null)
 
+    /**
+     * True on a parent's phone: its data is a mirror of the child's, so screens show it read-only
+     * and nothing that belongs to the child (its meal reminders) runs here.
+     */
+    val parentMode: Flow<Boolean> get() = family.map { it?.owner == false }.distinctUntilChanged()
+
+    /** On a parent's phone, how fresh the mirror is; null on the child's phone. */
+    val following: Flow<SyncStatus.Following?> get() = status.map { it as? SyncStatus.Following }.distinctUntilChanged()
+
     /** Starts uploading (child) or following (parent) for as long as the process lives. */
     fun start() {
         if (!available) return
@@ -195,11 +209,16 @@ class SyncRepository @Inject constructor(
 
     /**
      * Child: stops sharing and deletes the family from the server, so the parents' phones stop
-     * receiving data. Parent: stops following. The local data stays.
+     * receiving data; its own data stays. Parent: stops following and deletes the mirrored data,
+     * which was never this phone's.
      */
     suspend fun stop() = mutex.withLock {
         val family = store.family.first() ?: return@withLock
         store.clear()
+        if (!family.owner) {
+            mirrored = null
+            rotation.restore(RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan()))
+        }
         // Best effort: if there's no connection now, the server copy is only ciphertext anyway.
         scope.launch {
             runCatching { if (family.owner) deleteFamily(family.code) else leaveFamily(family.code) }

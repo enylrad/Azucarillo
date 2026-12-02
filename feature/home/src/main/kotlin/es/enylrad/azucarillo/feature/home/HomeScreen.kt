@@ -83,6 +83,7 @@ import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
+import es.enylrad.azucarillo.feature.pairing.following.FollowingNote
 
 @Composable
 internal fun HomeScreen(
@@ -131,7 +132,7 @@ private fun HomeContent(
             toastAction = stringResource(R.string.home_undo),
             onToastAction = onUndo,
             // Pinned, so the main action never needs a scroll on a small phone.
-            bottomBar = if (!state.loading && state.nextSite != null) {
+            bottomBar = if (!state.loading && !state.readOnly && state.nextSite != null) {
                 { InjectButton(state.meal, onInjected) }
             } else {
                 null
@@ -139,13 +140,13 @@ private fun HomeContent(
         ) {
             if (state.loading) return@AzScreen
             Header(state, onOpenControl, onOpenSettings, Modifier.azEntrance(0))
-            MealPicker(state.meal, state.mealsDoneToday, onMealSelected, Modifier.azEntrance(1))
-            ZonePicker(state.zone, onZoneSelected, Modifier.azEntrance(2))
+            MealPicker(state.meal, state.mealsDoneToday, onMealSelected.takeUnless { state.readOnly }, Modifier.azEntrance(1))
+            ZonePicker(state.zone, state.readOnly, onZoneSelected, Modifier.azEntrance(2))
             NextInjectionCard(state, onOpenSites, Modifier.azEntrance(3))
         }
         Confetti(trigger = state.celebration.takeIf { it > 0 })
     }
-    state.editing?.let { id -> InjectionEditor(injectionId = id, onDismiss = onEditorClosed) }
+    state.editing?.takeUnless { state.readOnly }?.let { id -> InjectionEditor(injectionId = id, onDismiss = onEditorClosed) }
 }
 
 /**
@@ -171,6 +172,8 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
             AzText(
                 text = when {
                     state.justMarked != null -> stringResource(R.string.home_bubble_done)
+                    state.readOnly && state.allDoneToday -> stringResource(R.string.home_bubble_all_done_parent)
+                    state.readOnly -> pluralStringResource(R.plurals.home_bubble_left_parent, left, left)
                     state.allDoneToday -> stringResource(R.string.home_bubble_all_done)
                     else -> pluralStringResource(R.plurals.home_bubble_left, left, left)
                 },
@@ -189,17 +192,30 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                     }
                 }
             }
+            // A parent's phone says how fresh the child's data is.
+            if (state.readOnly) {
+                Spacer(Modifier.height(4.dp))
+                FollowingNote()
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AzIconButton(Icons.Rounded.Insights, stringResource(R.string.home_open_control), onOpenControl, size = 32.dp)
+            AzIconButton(
+                Icons.Rounded.Insights,
+                stringResource(if (state.readOnly) R.string.home_open_control_parent else R.string.home_open_control),
+                onOpenControl,
+                size = 32.dp,
+            )
             AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings, size = 32.dp)
         }
     }
 }
 
-/** Today's five meals: ticked when done; the selected one is what the next injection is for. */
+/**
+ * Today's five meals: ticked when done; the selected one is what the next injection is for.
+ * Without [onSelect] (a parent's phone) they can only be looked at.
+ */
 @Composable
-private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: (Meal) -> Unit, modifier: Modifier = Modifier) {
+private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Unit)?, modifier: Modifier = Modifier) {
     val colors = AzucarilloTheme.colors
     val accent = AzucarilloTheme.accent
     val gold = accentColors(AzAccent.Gold, colors.isDark)
@@ -210,12 +226,18 @@ private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: (Meal) -> Unit
                 val isSelected = meal == selected
                 val isDone = meal in done
                 val interaction = remember { MutableInteractionSource() }
+                val selectable = if (onSelect == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .pressScale(interaction, 0.9f)
+                        .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) }
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(62.dp)
-                        .pressScale(interaction, 0.9f)
-                        .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) },
+                        .then(selectable),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -253,12 +275,16 @@ private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: (Meal) -> Unit
     }
 }
 
-/** Three big tiles, one per zone, each in its own color. */
+/** Three big tiles, one per zone, each in its own color. On a parent's phone they only change the view. */
 @Composable
-private fun ZonePicker(selected: Zone, onSelect: (Zone) -> Unit, modifier: Modifier = Modifier) {
+private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Unit, modifier: Modifier = Modifier) {
     val colors = AzucarilloTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        AzText(stringResource(R.string.home_where), style = AzucarilloTheme.typography.caption, color = colors.textMuted)
+        AzText(
+            stringResource(if (readOnly) R.string.home_where_parent else R.string.home_where),
+            style = AzucarilloTheme.typography.caption,
+            color = colors.textMuted,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Zone.entries.forEach { zone ->
                 val accent = accentColors(zone.accent, colors.isDark)
@@ -309,20 +335,24 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
             label = "nextSite",
         ) { (zone, site) ->
             if (site == null) {
-                NoSites(zone, onOpenSites)
+                NoSites(zone, onOpenSites.takeUnless { state.readOnly })
             } else {
-                NextSite(site, state.disabled)
+                NextSite(site, state.disabled, state.readOnly)
             }
         }
     }
 }
 
 @Composable
-private fun NextSite(site: Site, disabled: Set<Site>) {
+private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
     val colors = AzucarilloTheme.colors
     val accent = accentColors(site.zone.accent, colors.isDark)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AzText(stringResource(R.string.home_next_title), style = AzucarilloTheme.typography.caption, color = colors.textMuted)
+        AzText(
+            stringResource(if (readOnly) R.string.home_next_title_parent else R.string.home_next_title),
+            style = AzucarilloTheme.typography.caption,
+            color = colors.textMuted,
+        )
         // Number, zone and side, with the body beside them showing where the template goes.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
@@ -375,16 +405,19 @@ private fun NextSite(site: Site, disabled: Set<Site>) {
     }
 }
 
+/** Every point of [zone] is off; the child's phone can turn some on ([onOpenSites] is null on a parent's). */
 @Composable
-private fun NoSites(zone: Zone, onOpenSites: () -> Unit) {
+private fun NoSites(zone: Zone, onOpenSites: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Mascot(mood = MascotMood.Cheering, size = 72.dp)
         AzText(
-            stringResource(R.string.home_no_sites, stringResource(zone.nameRes)),
+            stringResource(if (onOpenSites == null) R.string.home_no_sites_parent else R.string.home_no_sites, stringResource(zone.nameRes)),
             style = AzucarilloTheme.typography.title,
             textAlign = TextAlign.Center,
         )
-        AzButton(stringResource(R.string.home_choose_sites), onOpenSites, icon = Icons.Rounded.Tune, style = AzButtonStyle.Secondary)
+        if (onOpenSites != null) {
+            AzButton(stringResource(R.string.home_choose_sites), onOpenSites, icon = Icons.Rounded.Tune, style = AzButtonStyle.Secondary)
+        }
     }
 }
 

@@ -1,6 +1,5 @@
 package es.enylrad.azucarillo.feature.pairing.sharing
 
-import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,8 +33,6 @@ import es.enylrad.azucarillo.core.sync.data.LinkedPhone
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
 import es.enylrad.azucarillo.feature.pairing.R
 import es.enylrad.azucarillo.feature.pairing.join.PrivacyNote
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /**
  * The sharing block of the Settings screen. On the child's phone: share with the parents, show
@@ -209,26 +206,7 @@ private fun Problem(text: String) {
     AzText(text, style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.danger.main)
 }
 
-/** "5 minutes ago", in the app's language; "just now" under a minute. */
-@Composable
-private fun relative(time: LocalDateTime): String {
-    val then = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    val now = System.currentTimeMillis()
-    return if (now - then < DateUtils.MINUTE_IN_MILLIS) {
-        stringResource(R.string.pairing_just_now)
-    } else {
-        DateUtils.getRelativeTimeSpanString(then, now, DateUtils.MINUTE_IN_MILLIS).toString()
-    }
-}
-
 private fun SyncError.sharingText(): Int = when (this) {
     SyncError.Offline -> R.string.sharing_problem_offline
     else -> R.string.sharing_problem_failed
-}
-
-private fun SyncError.followingText(): Int = when (this) {
-    SyncError.Offline -> R.string.following_problem_offline
-    SyncError.Revoked, SyncError.InvalidCode -> R.string.following_problem_revoked
-    SyncError.NewerVersion -> R.string.following_problem_newer
-    SyncError.Unreadable, SyncError.Failed -> R.string.following_problem_unreadable
 }
