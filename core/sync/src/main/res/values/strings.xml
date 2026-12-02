@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="linked_channel">Linked phones</string>
+    <string name="linked_channel_description">When a new phone starts seeing your child\'s injections.</string>
+    <string name="linked_new_title">New phone linked: %1$s</string>
+    <string name="linked_new_title_unnamed">A new phone was linked</string>
+    <string name="linked_new_text">It can now see your child\'s injections. If you don\'t know whose it is, make a new code on your child\'s phone.</string>
+</resources>

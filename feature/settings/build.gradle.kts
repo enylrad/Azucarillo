@@ -14,4 +14,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     // Embeds the updater's settings block; :feature:update exposes it as a public composable.
     implementation(project(":feature:update"))
+    // Embeds the sharing block; :feature:pairing exposes it as a public composable.
+    implementation(project(":feature:pairing"))
 }

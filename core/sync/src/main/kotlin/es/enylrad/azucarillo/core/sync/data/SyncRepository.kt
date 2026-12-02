@@ -1,8 +1,10 @@
 package es.enylrad.azucarillo.core.sync.data
 
 import android.content.Context
+import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
@@ -10,10 +12,12 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import es.enylrad.azucarillo.core.sync.BuildConfig
 import es.enylrad.azucarillo.core.sync.model.FamilyCrypto
 import es.enylrad.azucarillo.core.sync.model.PairingCode
 import es.enylrad.azucarillo.core.sync.model.Sealed
@@ -52,17 +56,27 @@ sealed interface SyncStatus {
 
     data object Off : SyncStatus
 
-    /** The child's phone shares its data with the parents' phones in [viewers] (their names, if given). */
+    /** The child's phone shares its data with the parents' phones in [viewers]. */
     data class Sharing(
         val code: PairingCode,
-        val viewers: List<String?>,
+        val viewers: List<LinkedPhone>,
         val lastSync: LocalDateTime?,
         val problem: SyncError?,
     ) : SyncStatus
 
-    /** A parent's phone follows the child's; [lastUpdate] is when the child's phone last sent its data. */
-    data class Following(val lastUpdate: LocalDateTime?, val problem: SyncError?) : SyncStatus
+    /**
+     * A parent's phone follows the child's; [lastUpdate] is when the child's phone last sent its
+     * data. [viewers] are all the phones following it, this one included.
+     */
+    data class Following(
+        val viewers: List<LinkedPhone>,
+        val lastUpdate: LocalDateTime?,
+        val problem: SyncError?,
+    ) : SyncStatus
 }
+
+/** A parent's phone that follows the child's, with the [name] it gave when it linked. */
+data class LinkedPhone(val id: String, val name: String?, val thisPhone: Boolean)
 
 enum class SyncError {
     /** No connection right now; it will try again. */
@@ -99,14 +113,29 @@ class SyncRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val store: SyncStore,
     private val rotation: RotationRepository,
+    private val notifier: LinkedPhoneNotifier,
 ) {
-    private val app: FirebaseApp? by lazy { FirebaseApp.getApps(context).firstOrNull() }
+    private val app: FirebaseApp? by lazy { FirebaseApp.getApps(context).firstOrNull() ?: emulatorApp() }
     private val auth by lazy { FirebaseAuth.getInstance(requireNotNull(app)) }
     private val db by lazy { FirebaseFirestore.getInstance(requireNotNull(app)) }
 
+    /** Debug builds made with `-Pazucarillo.firebaseEmulator=<host>` use the local Firebase emulators. */
+    private fun emulatorApp(): FirebaseApp? {
+        val host = BuildConfig.FIREBASE_EMULATOR_HOST.takeIf { it.isNotEmpty() } ?: return null
+        val options = FirebaseOptions.Builder()
+            .setProjectId("demo-azucarillo")
+            .setApplicationId("1:000000000000:android:0000000000000000")
+            .setApiKey("emulator")
+            .build()
+        return FirebaseApp.initializeApp(context, options).also { app ->
+            FirebaseFirestore.getInstance(app).useEmulator(host, EMULATOR_FIRESTORE_PORT)
+            FirebaseAuth.getInstance(app).useEmulator(host, EMULATOR_AUTH_PORT)
+        }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
-    private val viewers = MutableStateFlow<List<String?>>(emptyList())
+    private val viewers = MutableStateFlow<List<LinkedPhone>>(emptyList())
     private val problem = MutableStateFlow<SyncError?>(null)
 
     /** A digest of the last data mirrored on a parent's phone, to skip rewriting the same data. */
@@ -121,7 +150,7 @@ class SyncRepository @Inject constructor(
                 !available -> SyncStatus.Unavailable
                 family == null -> SyncStatus.Off
                 family.owner -> SyncStatus.Sharing(family.code, viewers, last, problem)
-                else -> SyncStatus.Following(last, problem)
+                else -> SyncStatus.Following(viewers, last, problem)
             }
         }
 
@@ -148,11 +177,17 @@ class SyncRepository @Inject constructor(
     suspend fun startSharing(): PairingCode = mutex.withLock {
         ensureAvailable()
         val code = PairingCode.create()
-        online {
-            val uid = signIn()
-            val family = familyRef(code)
-            family.set(mapOf("owner" to uid, "createdAt" to FieldValue.serverTimestamp())).await()
-            family.collection(PRIVATE).document(JOIN).set(mapOf("secret" to code.joinSecret)).await()
+        try {
+            online {
+                val uid = signIn()
+                val family = familyRef(code)
+                family.set(mapOf("owner" to uid, "createdAt" to FieldValue.serverTimestamp())).await()
+                family.collection(PRIVATE).document(JOIN).set(mapOf("secret" to code.joinSecret)).await()
+            }
+        } catch (e: SyncException) {
+            // Don't leave a half-made family behind (best effort, like stop()).
+            scope.launch { runCatching { deleteFamily(code) } }
+            throw e
         }
         store.save(Family(code, owner = true))
         code
@@ -207,7 +242,7 @@ class SyncRepository @Inject constructor(
 
     @OptIn(FlowPreview::class)
     private suspend fun share(code: PairingCode) = coroutineScope {
-        launch { watchViewers(code) }
+        launch { watchViewers(code, noticeNew = false) }
         val uploaded = mutableMapOf<String, Int>()
         rotation.changes.debounce(DEBOUNCE_MS).collectLatest {
             if (retrying { upload(code, uploaded) }) store.setLastSync(LocalDateTime.now())
@@ -241,15 +276,34 @@ class SyncRepository @Inject constructor(
         documents.forEach { (id, plain) -> uploaded[id] = plain.contentHashCode() }
     }
 
-    private suspend fun watchViewers(code: PairingCode) {
+    /** Keeps [viewers] current. On a parent's phone ([noticeNew]), also warns about phones linked since it last looked. */
+    private suspend fun watchViewers(code: PairingCode, noticeNew: Boolean) {
         retrying {
-            snapshots { familyRef(code).collection(MEMBERS).addSnapshotListener(it) }.collect { members ->
-                viewers.value = members.documents.map { it.getString("name") }
+            val me = signIn()
+            // With metadata changes, the server confirming what the cache had also arrives: that's
+            // the first list to compare with, before any new phone can show up.
+            snapshots { familyRef(code).collection(MEMBERS).addSnapshotListener(MetadataChanges.INCLUDE, it) }.collect { members ->
+                val phones = members.documents
+                    .sortedBy { it.getTimestamp("joinedAt") }
+                    .map { LinkedPhone(it.id, it.getString("name"), thisPhone = it.id == me) }
+                viewers.value = phones
+                // The cache may lack phones the server has; comparing with it would report them as new.
+                if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones)
             }
         }
     }
 
-    private suspend fun follow(code: PairingCode) {
+    private suspend fun noticeNewPhones(phones: List<LinkedPhone>) {
+        val others = phones.filterNot { it.thisPhone }
+        val ids = others.mapTo(mutableSetOf()) { it.id }
+        // The first time, right after linking, every other phone was already there: nothing to warn about.
+        val known = store.knownPhones()
+        if (known != null) others.filter { it.id !in known }.forEach(notifier::newPhone)
+        if (ids != known) store.setKnownPhones(ids)
+    }
+
+    private suspend fun follow(code: PairingCode) = coroutineScope {
+        launch { watchViewers(code, noticeNew = true) }
         retrying {
             signIn()
             snapshots { familyRef(code).collection(DATA).addSnapshotListener(it) }.collect { snapshot ->
@@ -319,6 +373,7 @@ class SyncRepository @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 val error = e.toSyncError()
+                Log.w(TAG, "Sync failed: $error", e)
                 problem.value = error
                 if (error == SyncError.Revoked || error == SyncError.NewerVersion) return false
             }
@@ -334,9 +389,15 @@ class SyncRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.w(TAG, "Sync step failed", e)
             throw e as? SyncException ?: SyncException(e.toSyncError(), e)
         }
-        return result?.getOrThrow() ?: throw SyncException(SyncError.Offline)
+        // The Result wrapper tells a timeout apart from a block that returns null, as Task<Void>.await() does.
+        if (result == null) {
+            Log.w(TAG, "Sync step timed out")
+            throw SyncException(SyncError.Offline)
+        }
+        return result.getOrThrow()
     }
 
     private suspend fun signIn(): String =
@@ -375,6 +436,7 @@ class SyncRepository @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "AzucarilloSync"
         const val FAMILIES = "families"
         const val PRIVATE = "private"
         const val JOIN = "join"
@@ -385,5 +447,7 @@ class SyncRepository @Inject constructor(
         const val NETWORK_TIMEOUT_MS = 20_000L
         const val RETRY_FIRST_MS = 30_000L
         const val RETRY_MAX_MS = 15 * 60_000L
+        const val EMULATOR_FIRESTORE_PORT = 8080
+        const val EMULATOR_AUTH_PORT = 9099
     }
 }

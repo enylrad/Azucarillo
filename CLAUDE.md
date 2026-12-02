@@ -175,6 +175,15 @@ a reinstall.
   firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
   ```
   Run `npm install` in `firebase/test` first. Deploying the rules is publishing: ask the owner.
+- **Trying sharing on two emulators** without a Firebase project: start the local emulators
+  (`firebase emulators:start --only firestore,auth --project demo-azucarillo`), build with
+  `./gradlew.bat :app:assembleDebug -Pazucarillo.firebaseEmulator=127.0.0.1`, and on each
+  emulator run `adb reverse tcp:9099 tcp:9099` and `adb reverse tcp:8080 tcp:8080`. Apps can't
+  use `10.0.2.2` here: they go out through the emulator's Wi-Fi, which doesn't reach the PC. A
+  debug build shows a field to paste the pairing code (`azucarillo://pair?...`) instead of
+  scanning it.
+- **Every linked phone sees the others**, and a parent's phone notifies when a new one links, so
+  a phone nobody expected doesn't go unnoticed. The fix for an unknown one is "New code".
 - Shared documents are the backup format split by month (`SyncDocuments`), so the "saved data
   must keep loading" rule covers them too.
 
@@ -202,6 +211,8 @@ core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
+feature/pairing      Sharing with the parents: the first-run choice (child's phone or a parent's),
+                     the child's QR and "My parents" block in Settings, a parent's scanner.
 feature/history      Control: a map tab (body and templates colored by recency) and a history
                      tab by month.
 feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded

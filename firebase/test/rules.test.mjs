@@ -97,13 +97,21 @@ describe("a parent's phone", () => {
     await assertFails(setDoc(doc(parent, `families/${FID}/members/${PARENT}`), { secret: SECRET, joinedAt: serverTimestamp(), role: "owner" }));
   });
 
-  test("can't write the data or read other members", async () => {
+  test("can't write the data or the join secret", async () => {
     await createFamily();
     await assertSucceeds(joinAsParent());
     await assertFails(setDoc(doc(db(PARENT), `families/${FID}/data/state`), sealed()));
     await assertFails(deleteDoc(doc(db(PARENT), `families/${FID}/data/state`)));
-    await assertFails(getDocs(collection(db(PARENT), `families/${FID}/members`)));
     await assertFails(getDoc(doc(db(PARENT), `families/${FID}/private/join`)));
+  });
+
+  test("sees the other linked phones but can't remove them", async () => {
+    await createFamily();
+    await assertSucceeds(joinAsParent("Mamá"));
+    await assertSucceeds(setDoc(doc(db(STRANGER), `families/${FID}/members/${STRANGER}`), { secret: SECRET, joinedAt: serverTimestamp() }));
+    const members = await assertSucceeds(getDocs(collection(db(PARENT), `families/${FID}/members`)));
+    if (members.size !== 2) throw new Error(`expected 2 members, got ${members.size}`);
+    await assertFails(deleteDoc(doc(db(PARENT), `families/${FID}/members/${STRANGER}`)));
   });
 
   test("leaves by deleting its own membership", async () => {
@@ -121,6 +129,7 @@ describe("anyone else", () => {
     await assertFails(getDoc(doc(stranger, `families/${FID}`)));
     await assertFails(getDocs(collection(stranger, `families/${FID}/data`)));
     await assertFails(getDocs(collection(stranger, "families")));
+    await assertFails(getDocs(collection(stranger, `families/${FID}/members`)));
     await assertFails(setDoc(doc(stranger, `families/${FID}/data/state`), sealed()));
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), `families/${FID}/data/state`)));
   });

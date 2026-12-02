@@ -6,12 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.crypto.TokenCipher
 import es.enylrad.azucarillo.core.sync.model.PairingCode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -52,7 +54,15 @@ class SyncStore @Inject constructor(
             it[PAIRING] = cipher.seal(family.code.toUri())
             it[OWNER] = family.owner
             it.remove(LAST_SYNC)
+            it.remove(KNOWN_PHONES)
         }
+    }
+
+    /** Parent: the other phones linked when this one last looked, to notice a new one; null before the first look. */
+    suspend fun knownPhones(): Set<String>? = dataStore.data.first()[KNOWN_PHONES]
+
+    suspend fun setKnownPhones(ids: Set<String>) {
+        dataStore.edit { it[KNOWN_PHONES] = ids }
     }
 
     suspend fun setLastSync(time: LocalDateTime) {
@@ -69,5 +79,6 @@ class SyncStore @Inject constructor(
         private val PAIRING = stringPreferencesKey("pairing")
         private val OWNER = booleanPreferencesKey("owner")
         private val LAST_SYNC = stringPreferencesKey("last_sync")
+        private val KNOWN_PHONES = stringSetPreferencesKey("known_phones")
     }
 }

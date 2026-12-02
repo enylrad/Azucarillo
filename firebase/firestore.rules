@@ -58,8 +58,9 @@ service cloud.firestore {
           && request.resource.data.secret == get(/databases/$(database)/documents/families/$(fid)/private/join).data.secret
           && request.resource.data.joinedAt == request.time
           && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 40));
-        // The child's phone sees who follows it; each parent's phone sees only itself.
-        allow read: if isOwner(fid) || (signedIn() && uid == request.auth.uid);
+        // Every phone in the family sees which phones are linked, so the parents notice one they
+        // don't know. A member reads the others' secret, but it already holds that same secret.
+        allow read: if isOwner(fid) || isMember(fid);
         allow delete: if isOwner(fid) || (signedIn() && uid == request.auth.uid);
       }
 
