@@ -9,6 +9,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.Update
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -58,6 +59,23 @@ internal interface InjectionDao {
 
     @Query("DELETE FROM injections WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Insert
+    suspend fun insertAll(entities: List<InjectionEntity>)
+
+    @Query("DELETE FROM injections")
+    suspend fun deleteAll()
+
+    /** Swaps the whole history at once, for restoring a backup: never half old, half new. */
+    @Transaction
+    suspend fun replaceAll(entities: List<InjectionEntity>) {
+        deleteAll()
+        insertAll(entities)
+    }
+
+    /** Emits whenever the table changes (Room re-runs it on every write), for the auto-backup. */
+    @Query("SELECT COUNT(*) FROM injections")
+    fun count(): Flow<Int>
 
     @Query("SELECT * FROM injections WHERE id = :id")
     suspend fun byId(id: Long): InjectionEntity?
