@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 
 /** How far back the control map looks. */
@@ -28,6 +29,9 @@ internal enum class Period(val days: Long) {
     Month(30),
 }
 
+/** The two halves of the control screen. */
+internal enum class ControlTab { Map, History }
+
 internal data class ControlUiState(
     val loading: Boolean = true,
     val today: LocalDate = LocalDate.MIN,
@@ -36,8 +40,22 @@ internal data class ControlUiState(
     val injections: List<Injection> = emptyList(),
     val usage: Map<Site, SiteUsage> = emptyMap(),
     val selected: Site? = null,
+    val tab: ControlTab = ControlTab.Map,
+    /** The month the history tab shows. */
+    val month: YearMonth = YearMonth.of(2000, 1),
+    /** Injections in [month], newest first. */
+    val monthInjections: List<Injection> = emptyList(),
+    /** The day of the oldest injection, or null when there are none. */
+    val firstDay: LocalDate? = null,
 ) {
-    val byDay: List<Pair<LocalDate, List<Injection>>> get() = injections.groupBy { it.day }.toList()
+    /** The history tab's days, newest first. */
+    val byDay: List<Pair<LocalDate, List<Injection>>> get() = monthInjections.groupBy { it.day }.toList()
+
+    /** There is an older month with injections to go back to. */
+    val canGoBack: Boolean get() = firstDay != null && month > YearMonth.from(firstDay)
+
+    /** The history never goes past the current month. */
+    val canGoForward: Boolean get() = month < YearMonth.from(today)
 
     fun countIn(zone: Zone): Int = injections.count { it.site.zone == zone }
 
@@ -52,6 +70,13 @@ internal class ControlViewModel @Inject constructor(
 
     private val period = MutableStateFlow(Period.Week)
     private val selected = MutableStateFlow<Site?>(null)
+    private val tab = MutableStateFlow(ControlTab.Map)
+    private val month = MutableStateFlow(YearMonth.from(repository.today()))
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val history = combine(month.flatMapLatest { m -> repository.injectionsIn(m).map { m to it } }, repository.firstInjectionDay()) { (m, list), first ->
+        MonthHistory(m, list, first)
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val injections = period.flatMapLatest { p ->
@@ -59,7 +84,7 @@ internal class ControlViewModel @Inject constructor(
         repository.injectionsSince(today.minusDays(p.days - 1)).map { today to it }
     }
 
-    val state: StateFlow<ControlUiState> = combine(period, injections, selected) { period, (today, list), selected ->
+    val state: StateFlow<ControlUiState> = combine(period, injections, selected, tab, history) { period, (today, list), selected, tab, history ->
         ControlUiState(
             loading = false,
             today = today,
@@ -67,11 +92,27 @@ internal class ControlViewModel @Inject constructor(
             injections = list,
             usage = usageBySite(list),
             selected = selected,
+            tab = tab,
+            month = history.month,
+            monthInjections = history.injections,
+            firstDay = history.firstDay,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ControlUiState())
 
     fun onPeriodSelected(value: Period) = period.update { value }
 
+    fun onTabSelected(value: ControlTab) = tab.update { value }
+
+    fun onPreviousMonth() {
+        if (state.value.canGoBack) month.update { it.minusMonths(1) }
+    }
+
+    fun onNextMonth() {
+        if (state.value.canGoForward) month.update { it.plusMonths(1) }
+    }
+
     /** Tapping the selected site again closes its details. */
     fun onSiteClick(site: Site) = selected.update { if (it == site) null else site }
 }
+
+private data class MonthHistory(val month: YearMonth, val injections: List<Injection>, val firstDay: LocalDate?)

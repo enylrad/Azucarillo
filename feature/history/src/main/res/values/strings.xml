@@ -18,10 +18,13 @@
         <item quantity="other">Used %1$d times in this period</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
-    <string name="control_history">History</string>
-    <string name="control_empty">No injections in this period yet.</string>
     <string name="control_today">Today</string>
     <string name="control_yesterday">Yesterday</string>
     <string name="control_body_description">Body map with the injections of the period. Tap a point to see when it was used.</string>
     <string name="control_edit">Fix or delete</string>
+    <string name="control_tab_map">Map</string>
+    <string name="control_tab_history">History</string>
+    <string name="control_month_previous">Previous month</string>
+    <string name="control_month_next">Next month</string>
+    <string name="control_month_empty">No injections this month.</string>
 </resources>

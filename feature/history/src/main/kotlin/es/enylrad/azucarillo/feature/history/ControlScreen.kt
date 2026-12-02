@@ -1,6 +1,17 @@
 package es.enylrad.azucarillo.feature.history
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.RowScope
@@ -50,7 +61,6 @@ import es.enylrad.azucarillo.core.designsystem.component.AzIcon
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
-import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
@@ -70,15 +80,26 @@ import java.time.format.FormatStyle
 @Composable
 internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ControlContent(state, onBack, viewModel::onPeriodSelected, viewModel::onSiteClick)
+    ControlContent(
+        state = state,
+        onBack = onBack,
+        onTabSelected = viewModel::onTabSelected,
+        onPeriodSelected = viewModel::onPeriodSelected,
+        onSiteClick = viewModel::onSiteClick,
+        onPreviousMonth = viewModel::onPreviousMonth,
+        onNextMonth = viewModel::onNextMonth,
+    )
 }
 
 @Composable
 private fun ControlContent(
     state: ControlUiState,
     onBack: () -> Unit,
+    onTabSelected: (ControlTab) -> Unit,
     onPeriodSelected: (Period) -> Unit,
     onSiteClick: (Site) -> Unit,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
 ) {
     AppAccent(AzAccent.Brand)
     // The injection open in the editor; any history row opens it, to fix or delete it.
@@ -91,44 +112,103 @@ private fun ControlContent(
     ) {
         if (state.loading) return@AzScreen
         AzSegmented(
-            options = Period.entries,
-            selected = state.period,
-            onSelect = onPeriodSelected,
+            options = ControlTab.entries,
+            selected = state.tab,
+            onSelect = onTabSelected,
             label = { stringResource(it.labelRes) },
             modifier = Modifier.azEntrance(0),
         )
-        val marks = recencyMarks(state)
-        AzCard(Modifier.fillMaxWidth().azEntrance(1), glow = true) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                BodyMap(
-                    modifier = Modifier.width(150.dp),
-                    highlight = state.selected,
-                    dots = Site.ALL.associateWith { marks(it).fill },
-                    dotRadius = 0.22f,
-                    onSiteClick = onSiteClick,
-                    contentDescription = stringResource(R.string.control_body_description),
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AzText(
-                        pluralStringResource(R.plurals.control_total, state.injections.size, state.injections.size),
-                        style = AzucarilloTheme.typography.headline,
-                    )
-                    Zone.entries.forEach { zone -> ZoneCount(zone, state.countIn(zone)) }
-                    Legend()
+        AnimatedContent(
+            targetState = state.tab,
+            transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+            label = "controlTab",
+        ) { tab ->
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                when (tab) {
+                    ControlTab.Map -> MapTab(state, onPeriodSelected, onSiteClick, onEdit)
+                    ControlTab.History -> HistoryTab(state, onPreviousMonth, onNextMonth, onEdit)
                 }
             }
         }
-        SelectedSite(state, onEdit, Modifier.azEntrance(2))
-        Zone.entries.forEachIndexed { index, zone ->
-            ZoneTemplates(zone, state, marks, onSiteClick, Modifier.azEntrance(3 + index))
-        }
-        SectionHeader(stringResource(R.string.control_history), Modifier.azEntrance(6))
-        if (state.injections.isEmpty()) {
-            AzText(stringResource(R.string.control_empty), color = AzucarilloTheme.colors.textSecondary, modifier = Modifier.azEntrance(7))
-        }
-        state.byDay.forEach { (day, list) -> DayCard(day, state.today, list, onEdit) }
     }
     editing?.let { id -> InjectionEditor(injectionId = id, onDismiss = { editing = null }) }
+}
+
+/** The body map and templates of the chosen period, colored by recency. */
+@Composable
+private fun MapTab(state: ControlUiState, onPeriodSelected: (Period) -> Unit, onSiteClick: (Site) -> Unit, onEdit: (Injection) -> Unit) {
+    AzSegmented(
+        options = Period.entries,
+        selected = state.period,
+        onSelect = onPeriodSelected,
+        label = { stringResource(it.labelRes) },
+        modifier = Modifier.azEntrance(1),
+    )
+    val marks = recencyMarks(state)
+    AzCard(Modifier.fillMaxWidth().azEntrance(2), glow = true) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            BodyMap(
+                modifier = Modifier.width(150.dp),
+                highlight = state.selected,
+                dots = Site.ALL.associateWith { marks(it).fill },
+                dotRadius = 0.22f,
+                onSiteClick = onSiteClick,
+                contentDescription = stringResource(R.string.control_body_description),
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AzText(
+                    pluralStringResource(R.plurals.control_total, state.injections.size, state.injections.size),
+                    style = AzucarilloTheme.typography.headline,
+                )
+                Zone.entries.forEach { zone -> ZoneCount(zone, state.countIn(zone)) }
+                Legend()
+            }
+        }
+    }
+    SelectedSite(state, onEdit, Modifier.azEntrance(3))
+    Zone.entries.forEachIndexed { index, zone ->
+        ZoneTemplates(zone, state, marks, onSiteClick, Modifier.azEntrance(4 + index))
+    }
+}
+
+/** One month of injections, day by day, with arrows to move between months. */
+@Composable
+private fun HistoryTab(state: ControlUiState, onPreviousMonth: () -> Unit, onNextMonth: () -> Unit, onEdit: (Injection) -> Unit) {
+    MonthPicker(state, onPreviousMonth, onNextMonth, Modifier.azEntrance(1))
+    AnimatedContent(
+        targetState = state.month to state.byDay,
+        transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+        contentKey = { it.first },
+        label = "historyMonth",
+    ) { (_, days) ->
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (days.isEmpty()) {
+                AzText(stringResource(R.string.control_month_empty), color = AzucarilloTheme.colors.textSecondary)
+            }
+            days.forEach { (day, list) -> DayCard(day, state.today, list, onEdit) }
+        }
+    }
+}
+
+@Composable
+private fun MonthPicker(state: ControlUiState, onPrevious: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
+    val locale = LocalConfiguration.current.locales[0]
+    val name = state.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        .replaceFirstChar { it.titlecase(locale) }
+    AzCard(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            AzIconButton(Icons.Rounded.ChevronLeft, stringResource(R.string.control_month_previous), onPrevious, enabled = state.canGoBack)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                AzText(name, style = AzucarilloTheme.typography.title, textAlign = TextAlign.Center)
+                AzText(
+                    pluralStringResource(R.plurals.control_total, state.monthInjections.size, state.monthInjections.size),
+                    style = AzucarilloTheme.typography.bodySmall,
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
+            }
+            AzIconButton(Icons.Rounded.ChevronRight, stringResource(R.string.control_month_next), onNext, enabled = state.canGoForward)
+        }
+    }
 }
 
 /** Colors each site by how recently it was used in the period, with its use count. */
@@ -267,6 +347,12 @@ private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private const val MAX_SITE_ROWS = 8
+
+private val ControlTab.labelRes: Int
+    get() = when (this) {
+        ControlTab.Map -> R.string.control_tab_map
+        ControlTab.History -> R.string.control_tab_history
+    }
 
 private val Period.labelRes: Int
     get() = when (this) {
