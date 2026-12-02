@@ -11,6 +11,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.designsystem.R as DesignR
+import es.enylrad.azucarillo.core.preferences.data.UserPreferences
+import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -29,53 +32,67 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * One reminder per meal, at the meal's time, while reminders are on. Alarms are inexact (no
- * special permission needed) and repeat by scheduling the next day each time one fires. The
- * notification only shows when that meal has no injection yet today.
+ * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
+ * the next day each time one fires; the notification only shows when that meal still has no
+ * injection.
+ *
+ * - **Child's phone:** at the meal's time, while reminders are on: time to inject.
+ * - **A parent's phone:** the meal's time plus the parent's margin, while their alerts are on: it
+ *   fetches the latest data first, then warns if the meal still has no injection recorded.
  */
 @Singleton
 class MealReminders @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repository: RotationRepository,
     private val sync: SyncRepository,
+    preferences: UserPreferences,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /**
-     * The plan whose reminders ring on this phone. A parent's phone mirrors the child's plan, but
-     * those reminders are the child's: none ring there.
-     */
-    private val plan: Flow<MealPlan> = combine(repository.mealPlan, sync.parentMode) { plan, parent ->
-        if (parent) plan.copy(remindersOn = false) else plan
+    /** The meal plan (the child's, mirrored on a parent's phone) and, on a parent's phone, its alerts. */
+    private val setup: Flow<ReminderSetup> = combine(repository.mealPlan, sync.parentMode, preferences.parentAlerts) { plan, parent, alerts ->
+        ReminderSetup(plan, alerts.takeIf { parent })
     }
 
-    /** Follows the meal plan for as long as the process lives, rescheduling on every change. */
+    /** Follows the setup for as long as the process lives, rescheduling on every change. */
     fun start() {
         scope.launch {
-            plan.collect { schedule(it) }
+            setup.collect { schedule(it) }
         }
     }
 
-    /** Schedules again from the saved plan, as after a reboot or a change of time zone. */
-    suspend fun reschedule() = schedule(plan.first())
+    /** Schedules again from the saved setup, as after a reboot or a change of time zone. */
+    suspend fun reschedule() = schedule(setup.first())
 
     /** Called when a meal's alarm goes off: notifies if it's still pending, then sets tomorrow's. */
     suspend fun onAlarm(meal: Meal) {
-        val plan = plan.first()
-        if (plan.hasReminder(meal) && meal !in repository.mealsDoneOn(repository.today())) {
-            notify(meal)
+        val setup = setup.first()
+        if (meal in setup.alarmTimes()) {
+            val parent = setup.parentAlerts
+            if (parent == null) {
+                if (meal !in repository.mealsDoneOn(repository.today())) notifyChild(meal)
+            } else {
+                // The child's phone may have marked it a moment ago: look at the latest data first.
+                // Offline, the mirror is all there is, and the text says it may be out of date.
+                // Capped well under the time a receiver is kept alive.
+                withTimeoutOrNull(REFRESH_TIMEOUT_MS) { sync.refresh() }
+                // The meal's day, even when its time plus the margin went past midnight.
+                val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
+                if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
+            }
         }
-        schedule(plan)
+        schedule(setup)
     }
 
-    private fun schedule(plan: MealPlan) {
+    private fun schedule(setup: ReminderSetup) {
         val alarms = context.getSystemService<AlarmManager>() ?: return
         val now = LocalDateTime.now()
+        val times = setup.alarmTimes()
         Meal.entries.forEach { meal ->
             val intent = alarmIntent(meal)
             alarms.cancel(intent)
-            if (plan.hasReminder(meal)) {
-                val at = nextTrigger(now, plan.timeOf(meal)).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            times[meal]?.let { time ->
+                val at = nextTrigger(now, time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
             }
         }
@@ -88,17 +105,32 @@ class MealReminders @Inject constructor(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun notify(meal: Meal) {
+    private fun notifyChild(meal: Meal) = notify(
+        channel = Channel.Child,
+        id = NOTIFICATION_ID_BASE + meal.ordinal,
+        title = context.getString(R.string.reminders_title, context.getString(meal.nameRes)),
+        text = context.getString(R.string.reminders_text),
+    )
+
+    private fun notifyParent(meal: Meal) = notify(
+        channel = Channel.Parent,
+        id = PARENT_NOTIFICATION_ID_BASE + meal.ordinal,
+        title = context.getString(R.string.parent_alert_title, context.getString(meal.nameRes)),
+        text = context.getString(R.string.parent_alert_text),
+    )
+
+    private fun notify(channel: Channel, id: Int, title: String, text: String) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
-        ensureChannel()
+        ensureChannel(channel)
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val content = open?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE) }
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.reminders_title, context.getString(meal.nameRes)))
-            .setContentText(context.getString(R.string.reminders_text))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(content)
@@ -106,21 +138,42 @@ class MealReminders @Inject constructor(
             .build()
         // Checked above: the permission may still be revoked between the check and here.
         try {
-            manager.notify(NOTIFICATION_ID_BASE + meal.ordinal, notification)
+            manager.notify(id, notification)
         } catch (_: SecurityException) {
         }
     }
 
-    private fun ensureChannel() {
+    private fun ensureChannel(channel: Channel) {
         val manager = context.getSystemService<NotificationManager>() ?: return
-        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.reminders_channel), NotificationManager.IMPORTANCE_HIGH)
-            .apply { description = context.getString(R.string.reminders_channel_description) }
-        manager.createNotificationChannel(channel)
+        val created = NotificationChannel(channel.id, context.getString(channel.nameRes), NotificationManager.IMPORTANCE_HIGH)
+            .apply { description = context.getString(channel.descriptionRes) }
+        manager.createNotificationChannel(created)
+    }
+
+    private enum class Channel(val id: String, val nameRes: Int, val descriptionRes: Int) {
+        Child("meal_reminders", R.string.reminders_channel, R.string.reminders_channel_description),
+        Parent("missed_meals", R.string.parent_alert_channel, R.string.parent_alert_channel_description),
     }
 
     private companion object {
-        const val CHANNEL_ID = "meal_reminders"
         const val NOTIFICATION_ID_BASE = 100
+        const val PARENT_NOTIFICATION_ID_BASE = 200
+        const val REFRESH_TIMEOUT_MS = 8_000L
+    }
+}
+
+/** What rings on this phone: the meal plan, plus the alerts on a parent's phone (null on the child's). */
+internal data class ReminderSetup(val plan: MealPlan, val parentAlerts: ParentAlerts?) {
+
+    /**
+     * When each meal's alarm rings; meals without one are missing. The child's phone rings at the
+     * meals with a reminder; a parent's, at every meal plus the margin, as the child's reminders are
+     * the child's choice and the parent wants to know about every meal.
+     */
+    fun alarmTimes(): Map<Meal, LocalTime> {
+        val parent = parentAlerts ?: return Meal.entries.filter(plan::hasReminder).associateWith(plan::timeOf)
+        if (!parent.on) return emptyMap()
+        return Meal.entries.associateWith { plan.timeOf(it).plusMinutes(parent.marginMinutes.toLong()) }
     }
 }
 

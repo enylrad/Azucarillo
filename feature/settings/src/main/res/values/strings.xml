@@ -53,4 +53,12 @@
     <string name="backup_restore_confirm">Restore</string>
     <string name="backup_today">today, %1$s</string>
     <string name="backup_yesterday">yesterday, %1$s</string>
+    <string name="settings_parent_alerts">Alerts</string>
+    <string name="settings_parent_alerts_switch">Tell me about a missed injection</string>
+    <string name="settings_parent_alerts_summary">If a meal goes by and their phone hasn\'t marked it.</string>
+    <string name="settings_parent_alerts_margin">How long to wait</string>
+    <string name="settings_parent_alerts_margin_summary">After the meal\'s time, before warning you.</string>
+    <string name="settings_parent_alerts_30">30 min</string>
+    <string name="settings_parent_alerts_60">1 h</string>
+    <string name="settings_parent_alerts_90">1 h 30</string>
 </resources>

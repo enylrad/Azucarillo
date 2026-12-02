@@ -58,6 +58,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
@@ -76,11 +77,22 @@ internal fun SettingsScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val mealPlan by viewModel.mealPlan.collectAsStateWithLifecycle()
     val parentMode by viewModel.parentMode.collectAsStateWithLifecycle()
+    val parentAlerts by viewModel.parentAlerts.collectAsStateWithLifecycle()
     val parent = parentMode ?: return
     val context = LocalContext.current
-    // Turning reminders on asks for the system permission (Android 13+); refusing leaves them off.
+    // Turning reminders or alerts on asks for the system permission (Android 13+); refusing leaves
+    // them off.
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.onRemindersChange(granted)
+        if (parent) viewModel.onParentAlertsChange(granted) else viewModel.onRemindersChange(granted)
+    }
+    val withPermission: (Boolean, (Boolean) -> Unit) -> Unit = { enabled, apply ->
+        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (enabled && needsPermission) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            apply(enabled)
+        }
     }
     SettingsContent(
         parent = parent,
@@ -88,15 +100,10 @@ internal fun SettingsScreen(
         themeMode = themeMode,
         onThemeModeChange = viewModel::onThemeModeChange,
         mealPlan = mealPlan,
-        onRemindersChange = { enabled ->
-            val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-            if (enabled && needsPermission) {
-                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                viewModel.onRemindersChange(enabled)
-            }
-        },
+        onRemindersChange = { withPermission(it, viewModel::onRemindersChange) },
+        parentAlerts = parentAlerts,
+        onParentAlertsChange = { withPermission(it, viewModel::onParentAlertsChange) },
+        onParentAlertMarginChange = viewModel::onParentAlertMarginChange,
         onMealReminderChange = viewModel::onMealReminderChange,
         onMealTimeChange = viewModel::onMealTimeChange,
         onOpenSites = onOpenSites,
@@ -112,6 +119,9 @@ private fun SettingsContent(
     onThemeModeChange: (ThemeMode) -> Unit,
     mealPlan: MealPlan,
     onRemindersChange: (Boolean) -> Unit,
+    parentAlerts: ParentAlerts,
+    onParentAlertsChange: (Boolean) -> Unit,
+    onParentAlertMarginChange: (Int) -> Unit,
     onMealReminderChange: (Meal, Boolean) -> Unit,
     onMealTimeChange: (Meal, LocalTime) -> Unit,
     onOpenSites: () -> Unit,
@@ -131,9 +141,10 @@ private fun SettingsContent(
         if (parent) {
             // A parent's phone: the child comes first; points, reminders and backups are the child's.
             SharingSettingsSection(Modifier.azEntrance(0))
-            Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(1))
-            General(versionName, language, Modifier.azEntrance(2))
-            UpdateSettingsSection(Modifier.azEntrance(3))
+            ParentAlertsSection(parentAlerts, onParentAlertsChange, onParentAlertMarginChange, Modifier.azEntrance(1))
+            Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(2))
+            General(versionName, language, Modifier.azEntrance(3))
+            UpdateSettingsSection(Modifier.azEntrance(4))
             return@AzScreen
         }
         SectionHeader(stringResource(R.string.settings_rotation), Modifier.azEntrance(0))
@@ -191,6 +202,52 @@ private fun SettingsContent(
             },
         )
     }
+}
+
+/** A parent's phone: a warning when a meal goes by with no injection marked on the child's phone. */
+@Composable
+private fun ParentAlertsSection(
+    alerts: ParentAlerts,
+    onAlertsChange: (Boolean) -> Unit,
+    onMarginChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionHeader(stringResource(R.string.settings_parent_alerts))
+        AzCard {
+            AzSwitchRow(
+                title = stringResource(R.string.settings_parent_alerts_switch),
+                subtitle = stringResource(R.string.settings_parent_alerts_summary),
+                icon = Icons.Rounded.Notifications,
+                checked = alerts.on,
+                onCheckedChange = onAlertsChange,
+            )
+            AnimatedVisibility(alerts.on) {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    AzText(stringResource(R.string.settings_parent_alerts_margin), style = AzucarilloTheme.typography.title)
+                    AzText(
+                        text = stringResource(R.string.settings_parent_alerts_margin_summary),
+                        style = AzucarilloTheme.typography.bodySmall,
+                        color = AzucarilloTheme.colors.textSecondary,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    AzSegmented(
+                        options = ParentAlerts.MARGINS,
+                        selected = alerts.marginMinutes,
+                        onSelect = onMarginChange,
+                        label = { stringResource(marginLabel(it)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun marginLabel(minutes: Int): Int = when (minutes) {
+    30 -> R.string.settings_parent_alerts_30
+    90 -> R.string.settings_parent_alerts_90
+    else -> R.string.settings_parent_alerts_60
 }
 
 @Composable
