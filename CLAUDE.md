@@ -102,8 +102,8 @@ Steps, once the owner agrees:
    - minor (`0.1.0` → `0.2.0`) for new features;
    - patch (`0.2.0` → `0.2.1`) for fixes only.
 2. **Notes.** Write `release-notes/<versionName>.md`, the text of the update dialog and of the
-   GitHub release. It has an `## EN` section and an `## ES` section (the app shows the one matching
-   its language), each with one bullet per user-visible change as `- **Topic**: what changed.`,
+   GitHub release. It has an `## EN`, an `## ES` and an `## CA` section (the app shows the one
+   matching its language), each with one bullet per user-visible change as `- **Topic**: what changed.`,
    short and written for the person using the app.
 3. **Check.** Tests and the release build pass (see *Build and test*).
 4. **Commit** `chore(release): <versionName>`, open a pull request into `develop` and merge it.
@@ -268,7 +268,7 @@ Rules:
    ```
 2. `include(":feature:<name>")` in `settings.gradle.kts` and add it to `app/build.gradle.kts`.
 3. Code under `src/main/kotlin/es/enylrad/azucarillo/feature/<name>/`, with `<Name>Navigation.kt`.
-4. Strings in `src/main/res/values/strings.xml` and `src/main/res/values-es/strings.xml`.
+4. Strings in `src/main/res/values/strings.xml`, `values-es/strings.xml` and `values-ca/strings.xml`.
 5. Register its screen in `AzucarilloNavHost`.
 
 ## Design
@@ -310,16 +310,21 @@ here, ask the owner before inventing one.
   in English. A comment explains *why*, not *what*; KDoc on public APIs.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:
   - `res/values/strings.xml` in English, the default;
-  - `res/values-es/strings.xml` in Spanish, with exactly the same keys.
+  - `res/values-es/strings.xml` in Spanish;
+  - `res/values-ca/strings.xml` in Valencian, under the Catalan code `ca` (Android lists it as
+    "Català"): Valencian forms (*punxada, xiquet, este, eixir*), not central Catalan.
 
-  Counted values use `<plurals>`. Text that must not be translated gets `translatable="false"`
-  (such as the app name). Meal names follow Spain: *desayuno, almuerzo, comida, merienda, cena*.
+  All three have exactly the same keys. Counted values use `<plurals>`. Text that must not be
+  translated gets `translatable="false"` (such as the app name). Meal names follow Spain:
+  *desayuno, almuerzo, comida, merienda, cena* and *desdejuni, esmorzar, dinar, berenar, sopar*.
+  Apostrophes are escaped (`l\'app`). The mascot's bubble on home must fit on one line in every
+  language.
 - **Language** is not chosen inside the app: Android's per-app language setting does it
   (`generateLocaleConfig` in `app/build.gradle.kts`), and Settings links to that system page on
   Android 13+. A new language means a new `values-xx` folder in every module and adding it to
   `localeFilters`.
-- **`LocalizationTest`** (in `:app`) fails when a key is missing in either language or when Spanish
-  text appears in Kotlin sources under `src/main`.
+- **`LocalizationTest`** (in `:app`) fails when a key is missing in any language or when Spanish
+  or Valencian text appears in Kotlin sources under `src/main`.
 - **Saved data must keep loading.** The rotation, turned-off points, meal plan and history must
   survive every update, and every backup file must keep importing (`BackupCodec`, format 1). If a
   stored format changes, read the old one too, and add a test; Room schema changes need a
