@@ -18,10 +18,13 @@
         <item quantity="other">Usado %1$d veces en este periodo</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
-    <string name="control_history">Historial</string>
-    <string name="control_empty">Aún no hay pinchazos en este periodo.</string>
     <string name="control_today">Hoy</string>
     <string name="control_yesterday">Ayer</string>
     <string name="control_body_description">Mapa del cuerpo con los pinchazos del periodo. Toca un punto para ver cuándo se usó.</string>
     <string name="control_edit">Corregir o borrar</string>
+    <string name="control_tab_map">Mapa</string>
+    <string name="control_tab_history">Historial</string>
+    <string name="control_month_previous">Mes anterior</string>
+    <string name="control_month_next">Mes siguiente</string>
+    <string name="control_month_empty">No hay pinchazos este mes.</string>
 </resources>

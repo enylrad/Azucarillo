@@ -31,7 +31,8 @@ Constraints that shape every feature:
   mistakes are easy to undo. Never anything that could mislead about *where* to inject: when in
   doubt, show the body and the template together.
 - **Offline and private.** No accounts, no backend, no analytics. Everything stays on the phone;
-  the only network call is the updater reading GitHub Releases.
+  the only network call is the updater reading GitHub Releases. Backups are files the user
+  picks with the system picker (the phone, or a cloud app's folder); the app never uploads them.
 - **Never medical advice.** The app follows the family's templates and choices; it never suggests
   doses, sites outside the templates or treatment changes.
 - **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
@@ -149,7 +150,9 @@ keeps a backup of `keystore/` and `keystore.properties`.
 
 Phone stores that hold a credential are left out of Android backups (`backup_rules.xml`,
 `data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
-The rotation and the injection history *are* backed up, so a new phone keeps them.
+The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
+backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
+a reinstall.
 
 ## Architecture
 
@@ -159,6 +162,8 @@ Multi-module, split by feature, with the shared build setup in `build-logic` con
 app/                 Assembles the app: Application, MainActivity, nav graph, DI for AppInfo, signing.
 build-logic/         azucarillo.android.application / .library / .compose / .feature,
                      azucarillo.hilt, azucarillo.jvm.library. Shared build settings go here.
+core/backup          Backups to files the user picks: the versioned JSON format, export/import
+                     and the daily automatic copy into a chosen folder (keeps the newest 7).
 core/bodymap         Compose drawings: the body map, the two templates, site marks and names.
 core/common          Pure Kotlin (no Android): AppInfo, version comparison, plain helpers.
 core/crypto          TokenCipher: seals stored credentials with an Android Keystore key.
@@ -171,10 +176,12 @@ core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
-feature/history      Control: body map and templates colored by recency, history by day.
+feature/history      Control: a map tab (body and templates colored by recency) and a history
+                     tab by month.
 feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded
                      by home and control.
-feature/settings     Settings: points, reminders, theme, language, version, the updater block.
+feature/settings     Settings: points, reminders, theme, language, version, backup, the updater
+                     block.
 feature/update       Updater UI: the update dialog and the Settings block.
 ```
 
@@ -265,8 +272,9 @@ here, ask the owner before inventing one.
 - **`LocalizationTest`** (in `:app`) fails when a key is missing in either language or when Spanish
   text appears in Kotlin sources under `src/main`.
 - **Saved data must keep loading.** The rotation, turned-off points, meal plan and history must
-  survive every update. If a stored format changes, read the old one too, and add a test; Room
-  schema changes need a migration (schemas are exported to `core/rotation/schemas`).
+  survive every update, and every backup file must keep importing (`BackupCodec`, format 1). If a
+  stored format changes, read the old one too, and add a test; Room schema changes need a
+  migration (schemas are exported to `core/rotation/schemas`).
 - **Never commit** `keystore.properties`, `keystore/`, `local.properties`, tokens or other secrets.
 
 ## Build and test

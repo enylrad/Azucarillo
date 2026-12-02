@@ -61,6 +61,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
 import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -192,7 +193,9 @@ private fun SettingsContent(
             )
         }
 
-        UpdateSettingsSection(Modifier.azEntrance(8))
+        BackupSettingsSection(Modifier.azEntrance(8))
+
+        UpdateSettingsSection(Modifier.azEntrance(9))
     }
     editingMeal?.let { meal ->
         TimeDialog(
