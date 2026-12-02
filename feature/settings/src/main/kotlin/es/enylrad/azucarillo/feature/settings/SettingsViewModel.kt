@@ -9,6 +9,7 @@ import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -21,9 +22,17 @@ internal class SettingsViewModel @Inject constructor(
     appInfo: AppInfo,
     private val preferences: UserPreferences,
     private val repository: RotationRepository,
+    sync: SyncRepository,
 ) : ViewModel() {
 
     val versionName: String = appInfo.versionName
+
+    /**
+     * A parent's phone: the points, meal times and backups belong to the child's phone, so they
+     * aren't shown. Null until known, so nothing flashes in and out.
+     */
+    val parentMode: StateFlow<Boolean?> = sync.parentMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val themeMode: StateFlow<ThemeMode> = preferences.themeMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.System)

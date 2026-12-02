@@ -52,6 +52,7 @@
     <string name="following_title">Mi hijo o hija</string>
     <string name="following_text">Ves los pinchazos de tu hijo o hija.</string>
     <string name="following_last_update">Última actualización desde su móvil: %1$s</string>
+    <string name="following_updated">Actualizado %1$s</string>
     <string name="following_never">Aún no ha llegado nada de su móvil.</string>
     <string name="following_problem_offline">Sin conexión: puede que los datos no estén al día.</string>
     <string name="following_problem_revoked">Su móvil dejó de compartir o hizo un código nuevo. Vuelve a vincularte para seguir viendo sus pinchazos.</string>

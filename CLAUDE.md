@@ -182,6 +182,9 @@ a reinstall.
   use `10.0.2.2` here: they go out through the emulator's Wi-Fi, which doesn't reach the PC. A
   debug build shows a field to paste the pairing code (`azucarillo://pair?...`) instead of
   scanning it.
+- **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
+  child's, so home, control and settings hide every action that changes it, and the child's meal
+  reminders don't ring there. Unlinking deletes the mirror.
 - **Every linked phone sees the others**, and a parent's phone notifies when a new one links, so
   a phone nobody expected doesn't go unnoticed. The fix for an unknown one is "New code".
 - Shared documents are the backup format split by month (`SyncDocuments`), so the "saved data

@@ -9,5 +9,7 @@ android {
 dependencies {
     implementation(project(":core:bodymap"))
     implementation(project(":core:rotation"))
+    implementation(project(":core:sync"))
+    implementation(project(":feature:pairing"))
     implementation(project(":feature:editor"))
 }

@@ -75,12 +75,15 @@ internal fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val mealPlan by viewModel.mealPlan.collectAsStateWithLifecycle()
+    val parentMode by viewModel.parentMode.collectAsStateWithLifecycle()
+    val parent = parentMode ?: return
     val context = LocalContext.current
     // Turning reminders on asks for the system permission (Android 13+); refusing leaves them off.
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         viewModel.onRemindersChange(granted)
     }
     SettingsContent(
+        parent = parent,
         versionName = viewModel.versionName,
         themeMode = themeMode,
         onThemeModeChange = viewModel::onThemeModeChange,
@@ -103,6 +106,7 @@ internal fun SettingsScreen(
 
 @Composable
 private fun SettingsContent(
+    parent: Boolean,
     versionName: String,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -124,6 +128,14 @@ private fun SettingsContent(
         onBack = onBack,
         backDescription = stringResource(R.string.settings_back),
     ) {
+        if (parent) {
+            // A parent's phone: the child comes first; points, reminders and backups are the child's.
+            SharingSettingsSection(Modifier.azEntrance(0))
+            Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(1))
+            General(versionName, language, Modifier.azEntrance(2))
+            UpdateSettingsSection(Modifier.azEntrance(3))
+            return@AzScreen
+        }
         SectionHeader(stringResource(R.string.settings_rotation), Modifier.azEntrance(0))
         AzCard(Modifier.azEntrance(1)) {
             AzListRow(
@@ -159,40 +171,8 @@ private fun SettingsContent(
             }
         }
 
-        SectionHeader(stringResource(R.string.settings_appearance), Modifier.azEntrance(4))
-        AzCard(Modifier.azEntrance(5)) {
-            AzText(stringResource(R.string.settings_theme), style = AzucarilloTheme.typography.title)
-            AzText(
-                text = stringResource(R.string.settings_theme_summary),
-                style = AzucarilloTheme.typography.bodySmall,
-                color = AzucarilloTheme.colors.textSecondary,
-            )
-            Spacer(Modifier.height(16.dp))
-            AzSegmented(
-                options = ThemeMode.entries,
-                selected = themeMode,
-                onSelect = onThemeModeChange,
-                label = { stringResource(it.labelRes()) },
-            )
-        }
-
-        SectionHeader(stringResource(R.string.settings_general), Modifier.azEntrance(6))
-        AzCard(Modifier.azEntrance(7)) {
-            // The per-app language page exists from Android 13; before that the app follows the phone.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                AzListRow(
-                    title = stringResource(R.string.settings_language),
-                    subtitle = stringResource(R.string.settings_language_summary, language),
-                    icon = Icons.Rounded.Language,
-                    onClick = { context.openAppLanguageSettings() },
-                )
-            }
-            AzListRow(
-                title = stringResource(R.string.settings_version),
-                subtitle = versionName,
-                icon = Icons.Rounded.Info,
-            )
-        }
+        Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(4))
+        General(versionName, language, Modifier.azEntrance(6))
 
         SharingSettingsSection(Modifier.azEntrance(8))
 
@@ -210,6 +190,52 @@ private fun SettingsContent(
                 editingMeal = null
             },
         )
+    }
+}
+
+@Composable
+private fun Appearance(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionHeader(stringResource(R.string.settings_appearance))
+        AzCard {
+            AzText(stringResource(R.string.settings_theme), style = AzucarilloTheme.typography.title)
+            AzText(
+                text = stringResource(R.string.settings_theme_summary),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+            AzSegmented(
+                options = ThemeMode.entries,
+                selected = themeMode,
+                onSelect = onThemeModeChange,
+                label = { stringResource(it.labelRes()) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun General(versionName: String, language: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionHeader(stringResource(R.string.settings_general))
+        AzCard {
+            // The per-app language page exists from Android 13; before that the app follows the phone.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                AzListRow(
+                    title = stringResource(R.string.settings_language),
+                    subtitle = stringResource(R.string.settings_language_summary, language),
+                    icon = Icons.Rounded.Language,
+                    onClick = { context.openAppLanguageSettings() },
+                )
+            }
+            AzListRow(
+                title = stringResource(R.string.settings_version),
+                subtitle = versionName,
+                icon = Icons.Rounded.Info,
+            )
+        }
     }
 }
 

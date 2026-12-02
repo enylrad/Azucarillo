@@ -52,6 +52,7 @@
     <string name="following_title">My child</string>
     <string name="following_text">You see your child\'s injections.</string>
     <string name="following_last_update">Last update from their phone: %1$s</string>
+    <string name="following_updated">Updated %1$s</string>
     <string name="following_never">Nothing has arrived from your child\'s phone yet.</string>
     <string name="following_problem_offline">No connection: the data may be out of date.</string>
     <string name="following_problem_revoked">Your child\'s phone stopped sharing or made a new code. Link again to keep seeing it.</string>

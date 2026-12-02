@@ -14,9 +14,12 @@ import es.enylrad.azucarillo.core.designsystem.R as DesignR
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -34,22 +37,31 @@ import javax.inject.Singleton
 class MealReminders @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repository: RotationRepository,
+    private val sync: SyncRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * The plan whose reminders ring on this phone. A parent's phone mirrors the child's plan, but
+     * those reminders are the child's: none ring there.
+     */
+    private val plan: Flow<MealPlan> = combine(repository.mealPlan, sync.parentMode) { plan, parent ->
+        if (parent) plan.copy(remindersOn = false) else plan
+    }
 
     /** Follows the meal plan for as long as the process lives, rescheduling on every change. */
     fun start() {
         scope.launch {
-            repository.mealPlan.collect { schedule(it) }
+            plan.collect { schedule(it) }
         }
     }
 
     /** Schedules again from the saved plan, as after a reboot or a change of time zone. */
-    suspend fun reschedule() = schedule(repository.mealPlan.first())
+    suspend fun reschedule() = schedule(plan.first())
 
     /** Called when a meal's alarm goes off: notifies if it's still pending, then sets tomorrow's. */
     suspend fun onAlarm(meal: Meal) {
-        val plan = repository.mealPlan.first()
+        val plan = plan.first()
         if (plan.hasReminder(meal) && meal !in repository.mealsDoneOn(repository.today())) {
             notify(meal)
         }

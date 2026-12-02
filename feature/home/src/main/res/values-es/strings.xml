@@ -23,4 +23,13 @@
     <string name="home_no_sites">Todos los puntos de %1$s están desactivados. Activa alguno para seguir.</string>
     <string name="home_choose_sites">Elegir puntos</string>
     <string name="home_body_description">Dónde va la plantilla en tu cuerpo</string>
+    <string name="home_open_control_parent">Sus pinchazos</string>
+    <string name="home_where_parent">¿DÓNDE LE TOCA?</string>
+    <string name="home_next_title_parent">SU SIGUIENTE PINCHAZO</string>
+    <string name="home_bubble_all_done_parent">Hoy ya están todos.</string>
+    <plurals name="home_bubble_left_parent">
+        <item quantity="one">Le queda %1$d pinchazo hoy.</item>
+        <item quantity="other">Le quedan %1$d pinchazos hoy.</item>
+    </plurals>
+    <string name="home_no_sites_parent">Todos los puntos de %1$s están desactivados en su móvil.</string>
 </resources>
