@@ -56,6 +56,12 @@ class ReleaseParsingTest {
     }
 
     @Test
+    fun `valencian notes are read from the CA section`() {
+        val body = "## EN\n- **Topic**: change.\n\n## ES\n- **Tema**: cambio.\n\n## CA\n- **Tema**: canvi."
+        assertEquals("- **Tema**: canvi.", releaseNotes(body, "ca"))
+    }
+
+    @Test
     fun `missing language falls back to english, then to the whole body`() {
         val body = "## EN\nEnglish only."
         assertEquals("English only.", releaseNotes(body, "fr"))

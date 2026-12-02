@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Hola! De qui és este mòbil?</string>
+    <string name="welcome_child">És el meu mòbil</string>
+    <string name="welcome_child_text">Ací apunte les meues punxades.</string>
+    <string name="welcome_parent">Sóc mare o pare</string>
+    <string name="welcome_parent_text">Vull veure les punxades del meu fill o filla des d\'este mòbil.</string>
+
+    <string name="join_title">Vincular mòbils</string>
+    <string name="join_back">Tornar</string>
+    <string name="join_text">En el mòbil del teu fill o filla, obri Ajustos → Els meus pares → Mostrar el codi, i escaneja\'l des d\'ací.</string>
+    <string name="join_name">El teu nom (opcional)</string>
+    <string name="join_name_placeholder">Mamà</string>
+    <string name="join_name_hint">El teu fill o filla el veurà en el seu mòbil.</string>
+    <string name="join_scan">Escanejar el codi</string>
+    <string name="join_debug_code">Codi (només en proves)</string>
+    <string name="join_debug_submit">Vincular</string>
+    <string name="join_error_not_code">Això no és un codi d\'Azucarillo.</string>
+    <string name="join_error_invalid">Eixe codi ja no val. Demana que et tornen a mostrar el codi.</string>
+    <string name="join_error_offline">Sense connexió. Torna-ho a provar quan tingues internet.</string>
+    <string name="join_error_newer">L\'altre mòbil té un Azucarillo més nou. Actualitza este primer.</string>
+    <string name="join_error_scan">No s\'ha pogut obrir l\'escàner. Torna-ho a provar.</string>
+    <string name="join_error_failed">No s\'ha pogut vincular. Torna-ho a provar.</string>
+    <string name="pairing_privacy">Les dades viatgen xifrades: només els mòbils vinculats les poden llegir.</string>
+    <string name="pairing_just_now">ara mateix</string>
+
+    <string name="sharing_title">Els meus pares</string>
+    <string name="sharing_off">Els teus pares poden veure les teues punxades des del seu mòbil.</string>
+    <string name="sharing_start">Compartir amb els meus pares</string>
+    <string name="sharing_start_failed">No s\'ha pogut activar. Comprova la connexió i torna-ho a provar.</string>
+    <string name="sharing_viewers">Ho veuen: %1$s</string>
+    <string name="sharing_viewers_none">Encara no ho veu ningú. Ensenya el codi a ta mare o a ton pare.</string>
+    <string name="sharing_viewer_unnamed">un mòbil</string>
+    <string name="sharing_last_sync">Enviat %1$s</string>
+    <string name="sharing_never_synced">Encara no s\'ha enviat</string>
+    <string name="sharing_problem_offline">Sense connexió: s\'enviarà quan torne internet.</string>
+    <string name="sharing_problem_failed">No s\'ha pogut enviar. Es tornarà a intentar.</string>
+    <string name="sharing_show_code">Mostrar el codi</string>
+    <string name="sharing_hide_code">Amagar el codi</string>
+    <string name="sharing_code_description">Codi per a vincular el mòbil de ta mare o ton pare</string>
+    <string name="sharing_code_hint">Escaneja\'l amb Azucarillo en el mòbil de ta mare o de ton pare.</string>
+    <string name="sharing_new_code">Codi nou</string>
+    <string name="sharing_new_code_title">Fer un codi nou?</string>
+    <string name="sharing_new_code_text">Els mòbils que ara veuen les teues punxades deixaran de veure-les fins que escanegen el codi nou.</string>
+    <string name="sharing_stop">Deixar de compartir</string>
+    <string name="sharing_stop_title">Deixar de compartir?</string>
+    <string name="sharing_stop_text">Els teus pares deixaran de veure les teues punxades. S\'esborren del servidor; en el teu mòbil no canvia res.</string>
+    <string name="sharing_new_code_confirm">Canviar</string>
+    <string name="sharing_stop_confirm">Parar</string>
+    <string name="sharing_cancel">Cancel·lar</string>
+
+    <string name="following_title">El meu fill o filla</string>
+    <string name="following_text">Veus les punxades del teu fill o filla.</string>
+    <string name="following_last_update">Última actualització des del seu mòbil: %1$s</string>
+    <string name="following_updated">Actualitzat %1$s</string>
+    <string name="following_never">Encara no ha arribat res del seu mòbil.</string>
+    <string name="following_problem_offline">Sense connexió: pot ser que les dades no estiguen al dia.</string>
+    <string name="following_problem_revoked">El seu mòbil ha deixat de compartir o ha fet un codi nou. Torna a vincular-te per a seguir veient les seues punxades.</string>
+    <string name="following_problem_newer">Actualitza Azucarillo per a seguir veient les seues punxades.</string>
+    <string name="following_problem_unreadable">Les dades no es poden llegir. Torna a vincular-te.</string>
+    <string name="following_viewers_hint">N\'hi ha algun que no coneixes? Fes un codi nou en el seu mòbil.</string>
+    <string name="viewer_this_phone">%1$s (este mòbil)</string>
+    <string name="viewer_this_phone_unnamed">este mòbil</string>
+    <string name="following_unlink">Desvincular</string>
+    <string name="following_unlink_title">Desvincular este mòbil?</string>
+    <string name="following_unlink_text">Deixaràs de veure les seues punxades. Podràs tornar a vincular-te escanejant el seu codi.</string>
+</resources>

@@ -27,8 +27,8 @@ android {
 
     defaultConfig {
         applicationId = "es.enylrad.azucarillo"
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -58,7 +58,7 @@ android {
         // (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale config is what
         // makes the app show up in that system page.
         generateLocaleConfig = true
-        localeFilters += listOf("en", "es")
+        localeFilters += listOf("en", "es", "ca")
     }
 
     buildFeatures {

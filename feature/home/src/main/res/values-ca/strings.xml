@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_open_control">Les meues punxades</string>
+    <string name="home_open_settings">Ajustos</string>
+    <string name="home_today">HUI</string>
+    <string name="home_where">ON ET PUNXES?</string>
+    <string name="home_next_title">LA TEUA PRÒXIMA PUNXADA</string>
+    <string name="home_point">Punt %1$d de la plantilla</string>
+    <string name="home_injected">Ja m\'he punxat!</string>
+    <string name="home_for_meal">Per a: %1$s</string>
+    <string name="home_done_toast">Ben fet! %1$s</string>
+    <string name="home_undo">Desfer</string>
+    <string name="home_bubble_done">Genial! Fins a la pròxima.</string>
+    <string name="home_bubble_all_done">Totes fetes! Ets un crack.</string>
+    <plurals name="home_bubble_left">
+        <item quantity="one">Només et queda %1$d punxada!</item>
+        <item quantity="other">Et queden %1$d punxades hui!</item>
+    </plurals>
+    <plurals name="home_streak">
+        <item quantity="one">%1$d dia perfecte</item>
+        <item quantity="other">%1$d dies perfectes seguits</item>
+    </plurals>
+    <string name="home_no_sites">Tots els punts de %1$s estan desactivats. Activa\'n algun per a seguir.</string>
+    <string name="home_choose_sites">Triar punts</string>
+    <string name="home_body_description">On va la plantilla en el teu cos</string>
+    <string name="home_open_control_parent">Les seues punxades</string>
+    <string name="home_where_parent">ON LI TOCA?</string>
+    <string name="home_next_title_parent">LA SEUA PRÒXIMA PUNXADA</string>
+    <string name="home_bubble_all_done_parent">Hui ja estan totes.</string>
+    <plurals name="home_bubble_left_parent">
+        <item quantity="one">Li queda %1$d punxada hui.</item>
+        <item quantity="other">Li queden %1$d punxades hui.</item>
+    </plurals>
+    <string name="home_no_sites_parent">Tots els punts de %1$s estan desactivats en el seu mòbil.</string>
+</resources>

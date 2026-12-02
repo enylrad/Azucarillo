@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_title">Les meues punxades</string>
+    <string name="control_title_parent">Les seues punxades</string>
+    <string name="control_back">Tornar</string>
+    <string name="control_period_today">Hui</string>
+    <string name="control_period_week">7 dies</string>
+    <string name="control_period_month">30 dies</string>
+    <plurals name="control_total">
+        <item quantity="one">%1$d punxada</item>
+        <item quantity="other">%1$d punxades</item>
+    </plurals>
+    <string name="control_recency_today">Hui</string>
+    <string name="control_recency_week">Esta setmana</string>
+    <string name="control_recency_older">Abans</string>
+    <string name="control_recency_never">Sense usar</string>
+    <plurals name="control_site_count">
+        <item quantity="one">Usat %1$d vegada en este període</item>
+        <item quantity="other">Usat %1$d vegades en este període</item>
+    </plurals>
+    <string name="control_site_row">%1$s · %2$s · %3$s</string>
+    <string name="control_today">Hui</string>
+    <string name="control_yesterday">Ahir</string>
+    <string name="control_body_description">Mapa del cos amb les punxades del període. Toca un punt per a veure quan es va usar.</string>
+    <string name="control_edit">Corregir o esborrar</string>
+    <string name="control_tab_map">Mapa</string>
+    <string name="control_tab_history">Historial</string>
+    <string name="control_month_previous">Mes anterior</string>
+    <string name="control_month_next">Mes següent</string>
+    <string name="control_month_empty">No hi ha punxades este mes.</string>
+</resources>
