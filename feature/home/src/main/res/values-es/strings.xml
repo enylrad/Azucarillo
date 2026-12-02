@@ -10,11 +10,11 @@
     <string name="home_for_meal">Para: %1$s</string>
     <string name="home_done_toast">¡Bien hecho! %1$s</string>
     <string name="home_undo">Deshacer</string>
-    <string name="home_bubble_done">¡Genial! Nos vemos en la próxima comida.</string>
-    <string name="home_bubble_all_done">Todas las de hoy hechas. ¡Eres un crack!</string>
+    <string name="home_bubble_done">¡Genial! Hasta la próxima.</string>
+    <string name="home_bubble_all_done">¡Todos hechos! Eres un crack.</string>
     <plurals name="home_bubble_left">
-        <item quantity="one">¡Solo te queda %1$d pinchazo hoy!</item>
-        <item quantity="other">Te quedan %1$d pinchazos hoy. ¡Vamos!</item>
+        <item quantity="one">¡Solo te queda %1$d pinchazo!</item>
+        <item quantity="other">¡Te quedan %1$d pinchazos hoy!</item>
     </plurals>
     <plurals name="home_streak">
         <item quantity="one">%1$d día perfecto</item>
