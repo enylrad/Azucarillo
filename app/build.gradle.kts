@@ -58,7 +58,7 @@ android {
         // (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale config is what
         // makes the app show up in that system page.
         generateLocaleConfig = true
-        localeFilters += listOf("en", "es")
+        localeFilters += listOf("en", "es", "ca")
     }
 
     buildFeatures {

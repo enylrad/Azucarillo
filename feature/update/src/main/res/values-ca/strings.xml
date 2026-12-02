@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_settings_title">Actualitzacions</string>
+    <string name="update_settings_token">Token de GitHub (només lectura)</string>
+    <string name="update_settings_token_show">Mostrar el token</string>
+    <string name="update_settings_token_hide">Amagar el token</string>
+    <string name="update_settings_token_hint">Amb ell, Azucarillo busca versions noves en les releases del repositori i s\'actualitza sola. Només es guarda en este dispositiu.</string>
+    <string name="update_settings_check">Buscar actualitzacions</string>
+    <string name="update_settings_checking">Buscant…</string>
+    <string name="update_settings_up_to_date">Estàs al dia.</string>
+    <string name="update_settings_available">Hi ha una versió nova: %1$s</string>
+    <string name="update_settings_show">Veure</string>
+
+    <string name="update_title">Azucarillo %1$s</string>
+    <string name="update_now">Actualitzar</string>
+    <string name="update_later">Més tard</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_hide">Amagar</string>
+    <string name="update_downloading">Descarregant… %1$d %%</string>
+    <string name="update_installing">S\'està instal·lant. Si Android t\'ho demana, confirma-ho; en acabar, Azucarillo es tancarà: torna a obrir-la.</string>
+
+    <string name="update_error_no_token">Introdueix abans el teu token de GitHub en Ajustos.</string>
+    <string name="update_error_bad_token">GitHub no accepta el token: pot ser que haja caducat.</string>
+    <string name="update_error_not_found">No hi ha cap versió publicada, o el token no veu el repositori.</string>
+    <string name="update_error_network">No s\'ha pogut connectar. Revisa la connexió.</string>
+    <string name="update_error_download">La descàrrega ha fallat. Torna-ho a provar.</string>
+    <string name="update_error_permission">Permet que Azucarillo instal·le apps (s\'ha obert l\'ajust) i prem Reintentar.</string>
+    <string name="update_error_signature">Android no la instal·la damunt d\'esta: està signada amb una altra clau o és més antiga.</string>
+    <string name="update_error_install">La instal·lació ha fallat.</string>
+    <string name="update_error_cancelled">Has cancel·lat la instal·lació.</string>
+</resources>

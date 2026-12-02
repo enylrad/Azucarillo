@@ -8,8 +8,9 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * Guards the two-language rule across every module: each string key exists in English
- * (res/values) and Spanish (res/values-es), and no user-facing Spanish text is hardcoded in Kotlin.
+ * Guards the languages rule across every module: each string key exists in English (res/values),
+ * Spanish (res/values-es) and Valencian (res/values-ca), and no user-facing Spanish or Valencian
+ * text is hardcoded in Kotlin.
  */
 class LocalizationTest {
 
@@ -24,27 +25,29 @@ class LocalizationTest {
         .toList()
 
     @Test
-    fun `every string key exists in english and spanish`() {
+    fun `every string key exists in every language`() {
         val problems = mutableListOf<String>()
         for (main in sourceRoots) {
             val english = keys(File(main, "res/values"))
-            val spanish = keys(File(main, "res/values-es"))
             val module = main.parentFile.parentFile.relativeTo(root).invariantSeparatorsPath
-            (english - spanish).forEach { problems += "$module: '$it' missing in values-es" }
-            (spanish - english).forEach { problems += "$module: '$it' missing in values" }
+            for (folder in TRANSLATIONS) {
+                val translated = keys(File(main, "res/$folder"))
+                (english - translated).forEach { problems += "$module: '$it' missing in $folder" }
+                (translated - english).forEach { problems += "$module: '$it' in $folder but not in values" }
+            }
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n"))
     }
 
     @Test
-    fun `kotlin sources contain no spanish text`() {
+    fun `kotlin sources contain no spanish or valencian text`() {
         val offenders = sourceRoots
             .flatMap { main -> listOf(File(main, "kotlin"), File(main, "java")) }
             .filter { it.isDirectory }
             .flatMap { dir -> dir.walkTopDown().filter { it.extension == "kt" } }
             .flatMap { file ->
                 file.readLines().mapIndexedNotNull { index, line ->
-                    if (SPANISH_CHARS.containsMatchIn(line)) "${file.relativeTo(root)}:${index + 1}" else null
+                    if (TRANSLATED_CHARS.containsMatchIn(line)) "${file.relativeTo(root)}:${index + 1}" else null
                 }
             }
         assertTrue(offenders.isEmpty(), "Move these texts to string resources:\n${offenders.joinToString("\n")}")
@@ -71,6 +74,9 @@ class LocalizationTest {
     private companion object {
         val SKIPPED_DIRS = setOf("build", ".gradle", ".git", ".idea", ".kotlin", "build-logic")
         val TRANSLATABLE_TAGS = setOf("string", "plurals", "string-array")
-        val SPANISH_CHARS = Regex("[áéíóúñÁÉÍÓÚÑ¿¡]")
+        val TRANSLATIONS = listOf("values-es", "values-ca")
+
+        /** Letters of Spanish and Valencian that English text never uses. */
+        val TRANSLATED_CHARS = Regex("[áéíóúñÁÉÍÓÚÑ¿¡àèòïüçÀÈÒÏÜÇ·]")
     }
 }

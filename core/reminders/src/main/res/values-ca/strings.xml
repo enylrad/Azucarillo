@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Recordatoris dels menjars</string>
+    <string name="reminders_channel_description">Un avís en cada menjar per a punxar-te i marcar-ho.</string>
+    <string name="reminders_title">%1$s: toca punxada!</string>
+    <string name="reminders_text">Obri Azucarillo per a veure on et toca.</string>
+    <string name="reminders_meal_breakfast">Desdejuni</string>
+    <string name="reminders_meal_mid_morning">Esmorzar</string>
+    <string name="reminders_meal_lunch">Dinar</string>
+    <string name="reminders_meal_afternoon_snack">Berenar</string>
+    <string name="reminders_meal_dinner">Sopar</string>
+    <string name="parent_alert_channel">Menjars sense punxada</string>
+    <string name="parent_alert_channel_description">Quan passa un menjar i el mòbil del teu fill o filla no ha registrat la punxada.</string>
+    <string name="parent_alert_title">%1$s: encara sense punxada</string>
+    <string name="parent_alert_text">El seu mòbil encara no l\'ha registrada. Pot ser que se li haja oblidat marcar-la o que no tinga connexió.</string>
+</resources>

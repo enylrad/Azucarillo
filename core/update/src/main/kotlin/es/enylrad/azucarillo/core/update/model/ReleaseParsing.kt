@@ -46,9 +46,9 @@ fun parseLatestRelease(json: String): AppRelease? {
 }
 
 /**
- * The part of a release's notes written in [language] ("en", "es"). Release notes hold one
- * `## EN` and one `## ES` section (see release-notes/); without the requested section, the English
- * one, and without sections at all, the whole body.
+ * The part of a release's notes written in [language] ("en", "es", "ca"). Release notes hold one
+ * section per language, `## EN`, `## ES` and `## CA` (see release-notes/); without the requested
+ * section, the English one, and without sections at all, the whole body.
  */
 fun releaseNotes(body: String, language: String): String {
     val sections = mutableMapOf<String, StringBuilder>()

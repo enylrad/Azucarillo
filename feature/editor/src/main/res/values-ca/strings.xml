@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_title">Corregir punxada</string>
+    <string name="editor_recorded">%1$s, %2$s · %3$s</string>
+    <string name="editor_point">Toca el punt</string>
+    <string name="editor_meal">Per a quin menjar?</string>
+    <string name="editor_time">Hora</string>
+    <string name="editor_hour_minus">Una hora abans</string>
+    <string name="editor_hour_plus">Una hora després</string>
+    <string name="editor_minute_minus">Cinc minuts abans</string>
+    <string name="editor_minute_plus">Cinc minuts després</string>
+    <string name="editor_delete">Esborrar punxada</string>
+    <string name="editor_cancel">Cancel·lar</string>
+    <string name="editor_save">Guardar</string>
+    <string name="editor_delete_title">Esborrar esta punxada?</string>
+    <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. No es pot desfer.</string>
+    <string name="editor_delete_confirm">Esborrar</string>
+    <string name="editor_today">Hui</string>
+    <string name="editor_yesterday">Ahir</string>
+</resources>
