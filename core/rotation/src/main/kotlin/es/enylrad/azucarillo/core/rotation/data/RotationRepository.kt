@@ -17,6 +17,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,6 +46,14 @@ class RotationRepository @Inject internal constructor(
     /** Injections from [from] (inclusive) until now, newest first. */
     fun injectionsSince(from: LocalDate): Flow<List<Injection>> =
         dao.since(from.toEpochDay()).map { rows -> rows.mapNotNull { it.toModel() } }
+
+    /** Injections in [month], newest first. */
+    fun injectionsIn(month: YearMonth): Flow<List<Injection>> =
+        dao.between(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
+            .map { rows -> rows.mapNotNull { it.toModel() } }
+
+    /** The day of the oldest recorded injection, or null when there are none. */
+    fun firstInjectionDay(): Flow<LocalDate?> = dao.firstDay().map { it?.let(LocalDate::ofEpochDay) }
 
     /** The meals that already have an injection on [day]. */
     suspend fun mealsDoneOn(day: LocalDate): Set<Meal> =
