@@ -35,6 +35,7 @@ include(":core:designsystem")
 include(":core:preferences")
 include(":core:reminders")
 include(":core:rotation")
+include(":core:sync")
 include(":core:ui")
 include(":core:update")
 
