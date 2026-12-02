@@ -7,6 +7,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Firebase configuration for sharing with the parents' phones (core:sync). Downloaded from the
+// Firebase console to app/google-services.json and never committed. Without it the app builds the
+// same, with sharing unavailable, so tests and debug builds don't need it.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 // Release signing from keystore.properties at the project root (storeFile, storePassword, keyAlias,
 // keyPassword). It holds the keystore passwords, so it is never committed; without it the release
 // build is left unsigned. Every release must be signed with the same key, or Android refuses to
@@ -70,6 +77,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:preferences"))
     implementation(project(":core:reminders"))
+    implementation(project(":core:sync"))
     implementation(project(":core:update"))
     implementation(project(":feature:editor"))
     implementation(project(":feature:history"))
