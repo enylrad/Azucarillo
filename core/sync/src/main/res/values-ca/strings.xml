@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="linked_channel">Mòbils vinculats</string>
+    <string name="linked_channel_description">Quan un mòbil nou comença a veure les punxades del teu fill o filla.</string>
+    <string name="linked_new_title">Nou mòbil vinculat: %1$s</string>
+    <string name="linked_new_title_unnamed">S\'ha vinculat un mòbil nou</string>
+    <string name="linked_new_text">Ja pot veure les punxades del teu fill o filla. Si no saps de qui és, fes un codi nou en el seu mòbil.</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ajustos</string>
+    <string name="settings_back">Tornar</string>
+    <string name="settings_rotation">Rotació</string>
+    <string name="settings_sites">Punts de punxada</string>
+    <string name="settings_sites_summary">Activa o desactiva punts, tria el següent o comença de nou</string>
+    <string name="settings_reminders">Recordatoris</string>
+    <string name="settings_reminders_switch">Avisa\'m en cada menjar</string>
+    <string name="settings_reminders_summary">Només si la punxada d\'eixe menjar encara no està marcada.</string>
+    <string name="settings_meal_time">A les %1$s · toca per a canviar-la</string>
+    <string name="settings_hour_minus">Una hora abans</string>
+    <string name="settings_hour_plus">Una hora després</string>
+    <string name="settings_minute_minus">Cinc minuts abans</string>
+    <string name="settings_minute_plus">Cinc minuts després</string>
+    <string name="settings_save">Guardar</string>
+    <string name="settings_cancel">Cancel·lar</string>
+    <string name="settings_appearance">Aparença</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_summary">Automàtic segueix el tema fosc del mòbil.</string>
+    <string name="settings_theme_system">Automàtic</string>
+    <string name="settings_theme_light">Clar</string>
+    <string name="settings_theme_dark">Fosc</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_summary">%1$s · Canvia\'l en els ajustos del sistema</string>
+    <string name="settings_version">Versió</string>
+    <string name="backup_title">Còpia de seguretat</string>
+    <string name="backup_summary">Guarda les teues punxades i ajustos en un fitxer, per a no perdre\'ls si canvies o reinicies el mòbil. Tu tries on: el mòbil, Drive o qualsevol altra app.</string>
+    <string name="backup_export">Exportar</string>
+    <string name="backup_import">Importar</string>
+    <string name="backup_exported">Còpia guardada.</string>
+    <string name="backup_export_failed">No s\'ha pogut guardar la còpia ahí. Prova en un altre lloc.</string>
+    <string name="backup_import_unreadable">Eixe fitxer no és una còpia d\'Azucarillo, o està danyat.</string>
+    <string name="backup_import_newer">Eixa còpia és d\'una versió més nova d\'Azucarillo. Actualitza l\'app primer.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Còpia restaurada: %1$d punxada.</item>
+        <item quantity="other">Còpia restaurada: %1$d punxades.</item>
+    </plurals>
+    <string name="backup_auto">Còpia automàtica</string>
+    <string name="backup_auto_off">Una còpia cada dia en una carpeta que tries</string>
+    <string name="backup_auto_on">%1$s · última còpia %2$s</string>
+    <string name="backup_auto_on_never">%1$s · encara sense còpia</string>
+    <string name="backup_auto_folder_unknown">Desconeguda</string>
+    <string name="backup_auto_failed">L\'última còpia no s\'ha pogut guardar en eixa carpeta.</string>
+    <string name="backup_auto_choose">Triar una altra carpeta</string>
+    <string name="backup_restore_title">Restaurar esta còpia?</string>
+    <plurals name="backup_restore_text">
+        <item quantity="one">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxada). No es pot desfer.</item>
+        <item quantity="other">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>
+    </plurals>
+    <string name="backup_restore_cancel">Cancel·lar</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+    <string name="backup_today">hui, %1$s</string>
+    <string name="backup_yesterday">ahir, %1$s</string>
+    <string name="settings_parent_alerts">Avisos</string>
+    <string name="settings_parent_alerts_switch">Avisa\'m si falta una punxada</string>
+    <string name="settings_parent_alerts_summary">Si passa un menjar i el seu mòbil no l\'ha marcada.</string>
+    <string name="settings_parent_alerts_margin">Quant esperar</string>
+    <string name="settings_parent_alerts_margin_summary">Després de l\'hora del menjar, abans d\'avisar-te.</string>
+    <string name="settings_parent_alerts_30">30 min</string>
+    <string name="settings_parent_alerts_60">1 h</string>
+    <string name="settings_parent_alerts_90">1 h 30</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sites_title">Punts de punxada</string>
+    <string name="sites_back">Tornar</string>
+    <string name="sites_mode_toggle">Activar</string>
+    <string name="sites_mode_next">Triar el següent</string>
+    <string name="sites_toggle_hint">Toca un punt per a desactivar-lo o activar-lo. Els desactivats es boten i la rotació passa al següent.</string>
+    <string name="sites_next_hint">Toca un punt perquè siga el següent, per si una punxada va ser en un altre lloc.</string>
+    <plurals name="sites_enabled_count">
+        <item quantity="one">%1$d de %2$d punts actius</item>
+        <item quantity="other">%1$d de %2$d punts actius</item>
+    </plurals>
+    <string name="sites_enable_all">Tots</string>
+    <string name="sites_reset">Començar</string>
+    <string name="sites_reset_title">Començar de nou?</string>
+    <string name="sites_reset_text">%1$s tornarà a començar pel punt 1 de l\'esquerra. L\'historial es conserva.</string>
+    <string name="sites_reset_confirm">Començar de nou</string>
+    <string name="sites_cancel">Cancel·lar</string>
+</resources>

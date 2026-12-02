@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bodymap_left_short">ESQ</string>
+    <string name="bodymap_right_short">DRE</string>
+    <string name="zone_abdomen">Panxa</string>
+    <string name="zone_arms">Braços</string>
+    <string name="zone_legs">Cames</string>
+    <string name="side_left">Esquerra</string>
+    <string name="side_right">Dreta</string>
+    <string name="side_left_upper">ESQUERRA</string>
+    <string name="side_right_upper">DRETA</string>
+    <string name="meal_breakfast">Desdejuni</string>
+    <string name="meal_mid_morning">Esmorzar</string>
+    <string name="meal_lunch">Dinar</string>
+    <string name="meal_afternoon_snack">Berenar</string>
+    <string name="meal_dinner">Sopar</string>
+    <string name="site_description">%1$s, %2$s, punt %3$d</string>
+    <string name="template_description">Plantilla de %1$s</string>
+    <string name="body_description">Mapa del cos</string>
+</resources>
