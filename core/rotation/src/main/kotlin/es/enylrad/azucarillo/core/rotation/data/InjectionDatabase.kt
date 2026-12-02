@@ -69,6 +69,13 @@ internal interface InjectionDao {
     @Query("SELECT * FROM injections WHERE day >= :fromDay ORDER BY at DESC")
     fun since(fromDay: Long): Flow<List<InjectionEntity>>
 
+    @Query("SELECT * FROM injections WHERE day >= :fromDay AND day < :toDay ORDER BY at DESC")
+    fun between(fromDay: Long, toDay: Long): Flow<List<InjectionEntity>>
+
+    /** The epoch day of the oldest injection, or null when there are none. */
+    @Query("SELECT MIN(day) FROM injections")
+    fun firstDay(): Flow<Long?>
+
     @Query("SELECT * FROM injections WHERE day = :day ORDER BY at DESC")
     suspend fun onDay(day: Long): List<InjectionEntity>
 }

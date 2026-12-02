@@ -171,7 +171,8 @@ core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
-feature/history      Control: body map and templates colored by recency, history by day.
+feature/history      Control: a map tab (body and templates colored by recency) and a history
+                     tab by month.
 feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded
                      by home and control.
 feature/settings     Settings: points, reminders, theme, language, version, the updater block.
