@@ -27,6 +27,7 @@ rootProject.name = "Azucarillo"
 
 include(":app")
 
+include(":core:backup")
 include(":core:bodymap")
 include(":core:common")
 include(":core:crypto")

@@ -65,6 +65,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:backup"))
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:preferences"))

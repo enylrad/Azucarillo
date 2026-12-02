@@ -4,8 +4,12 @@
     <cloud-backup>
         <!-- The updater's GitHub token stays out of the cloud backup; the rotation and history go with it. -->
         <exclude domain="file" path="datastore/updater.preferences_pb" />
+        <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
+        <exclude domain="file" path="datastore/backup.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/updater.preferences_pb" />
+        <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
+        <exclude domain="file" path="datastore/backup.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

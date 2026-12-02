@@ -2,6 +2,7 @@ package es.enylrad.azucarillo
 
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
+import es.enylrad.azucarillo.core.backup.data.AutoBackup
 import es.enylrad.azucarillo.core.reminders.MealReminders
 import javax.inject.Inject
 
@@ -10,9 +11,13 @@ class AzucarilloApplication : Application() {
 
     @Inject lateinit var reminders: MealReminders
 
+    @Inject lateinit var autoBackup: AutoBackup
+
     override fun onCreate() {
         super.onCreate()
         // Alarms don't survive an app update or a force stop; scheduling again is idempotent.
         reminders.start()
+        // Copies the data to the folder the family chose, if any, after each change.
+        autoBackup.start()
     }
 }
