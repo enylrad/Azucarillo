@@ -11,7 +11,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import es.enylrad.azucarillo.core.designsystem.component.AzBackground
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -22,6 +27,7 @@ import es.enylrad.azucarillo.feature.pairing.gate.PairingGate
 import es.enylrad.azucarillo.feature.update.dialog.UpdateDialogHost
 import es.enylrad.azucarillo.navigation.AzucarilloNavHost
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -32,13 +38,24 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var userPreferences: UserPreferences
 
+    /** The saved theme; null until DataStore answers, a few ms after launch. */
+    private var themeMode: ThemeMode? by mutableStateOf(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate: it swaps the launch theme for the app's one.
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // The splash stays until the saved theme is known, so a theme forced in Settings never
+        // flashes the system one first.
+        splash.setKeepOnScreenCondition { themeMode == null }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                userPreferences.themeMode.collect { themeMode = it }
+            }
+        }
         enableEdgeToEdge()
         setContent {
-            // Null until DataStore answers (a few ms): the window background shows meanwhile, so a
-            // forced theme never flashes the system one first.
-            val themeMode by userPreferences.themeMode.collectAsStateWithLifecycle(initialValue = null)
+            // Never null once the splash is gone; the check only satisfies the type.
             val mode = themeMode ?: return@setContent
             val dark = mode.isDark()
             SystemBarsFor(dark)

@@ -5,5 +5,16 @@
         <item name="android:windowBackground">@color/az_window</item>
     </style>
 
+    <!--
+      Launch theme: the mascot on the window color. MainActivity keeps it on screen until the
+      saved theme is read, then swaps to Theme.Azucarillo. az_window has a night variant, so this
+      one style serves both.
+    -->
+    <style name="Theme.Azucarillo.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/az_window</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Azucarillo</item>
+    </style>
+
     <color name="az_window">#FFFFF4E6</color>
 </resources>
