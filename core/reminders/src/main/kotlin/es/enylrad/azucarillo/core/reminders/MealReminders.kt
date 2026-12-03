@@ -10,19 +10,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
-import es.enylrad.azucarillo.core.designsystem.R as DesignR
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +24,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+import es.enylrad.azucarillo.core.designsystem.R as DesignR
 
 /**
  * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
@@ -51,7 +51,11 @@ class MealReminders @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** The meal plan (the child's, mirrored on a parent's phone) and, on a parent's phone, its alerts. */
-    private val setup: Flow<ReminderSetup> = combine(repository.mealPlan, sync.parentMode, preferences.parentAlerts) { plan, parent, alerts ->
+    private val setup: Flow<ReminderSetup> = combine(
+        repository.mealPlan,
+        sync.parentMode,
+        preferences.parentAlerts,
+    ) { plan, parent, alerts ->
         ReminderSetup(plan, alerts.takeIf { parent })
     }
 
@@ -146,7 +150,8 @@ class MealReminders @Inject constructor(
 
     private fun ensureChannel(channel: Channel) {
         val manager = context.getSystemService<NotificationManager>() ?: return
-        val created = NotificationChannel(channel.id, context.getString(channel.nameRes), NotificationManager.IMPORTANCE_HIGH)
+        val name = context.getString(channel.nameRes)
+        val created = NotificationChannel(channel.id, name, NotificationManager.IMPORTANCE_HIGH)
             .apply { description = context.getString(channel.descriptionRes) }
         manager.createNotificationChannel(created)
     }

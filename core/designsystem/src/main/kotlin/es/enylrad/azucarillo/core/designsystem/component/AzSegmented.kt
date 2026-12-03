@@ -71,7 +71,10 @@ fun <T> AzSegmented(
         Row(Modifier.fillMaxWidth()) {
             options.forEach { option ->
                 val isSelected = option == selected
-                val textColor by animateColorAsState(if (isSelected) colors.onAccent else colors.textSecondary, label = "segmentText")
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) colors.onAccent else colors.textSecondary,
+                    label = "segmentText",
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)

@@ -7,13 +7,13 @@ import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** What a tap on a point does. */
 internal enum class SitesMode {
@@ -40,7 +40,11 @@ internal class SitesViewModel @Inject constructor(
     private val repository: RotationRepository,
 ) : ViewModel() {
 
-    private data class Local(val zone: Zone? = null, val mode: SitesMode = SitesMode.Toggle, val confirmReset: Boolean = false)
+    private data class Local(
+        val zone: Zone? = null,
+        val mode: SitesMode = SitesMode.Toggle,
+        val confirmReset: Boolean = false,
+    )
 
     private val local = MutableStateFlow(Local())
 

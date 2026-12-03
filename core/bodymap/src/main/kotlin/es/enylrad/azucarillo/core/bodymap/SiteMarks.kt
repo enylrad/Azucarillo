@@ -44,8 +44,15 @@ fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
         val accent = accentColors(site.zone.accent, dark)
         when {
             site in disabled -> SiteMark(colors.glass, colors.textMuted, crossed = true)
+
             site == next -> SiteMark(accent.main, colors.onAccent, pulse = true)
-            Rotation.isDoneThisRound(site, next) -> SiteMark(accent.main.copy(alpha = 0.35f), colors.textPrimary, check = true)
+
+            Rotation.isDoneThisRound(site, next) -> SiteMark(
+                accent.main.copy(alpha = 0.35f),
+                colors.textPrimary,
+                check = true,
+            )
+
             else -> SiteMark(colors.glassStrong, colors.textPrimary)
         }
     }

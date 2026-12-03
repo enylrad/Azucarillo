@@ -9,10 +9,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
-import es.enylrad.azucarillo.core.designsystem.R as DesignR
 import es.enylrad.azucarillo.core.sync.R
 import javax.inject.Inject
 import javax.inject.Singleton
+import es.enylrad.azucarillo.core.designsystem.R as DesignR
 
 /**
  * Tells a parent that another phone has linked with the child's, so that a phone nobody expected
@@ -49,7 +49,8 @@ class LinkedPhoneNotifier @Inject constructor(@ApplicationContext private val co
 
     private fun ensureChannel() {
         val manager = context.getSystemService<NotificationManager>() ?: return
-        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.linked_channel), NotificationManager.IMPORTANCE_HIGH)
+        val name = context.getString(R.string.linked_channel)
+        val channel = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_HIGH)
             .apply { description = context.getString(R.string.linked_channel_description) }
         manager.createNotificationChannel(channel)
     }

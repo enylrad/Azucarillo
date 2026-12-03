@@ -51,14 +51,18 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
         AzMotion.bouncy(),
         label = "switchThumb",
     )
-    val thumbColor by animateColorAsState(if (checked) colors.onAccent else colors.textSecondary, label = "switchThumbColor")
+    val thumbColor by animateColorAsState(
+        targetValue = if (checked) colors.onAccent else colors.textSecondary,
+        label = "switchThumbColor",
+    )
     val fill by animateColorAsState(if (checked) accent.main else Color.Transparent, label = "switchFill")
     val fillEnd by animateColorAsState(if (checked) accent.glow else Color.Transparent, label = "switchFillEnd")
+    val thumbGlow = accent.glow.copy(alpha = 0.45f)
     Box(
         modifier = modifier
             .size(TrackWidth, TrackHeight)
             .alpha(if (enabled) 1f else 0.4f)
-            .then(if (checked) Modifier.glow(CircleShape, accent.glow.copy(alpha = 0.45f), 10.dp, offsetY = 2.dp) else Modifier)
+            .then(if (checked) Modifier.glow(CircleShape, thumbGlow, 10.dp, offsetY = 2.dp) else Modifier)
             .clip(CircleShape)
             .background(colors.glassStrong)
             .background(Brush.horizontalGradient(listOf(fill, fillEnd)))

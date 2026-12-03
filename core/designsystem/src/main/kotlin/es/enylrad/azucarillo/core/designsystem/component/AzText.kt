@@ -14,8 +14,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 
 /** Text in the app's type scale; color defaults to the surrounding content color. */
 @Composable

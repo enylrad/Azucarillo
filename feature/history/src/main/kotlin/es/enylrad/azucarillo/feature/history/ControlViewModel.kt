@@ -11,9 +11,6 @@ import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.usageBySite
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import java.time.LocalDate
-import java.time.YearMonth
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +19,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.LocalDate
+import java.time.YearMonth
+import javax.inject.Inject
 
 /** How far back the control map looks. */
 internal enum class Period(val days: Long) {
@@ -78,17 +78,26 @@ internal class ControlViewModel @Inject constructor(
     private val month = MutableStateFlow(YearMonth.from(repository.today()))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val history = combine(month.flatMapLatest { m -> repository.injectionsIn(m).map { m to it } }, repository.firstInjectionDay()) { (m, list), first ->
-        MonthHistory(m, list, first)
+    private val history = combine(
+        month.flatMapLatest { month -> repository.injectionsIn(month).map { month to it } },
+        repository.firstInjectionDay(),
+    ) { (month, list), firstDay ->
+        MonthHistory(month, list, firstDay)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val injections = period.flatMapLatest { p ->
+    private val injections = period.flatMapLatest { period ->
         val today = repository.today()
-        repository.injectionsSince(today.minusDays(p.days - 1)).map { today to it }
+        repository.injectionsSince(today.minusDays(period.days - 1)).map { today to it }
     }
 
-    private val content = combine(period, injections, selected, tab, history) { period, (today, list), selected, tab, history ->
+    private val content = combine(
+        period,
+        injections,
+        selected,
+        tab,
+        history,
+    ) { period, (today, list), selected, tab, history ->
         ControlUiState(
             loading = false,
             today = today,
@@ -103,8 +112,9 @@ internal class ControlViewModel @Inject constructor(
         )
     }
 
-    val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
-        .stateIn(viewModelScope, WhileUiSubscribed, ControlUiState())
+    val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent ->
+        content.copy(readOnly = parent)
+    }.stateIn(viewModelScope, WhileUiSubscribed, ControlUiState())
 
     fun onPeriodSelected(value: Period) = period.update { value }
 

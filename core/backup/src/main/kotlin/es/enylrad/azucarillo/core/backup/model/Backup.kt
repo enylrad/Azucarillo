@@ -51,7 +51,8 @@ data class Backup(
         ),
         mealPlan = MealPlan(
             times = Meal.entries.associateWith { meal ->
-                rotation.mealTimes[meal.name]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: meal.defaultTime
+                val stored = rotation.mealTimes[meal.name]?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+                stored ?: meal.defaultTime
             },
             reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: true },
             remindersOn = rotation.remindersOn,

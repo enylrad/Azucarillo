@@ -40,8 +40,13 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         try {
             when (connection.responseCode) {
                 HttpURLConnection.HTTP_OK -> connection.inputStream.bufferedReader().use { it.readText() }
-                HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> throw UpdateException(UpdateError.BAD_TOKEN)
+
+                HttpURLConnection.HTTP_UNAUTHORIZED,
+                HttpURLConnection.HTTP_FORBIDDEN,
+                -> throw UpdateException(UpdateError.BAD_TOKEN)
+
                 HttpURLConnection.HTTP_NOT_FOUND -> throw UpdateException(UpdateError.NOT_FOUND)
+
                 else -> throw UpdateException(UpdateError.NETWORK)
             }
         } catch (e: IOException) {
@@ -78,6 +83,7 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
             }
             val connection = when (asset.responseCode) {
                 HttpURLConnection.HTTP_OK -> asset
+
                 in 300..399 -> {
                     val location = asset.getHeaderField("Location") ?: throw UpdateException(UpdateError.DOWNLOAD)
                     asset.disconnect()
@@ -86,7 +92,11 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
                         readTimeout = READ_TIMEOUT_MS
                     }
                 }
-                HttpURLConnection.HTTP_UNAUTHORIZED, HttpURLConnection.HTTP_FORBIDDEN -> throw UpdateException(UpdateError.BAD_TOKEN)
+
+                HttpURLConnection.HTTP_UNAUTHORIZED,
+                HttpURLConnection.HTTP_FORBIDDEN,
+                -> throw UpdateException(UpdateError.BAD_TOKEN)
+
                 else -> throw UpdateException(UpdateError.DOWNLOAD)
             }
             try {
@@ -173,13 +183,15 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         File(context.cacheDir, UPDATES_DIR).listFiles()?.forEach { it.delete() }
     }
 
-    private fun open(url: String, token: String): HttpURLConnection =
-        (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun open(url: String, token: String): HttpURLConnection {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        return connection.apply {
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
             setRequestProperty("Authorization", "Bearer $token")
             setRequestProperty("X-GitHub-Api-Version", GITHUB_API_VERSION)
         }
+    }
 
     internal companion object {
         private const val CONNECT_TIMEOUT_MS = 15_000
@@ -210,10 +222,15 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             }
+
             PackageInstaller.STATUS_SUCCESS -> UpdatePlatform.report(null)
+
             PackageInstaller.STATUS_FAILURE_ABORTED -> UpdatePlatform.report(UpdateError.CANCELLED)
+
             PackageInstaller.STATUS_FAILURE_CONFLICT,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> UpdatePlatform.report(UpdateError.SIGNATURE)
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
+            -> UpdatePlatform.report(UpdateError.SIGNATURE)
+
             else -> UpdatePlatform.report(UpdateError.INSTALL)
         }
     }

@@ -114,7 +114,12 @@ private fun SitesContent(
                 Templates(zone, state, onSiteClick)
             }
             AzText(
-                text = pluralStringResource(R.plurals.sites_enabled_count, state.enabledCount, state.enabledCount, Site.all(state.zone).size),
+                text = pluralStringResource(
+                    R.plurals.sites_enabled_count,
+                    state.enabledCount,
+                    state.enabledCount,
+                    Site.all(state.zone).size,
+                ),
                 style = AzucarilloTheme.typography.label,
                 color = AzucarilloTheme.accent.main,
                 modifier = Modifier.fillMaxWidth(),
@@ -145,10 +150,17 @@ private fun SitesContent(
                 title = stringResource(R.string.sites_reset_title),
                 actions = {
                     AzButton(stringResource(R.string.sites_cancel), onResetDismissed, style = AzButtonStyle.Ghost)
-                    AzButton(stringResource(R.string.sites_reset_confirm), onResetConfirmed, style = AzButtonStyle.Danger)
+                    AzButton(
+                        stringResource(R.string.sites_reset_confirm),
+                        onResetConfirmed,
+                        style = AzButtonStyle.Danger,
+                    )
                 },
             ) {
-                AzText(stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)), color = AzucarilloTheme.colors.textSecondary)
+                AzText(
+                    stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)),
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
             }
         }
     }
@@ -164,11 +176,22 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
     when (zone.template) {
         Template.ABDOMEN -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SideLabels()
-            SiteTemplate(zone, Side.LEFT, mark, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteClick)
+            SiteTemplate(
+                zone,
+                Side.LEFT,
+                mark,
+                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+                onSiteClick = onSiteClick,
+            )
         }
+
         Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Side.entries.forEach { side ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.title)
                     SiteTemplate(zone, side, mark, Modifier.fillMaxWidth().height(300.dp), onSiteClick = onSiteClick)
                 }

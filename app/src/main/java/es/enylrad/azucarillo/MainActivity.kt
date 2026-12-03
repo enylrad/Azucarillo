@@ -28,8 +28,8 @@ import es.enylrad.azucarillo.core.update.AppUpdates
 import es.enylrad.azucarillo.feature.pairing.gate.PairingGate
 import es.enylrad.azucarillo.feature.update.dialog.UpdateDialogHost
 import es.enylrad.azucarillo.navigation.AzucarilloNavHost
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

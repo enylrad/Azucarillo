@@ -31,7 +31,10 @@ fun AzProgressBar(progress: Float?, modifier: Modifier = Modifier) {
     val accent = AzucarilloTheme.accent
     val animated by animateFloatAsState((progress ?: 0f).coerceIn(0f, 1f), tween(AzMotion.MEDIUM), label = "progress")
     val sweep by rememberInfiniteTransition(label = "progressSweep").animateFloat(
-        -0.4f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "progressSweepX",
+        -0.4f,
+        1f,
+        infiniteRepeatable(tween(1200, easing = LinearEasing)),
+        label = "progressSweepX",
     )
     BoxWithConstraints(
         modifier

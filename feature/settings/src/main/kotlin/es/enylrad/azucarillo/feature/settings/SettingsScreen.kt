@@ -52,8 +52,8 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSwitch
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
-import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
@@ -82,12 +82,17 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     // Turning reminders or alerts on asks for the system permission (Android 13+); refusing leaves
     // them off.
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
         if (parent) viewModel.onParentAlertsChange(granted) else viewModel.onRemindersChange(granted)
     }
     val withPermission: (Boolean, (Boolean) -> Unit) -> Unit = { enabled, apply ->
         val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
         if (enabled && needsPermission) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -225,7 +230,10 @@ private fun ParentAlertsSection(
             AnimatedVisibility(alerts.on) {
                 Column {
                     Spacer(Modifier.height(16.dp))
-                    AzText(stringResource(R.string.settings_parent_alerts_margin), style = AzucarilloTheme.typography.title)
+                    AzText(
+                        stringResource(R.string.settings_parent_alerts_margin),
+                        style = AzucarilloTheme.typography.title,
+                    )
                     AzText(
                         text = stringResource(R.string.settings_parent_alerts_margin_summary),
                         style = AzucarilloTheme.typography.bodySmall,
@@ -298,7 +306,13 @@ private fun General(versionName: String, language: String, modifier: Modifier = 
 
 /** One meal: its icon and name, its time (tap to change) and its own switch. */
 @Composable
-private fun MealRow(meal: Meal, time: LocalTime, enabled: Boolean, onEnabledChange: (Boolean) -> Unit, onEditTime: () -> Unit) {
+private fun MealRow(
+    meal: Meal,
+    time: LocalTime,
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    onEditTime: () -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AzListRow(
             title = stringResource(meal.nameRes),

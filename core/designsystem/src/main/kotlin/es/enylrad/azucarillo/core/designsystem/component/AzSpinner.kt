@@ -24,10 +24,16 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 fun AzSpinner(modifier: Modifier = Modifier, size: Dp = 28.dp, color: Color = AzucarilloTheme.accent.main) {
     val transition = rememberInfiniteTransition(label = "spinner")
     val rotation by transition.animateFloat(
-        0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "spinnerRotation",
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
+        label = "spinnerRotation",
     )
     val sweep by transition.animateFloat(
-        40f, 260f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "spinnerSweep",
+        initialValue = 40f,
+        targetValue = 260f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "spinnerSweep",
     )
     Canvas(modifier.size(size)) {
         val stroke = this.size.minDimension * 0.12f

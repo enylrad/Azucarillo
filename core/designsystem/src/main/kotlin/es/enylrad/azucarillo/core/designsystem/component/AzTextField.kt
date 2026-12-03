@@ -66,7 +66,11 @@ fun AzTextField(
         label = "fieldEdge",
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        AzText(label, style = AzucarilloTheme.typography.caption, color = if (focused) accent.main else colors.textSecondary)
+        AzText(
+            text = label,
+            style = AzucarilloTheme.typography.caption,
+            color = if (focused) accent.main else colors.textSecondary,
+        )
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -86,7 +90,12 @@ fun AzTextField(
                         .clip(shape)
                         .background(colors.glassStrong)
                         .border(if (focused || error != null) 1.5.dp else 1.dp, edge, shape)
-                        .padding(start = 16.dp, end = if (trailing != null) 6.dp else 16.dp, top = 14.dp, bottom = 14.dp),
+                        .padding(
+                            start = 16.dp,
+                            end = if (trailing != null) 6.dp else 16.dp,
+                            top = 14.dp,
+                            bottom = 14.dp,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) {
@@ -99,7 +108,11 @@ fun AzTextField(
                 }
             },
         )
-        AnimatedVisibility(error != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+        AnimatedVisibility(
+            visible = error != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
             AzText(error.orEmpty(), style = AzucarilloTheme.typography.bodySmall, color = danger.main)
         }
     }

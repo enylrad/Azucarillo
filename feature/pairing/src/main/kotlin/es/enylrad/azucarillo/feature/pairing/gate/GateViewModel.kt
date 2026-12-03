@@ -9,13 +9,13 @@ import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.sync.data.Family
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 internal sealed interface Gate {
     data object Loading : Gate

@@ -28,9 +28,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
+import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTextField
@@ -62,6 +62,8 @@ private fun UpdateSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     var tokenVisible by rememberSaveable { mutableStateOf(false) }
+    val tokenTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation()
+    val toggleLabel = if (tokenVisible) R.string.update_settings_token_hide else R.string.update_settings_token_show
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionHeader(stringResource(R.string.update_settings_title))
         AzCard {
@@ -70,14 +72,12 @@ private fun UpdateSettingsContent(
                     value = token,
                     onValueChange = { onEvent(UpdateSettingsEvent.TokenChanged(it)) },
                     label = stringResource(R.string.update_settings_token),
-                    visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    visualTransformation = tokenTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                     trailing = {
                         AzIconButton(
                             icon = if (tokenVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = stringResource(
-                                if (tokenVisible) R.string.update_settings_token_hide else R.string.update_settings_token_show,
-                            ),
+                            contentDescription = stringResource(toggleLabel),
                             onClick = { tokenVisible = !tokenVisible },
                             tint = AzucarilloTheme.colors.textSecondary,
                         )
@@ -130,18 +130,30 @@ private fun UpdateStatus(state: UpdateState) {
         val style = AzucarilloTheme.typography.bodySmall
         val muted = AzucarilloTheme.colors.textSecondary
         when (current) {
-            UpdateState.Checking -> AzText(stringResource(R.string.update_settings_checking), style = style, color = muted)
-            UpdateState.UpToDate -> AzText(stringResource(R.string.update_settings_up_to_date), style = style, color = muted)
+            UpdateState.Checking -> AzText(
+                stringResource(R.string.update_settings_checking),
+                style = style,
+                color = muted,
+            )
+
+            UpdateState.UpToDate -> AzText(
+                stringResource(R.string.update_settings_up_to_date),
+                style = style,
+                color = muted,
+            )
+
             is UpdateState.Available -> AzText(
                 text = stringResource(R.string.update_settings_available, current.release.version),
                 style = style,
                 color = AzucarilloTheme.accent.main,
             )
+
             is UpdateState.Failed -> AzText(
                 text = stringResource(current.error.messageRes()),
                 style = style,
                 color = AzucarilloTheme.danger.main,
             )
+
             UpdateState.Idle, is UpdateState.Downloading, is UpdateState.Installing -> Unit
         }
     }

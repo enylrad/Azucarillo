@@ -33,7 +33,8 @@ import kotlin.random.Random
 fun Confetti(trigger: Int?, modifier: Modifier = Modifier) {
     val dark = AzucarilloTheme.colors.isDark
     val palette = remember(dark) {
-        listOf(AzAccent.Abdomen, AzAccent.Arms, AzAccent.Legs, AzAccent.Gold, AzAccent.Brand).map { accentColors(it, dark).main }
+        listOf(AzAccent.Abdomen, AzAccent.Arms, AzAccent.Legs, AzAccent.Gold, AzAccent.Brand)
+            .map { accentColors(it, dark).main }
     }
     val progress = remember { Animatable(1f) }
     val pieces = remember(trigger) { if (trigger == null) emptyList() else List(PIECES) { Piece.random(palette) } }
@@ -45,17 +46,18 @@ fun Confetti(trigger: Int?, modifier: Modifier = Modifier) {
         progress.animateTo(1f, tween(DURATION_MILLIS, easing = LinearEasing))
     }
     Canvas(modifier.fillMaxSize()) {
-        val t = progress.value
-        if (t >= 1f || pieces.isEmpty()) return@Canvas
+        val time = progress.value
+        if (time >= 1f || pieces.isEmpty()) return@Canvas
         val origin = Offset(size.width / 2, size.height * 0.35f)
         val unit = size.minDimension
-        pieces.forEach { p ->
-            val x = origin.x + cos(p.angle) * p.speed * unit * t
-            val y = origin.y + sin(p.angle) * p.speed * unit * t + GRAVITY * unit * t * t
-            val alpha = (1f - t).coerceIn(0f, 1f)
-            rotate(p.spin * t * 720f, Offset(x, y)) {
-                val w = unit * p.size
-                drawRect(p.color.copy(alpha = alpha), Offset(x - w / 2, y - w / 4), Size(w, w / 2))
+        val alpha = (1f - time).coerceIn(0f, 1f)
+        pieces.forEach { piece ->
+            val travel = piece.speed * unit * time
+            val x = origin.x + cos(piece.angle) * travel
+            val y = origin.y + sin(piece.angle) * travel + GRAVITY * unit * time * time
+            rotate(piece.spin * time * 720f, Offset(x, y)) {
+                val width = unit * piece.size
+                drawRect(piece.color.copy(alpha = alpha), Offset(x - width / 2, y - width / 4), Size(width, width / 2))
             }
         }
     }

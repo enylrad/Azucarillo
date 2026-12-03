@@ -27,10 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import kotlinx.coroutines.delay
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 
 /**
  * Glass toast that slides up from the bottom, stays [duration] and calls [onDismiss].
@@ -57,19 +57,30 @@ fun BoxScope.AzToastHost(
             onDismiss()
         }
     }
+    val bottomPadding = if (bottomOffset > 0.dp) bottomOffset else 16.dp
     AnimatedVisibility(
         visible = message != null,
         modifier = Modifier
             .align(Alignment.BottomCenter)
             // A bottom bar already accounts for the navigation bar in its height.
             .then(if (bottomOffset > 0.dp) Modifier else Modifier.navigationBarsPadding())
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (bottomOffset > 0.dp) bottomOffset else 16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomPadding),
         enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {
-        AzCard(modifier = Modifier.fillMaxWidth(), glow = true, opaque = true, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
+        AzCard(
+            modifier = Modifier.fillMaxWidth(),
+            glow = true,
+            opaque = true,
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f)) { AzText(lastMessage.orEmpty(), style = AzucarilloTheme.typography.body.copy(fontWeight = FontWeight.SemiBold)) }
+                Box(Modifier.weight(1f)) {
+                    AzText(
+                        text = lastMessage.orEmpty(),
+                        style = AzucarilloTheme.typography.body.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
                 lastAction?.let { label ->
                     AzButton(
                         text = label,

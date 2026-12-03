@@ -24,7 +24,8 @@ internal object RotationModule {
 
     @Provides
     @Singleton
-    fun provideRotationStore(@ApplicationContext context: Context): RotationStore = RotationStore(context.rotationDataStore)
+    fun provideRotationStore(@ApplicationContext context: Context): RotationStore =
+        RotationStore(context.rotationDataStore)
 
     @Provides
     @Singleton

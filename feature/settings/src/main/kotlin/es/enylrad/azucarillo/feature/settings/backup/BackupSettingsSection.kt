@@ -49,9 +49,18 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
     val viewModel: BackupSettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // The system pickers: they also show Drive, OneDrive and other apps that store files.
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME), viewModel::onExport)
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), viewModel::onImportPicked)
-    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree(), viewModel::onFolderPicked)
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(MIME),
+        viewModel::onExport,
+    )
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+        viewModel::onImportPicked,
+    )
+    val folderLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+        viewModel::onFolderPicked,
+    )
     BackupSettingsContent(
         state = state,
         onExport = { exportLauncher.launch(viewModel.exportName()) },
@@ -148,14 +157,31 @@ private fun BackupStatus(message: BackupMessage?) {
         val style = AzucarilloTheme.typography.bodySmall
         when (current) {
             null -> Unit
-            BackupMessage.Exported -> AzText(stringResource(R.string.backup_exported), style = style, color = AzucarilloTheme.accent.main)
+
+            BackupMessage.Exported -> AzText(
+                stringResource(R.string.backup_exported),
+                style = style,
+                color = AzucarilloTheme.accent.main,
+            )
+
             is BackupMessage.Restored -> AzText(
                 pluralStringResource(R.plurals.backup_restored, current.count, current.count),
                 style = style,
                 color = AzucarilloTheme.accent.main,
             )
-            BackupMessage.ExportFailed -> AzText(stringResource(R.string.backup_export_failed), style = style, color = AzucarilloTheme.danger.main)
-            BackupMessage.FolderFailed -> AzText(stringResource(R.string.backup_auto_failed), style = style, color = AzucarilloTheme.danger.main)
+
+            BackupMessage.ExportFailed -> AzText(
+                stringResource(R.string.backup_export_failed),
+                style = style,
+                color = AzucarilloTheme.danger.main,
+            )
+
+            BackupMessage.FolderFailed -> AzText(
+                stringResource(R.string.backup_auto_failed),
+                style = style,
+                color = AzucarilloTheme.danger.main,
+            )
+
             is BackupMessage.ImportFailed -> AzText(
                 stringResource(
                     when (current.error) {

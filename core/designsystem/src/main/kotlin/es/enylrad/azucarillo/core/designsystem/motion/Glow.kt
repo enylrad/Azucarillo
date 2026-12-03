@@ -14,9 +14,7 @@ import androidx.compose.ui.unit.dp
  * assume an opaque surface: under translucent glass they leave a lighter rectangle in the middle.
  * A zero [radius] draws nothing, so callers can animate it away.
  */
-fun Modifier.glow(shape: Shape, color: Color, radius: Dp, offsetY: Dp = 4.dp): Modifier =
-    if (radius <= 0.dp || color.alpha == 0f) {
-        this
-    } else {
-        dropShadow(shape, Shadow(radius = radius, color = color, offset = DpOffset(0.dp, offsetY)))
-    }
+fun Modifier.glow(shape: Shape, color: Color, radius: Dp, offsetY: Dp = 4.dp): Modifier {
+    if (radius <= 0.dp || color.alpha == 0f) return this
+    return dropShadow(shape, Shadow(radius = radius, color = color, offset = DpOffset(0.dp, offsetY)))
+}

@@ -49,12 +49,7 @@ fun UpdateDialogHost() {
 }
 
 @Composable
-private fun UpdateDialog(
-    state: UpdateState,
-    onUpdate: () -> Unit,
-    onHide: () -> Unit,
-    onPostpone: () -> Unit,
-) {
+private fun UpdateDialog(state: UpdateState, onUpdate: () -> Unit, onHide: () -> Unit, onPostpone: () -> Unit) {
     val release = state.release ?: return
     val working = state is UpdateState.Downloading || state is UpdateState.Installing
     AzDialog(
@@ -97,6 +92,7 @@ private fun UpdateDialog(
                                 color = AzucarilloTheme.colors.textSecondary,
                             )
                         }
+
                         is UpdateState.Installing -> {
                             AzProgressBar(progress = null)
                             AzText(
@@ -105,11 +101,13 @@ private fun UpdateDialog(
                                 color = AzucarilloTheme.colors.textSecondary,
                             )
                         }
+
                         is UpdateState.Failed -> AzText(
                             text = stringResource(current.error.messageRes()),
                             style = AzucarilloTheme.typography.bodySmall,
                             color = AzucarilloTheme.danger.main,
                         )
+
                         else -> Unit
                     }
                 }

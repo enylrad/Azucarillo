@@ -11,8 +11,8 @@ class MealsAndHistoryTest {
     private val today = LocalDate.of(2026, 11, 29)
     private val site = Site(Zone.ABDOMEN, Side.LEFT, 1)
 
-    private fun injection(day: LocalDate, meal: Meal, s: Site = site) =
-        Injection(0, day.atTime(meal.defaultTime), meal, s)
+    private fun injection(day: LocalDate, meal: Meal, injectedSite: Site = site) =
+        Injection(0, day.atTime(meal.defaultTime), meal, injectedSite)
 
     private fun fullDay(day: LocalDate) = Meal.entries.map { injection(day, it) }
 

@@ -21,11 +21,11 @@ import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import es.enylrad.azucarillo.feature.pairing.R
 import es.enylrad.azucarillo.feature.pairing.sharing.followingText
 import es.enylrad.azucarillo.feature.pairing.sharing.relative
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * On a parent's phone, how fresh the child's data is ("Updated 5 minutes ago") and any problem
@@ -51,7 +51,11 @@ fun FollowingNote(modifier: Modifier = Modifier) {
             color = AzucarilloTheme.colors.textMuted,
         )
         following.problem?.let {
-            AzText(stringResource(it.followingText()), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.danger.main)
+            AzText(
+                stringResource(it.followingText()),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.danger.main,
+            )
         }
     }
 }

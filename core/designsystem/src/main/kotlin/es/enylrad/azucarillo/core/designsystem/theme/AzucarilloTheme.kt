@@ -30,6 +30,7 @@ private val LocalAzColors = staticCompositionLocalOf { DarkColors }
 private val LocalAzTypography = staticCompositionLocalOf { DefaultTypography }
 private val LocalAzShapes = staticCompositionLocalOf { AzShapes() }
 private val LocalAppAccent = staticCompositionLocalOf<MutableState<AzAccent>?> { null }
+
 // Not static: the accent animates, and only readers should recompose on each frame.
 private val LocalAccent = compositionLocalOf { AzAccent.Brand.colors(dark = true) }
 
@@ -39,26 +40,28 @@ val LocalContentColor = staticCompositionLocalOf { Color.Unspecified }
 /** Accessors for the current theme, as `AzucarilloTheme.colors.textPrimary`. */
 object AzucarilloTheme {
     val colors: AzColors
-        @Composable @ReadOnlyComposable get() = LocalAzColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAzColors.current
     val typography: AzTypography
-        @Composable @ReadOnlyComposable get() = LocalAzTypography.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAzTypography.current
     val shapes: AzShapes
-        @Composable @ReadOnlyComposable get() = LocalAzShapes.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAzShapes.current
 
     /** The accent in effect here, already animated by [ProvideAccent]. */
     val accent: AccentColors
-        @Composable @ReadOnlyComposable get() = LocalAccent.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAccent.current
 
     /** Danger colors for the current theme, for destructive actions inside any accent. */
     val danger: AccentColors
-        @Composable @ReadOnlyComposable get() = AzAccent.Danger.colors(LocalAzColors.current.isDark)
+        @Composable @ReadOnlyComposable
+        get() = AzAccent.Danger.colors(LocalAzColors.current.isDark)
 }
 
 @Composable
-fun AzucarilloTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun AzucarilloTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (darkTheme) DarkColors else LightColors
     val appAccent = remember { mutableStateOf(AzAccent.Brand) }
     CompositionLocalProvider(

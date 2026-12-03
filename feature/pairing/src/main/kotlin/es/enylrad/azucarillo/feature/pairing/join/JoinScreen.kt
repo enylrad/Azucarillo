@@ -68,7 +68,10 @@ internal fun JoinScreen(onBack: () -> Unit) {
     }
     val withNotifications: (() -> Unit) -> Unit = { action ->
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
             afterPermission = action
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -81,7 +84,9 @@ internal fun JoinScreen(onBack: () -> Unit) {
         state = state,
         debug = context.isDebuggable(),
         onNameChange = viewModel::onNameChange,
-        onScan = { withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) } },
+        onScan = {
+            withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) }
+        },
         onTypedCodeChange = viewModel::onTypedCodeChange,
         onTypedCodeSubmit = { withNotifications { viewModel.onCode(state.typedCode) } },
         onBack = onBack,
@@ -125,10 +130,17 @@ private fun JoinContent(
                     onValueChange = onNameChange,
                     label = stringResource(R.string.join_name),
                     placeholder = stringResource(R.string.join_name_placeholder),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done,
+                    ),
                     enabled = !state.busy,
                 )
-                AzText(stringResource(R.string.join_name_hint), style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
+                AzText(
+                    stringResource(R.string.join_name_hint),
+                    style = AzucarilloTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
                 AzButton(
                     text = stringResource(R.string.join_scan),
                     onClick = onScan,
@@ -138,7 +150,11 @@ private fun JoinContent(
                 )
                 AnimatedVisibility(state.problem != null) {
                     state.problem?.let {
-                        AzText(stringResource(it.textRes()), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.danger.main)
+                        AzText(
+                            stringResource(it.textRes()),
+                            style = AzucarilloTheme.typography.bodySmall,
+                            color = AzucarilloTheme.danger.main,
+                        )
                     }
                 }
             }

@@ -31,8 +31,11 @@ fun PairingGate(content: @Composable (parent: Boolean) -> Unit) {
         when (current) {
             // A few milliseconds while the stored choice is read: the window background shows.
             Gate.Loading -> Unit
+
             Gate.Welcome -> WelcomeScreen(onChild = viewModel::onChild, onParent = viewModel::onParent)
+
             Gate.Join -> JoinScreen(onBack = viewModel::onBackToWelcome)
+
             is Gate.App -> content(current.parent)
         }
     }

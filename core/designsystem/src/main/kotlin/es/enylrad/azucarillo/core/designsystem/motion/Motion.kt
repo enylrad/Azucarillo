@@ -16,11 +16,11 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.times
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /** Shared motion timings, so the whole app moves with one rhythm. */
 object AzMotion {

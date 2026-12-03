@@ -114,7 +114,12 @@ private fun EditorDialog(
             },
         ) {
             AzText(
-                stringResource(R.string.editor_recorded, dayLabel(original.day, state.today), original.at.format(TIME), original.site.describe()),
+                stringResource(
+                    R.string.editor_recorded,
+                    dayLabel(original.day, state.today),
+                    original.at.format(TIME),
+                    original.site.describe(),
+                ),
                 style = AzucarilloTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
@@ -168,13 +173,30 @@ private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Uni
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Side.entries.forEach { AzText(stringResource(it.nameRes), style = AzucarilloTheme.typography.label) }
             }
-            SiteTemplate(zone, Side.LEFT, marks, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteSelected)
+            SiteTemplate(
+                zone,
+                Side.LEFT,
+                marks,
+                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+                onSiteClick = onSiteSelected,
+            )
         }
+
         Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Side.entries.forEach { side ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label)
-                    SiteTemplate(zone, side, marks, Modifier.fillMaxWidth().height(170.dp), onSiteClick = onSiteSelected)
+                    SiteTemplate(
+                        zone,
+                        side,
+                        marks,
+                        Modifier.fillMaxWidth().height(170.dp),
+                        onSiteClick = onSiteSelected,
+                    )
                 }
             }
         }
@@ -203,9 +225,18 @@ private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(if (isSelected) accent.main else colors.glassStrong)
-                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) accent.main else colors.glassBorder, CircleShape),
+                        .border(
+                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) accent.main else colors.glassBorder,
+                            CircleShape,
+                        ),
                 ) {
-                    AzIcon(meal.icon, contentDescription = null, tint = if (isSelected) colors.onAccent else colors.textPrimary, size = 22.dp)
+                    AzIcon(
+                        meal.icon,
+                        contentDescription = null,
+                        tint = if (isSelected) colors.onAccent else colors.textPrimary,
+                        size = 22.dp,
+                    )
                 }
                 AzText(
                     stringResource(meal.nameRes),

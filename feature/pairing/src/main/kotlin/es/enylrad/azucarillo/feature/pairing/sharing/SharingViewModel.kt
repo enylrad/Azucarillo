@@ -7,13 +7,13 @@ import es.enylrad.azucarillo.core.sync.data.SyncException
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** A step that asks first, because the parents' phones stop seeing the data. */
 internal enum class SharingConfirm { NewCode, Stop, Unlink }

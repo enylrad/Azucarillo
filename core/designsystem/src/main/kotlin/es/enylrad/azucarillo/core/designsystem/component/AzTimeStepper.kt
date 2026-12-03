@@ -41,7 +41,11 @@ fun AzTimeStepper(
     fun set(value: Int) = onTimeChange(LocalTime.of(value / 60, value % 60))
     val style = if (compact) AzucarilloTheme.typography.headline else AzucarilloTheme.typography.display
     val button = if (compact) 38.dp else 46.dp
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
         Stepper(
             value = "%02d".format(time.hour),
             onMinus = { set((minutes - 60 + DAY) % DAY) },

@@ -3,6 +3,7 @@ package es.enylrad.azucarillo.core.designsystem.component
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -33,11 +34,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
-import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
-import androidx.compose.animation.core.tween
+import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 
 enum class AzButtonStyle {
     /** Accent gradient with a glow: the main action of a screen. */
@@ -80,14 +80,18 @@ fun AzButton(
         label = "buttonContent",
     )
     val background = when (style) {
-        AzButtonStyle.Primary, AzButtonStyle.Danger -> Modifier
-            .glow(shape, accent.glow.copy(alpha = 0.5f), if (enabled) 18.dp else 0.dp)
-            .clip(shape)
-            .background(Brush.horizontalGradient(listOf(accent.main, accent.glow)))
-        AzButtonStyle.Secondary -> Modifier
-            .clip(shape)
-            .background(colors.glassStrong)
-            .border(1.dp, accent.main.copy(alpha = 0.35f), shape)
+        AzButtonStyle.Primary, AzButtonStyle.Danger ->
+            Modifier
+                .glow(shape, accent.glow.copy(alpha = 0.5f), if (enabled) 18.dp else 0.dp)
+                .clip(shape)
+                .background(Brush.horizontalGradient(listOf(accent.main, accent.glow)))
+
+        AzButtonStyle.Secondary ->
+            Modifier
+                .clip(shape)
+                .background(colors.glassStrong)
+                .border(1.dp, accent.main.copy(alpha = 0.35f), shape)
+
         AzButtonStyle.Ghost -> Modifier.clip(shape)
     }
     Box(
@@ -115,7 +119,10 @@ fun AzButton(
                 if (isLoading) {
                     AzSpinner(size = 22.dp, color = contentColor)
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         if (icon != null) AzIcon(icon, contentDescription = null, size = 20.dp)
                         AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
                     }

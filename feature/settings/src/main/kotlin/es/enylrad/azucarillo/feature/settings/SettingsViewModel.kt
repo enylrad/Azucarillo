@@ -12,11 +12,11 @@ import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import java.time.LocalTime
-import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalTime
+import javax.inject.Inject
 
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(

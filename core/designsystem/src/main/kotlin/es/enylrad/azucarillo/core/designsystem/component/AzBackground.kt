@@ -19,8 +19,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -48,9 +48,27 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
             .background(Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            blob(accent.glow.copy(alpha = glowAlpha), phase, centerX = 0.15f, centerY = 0.12f, radius = 0.75f)
-            blob(colors.backgroundGlow.copy(alpha = glowAlpha * 0.8f), phase + 0.33f, centerX = 0.95f, centerY = 0.45f, radius = 0.65f)
-            blob(accent.main.copy(alpha = glowAlpha * 0.55f), phase + 0.66f, centerX = 0.3f, centerY = 0.95f, radius = 0.7f)
+            blob(
+                color = accent.glow.copy(alpha = glowAlpha),
+                phase = phase,
+                centerX = 0.15f,
+                centerY = 0.12f,
+                radius = 0.75f,
+            )
+            blob(
+                color = colors.backgroundGlow.copy(alpha = glowAlpha * 0.8f),
+                phase = phase + 0.33f,
+                centerX = 0.95f,
+                centerY = 0.45f,
+                radius = 0.65f,
+            )
+            blob(
+                color = accent.main.copy(alpha = glowAlpha * 0.55f),
+                phase = phase + 0.66f,
+                centerX = 0.3f,
+                centerY = 0.95f,
+                radius = 0.7f,
+            )
         }
         CompositionLocalProvider(LocalContentColor provides colors.textPrimary) {
             content()
@@ -66,10 +84,10 @@ private fun DrawScope.blob(color: Color, phase: Float, centerX: Float, centerY: 
         x = size.width * centerX + cos(angle).toFloat() * wobble,
         y = size.height * centerY + sin(angle).toFloat() * wobble,
     )
-    val r = size.minDimension * radius
+    val radiusPx = size.minDimension * radius
     drawCircle(
-        brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = r),
-        radius = r,
+        brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = radiusPx),
+        radius = radiusPx,
         center = center,
     )
 }

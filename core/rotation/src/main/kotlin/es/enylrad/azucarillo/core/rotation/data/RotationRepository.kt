@@ -50,9 +50,11 @@ class RotationRepository @Inject internal constructor(
         dao.since(from.toEpochDay()).map { rows -> rows.mapNotNull { it.toModel() } }
 
     /** Injections in [month], newest first. */
-    fun injectionsIn(month: YearMonth): Flow<List<Injection>> =
-        dao.between(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
-            .map { rows -> rows.mapNotNull { it.toModel() } }
+    fun injectionsIn(month: YearMonth): Flow<List<Injection>> {
+        val firstDay = month.atDay(1).toEpochDay()
+        val nextMonth = month.plusMonths(1).atDay(1).toEpochDay()
+        return dao.between(firstDay, nextMonth).map { rows -> rows.mapNotNull { it.toModel() } }
+    }
 
     /** The day of the oldest recorded injection, or null when there are none. */
     fun firstInjectionDay(): Flow<LocalDate?> = dao.firstDay().map { it?.let(LocalDate::ofEpochDay) }

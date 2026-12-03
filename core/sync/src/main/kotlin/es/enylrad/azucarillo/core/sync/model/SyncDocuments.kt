@@ -66,8 +66,10 @@ object SyncDocuments {
 
     fun isDocumentId(id: String): Boolean = id == STATE || monthOf(id) != null
 
-    private fun monthOf(id: String): YearMonth? =
-        id.takeIf { it.startsWith(MONTH_PREFIX) }?.let { runCatching { YearMonth.parse(it.removePrefix(MONTH_PREFIX)) }.getOrNull() }
+    private fun monthOf(id: String): YearMonth? {
+        if (!id.startsWith(MONTH_PREFIX)) return null
+        return runCatching { YearMonth.parse(id.removePrefix(MONTH_PREFIX)) }.getOrNull()
+    }
 
     /** The documents for [snapshot], by id, compressed and not yet sealed. */
     fun split(snapshot: RotationSnapshot, now: LocalDateTime): Map<String, ByteArray> {
@@ -94,7 +96,8 @@ object SyncDocuments {
         val state = documents[STATE]?.let { decode(it, StatePayload.serializer()) }
             ?: throw SharedDataException(SharedDataError.Unreadable)
         if (state.format > FORMAT) throw SharedDataException(SharedDataError.NewerFormat)
-        val months = documents.filterKeys { monthOf(it) != null }.values.mapNotNull { decode(it, MonthPayload.serializer()) }
+        val months = documents.filterKeys { monthOf(it) != null }.values
+            .mapNotNull { decode(it, MonthPayload.serializer()) }
         if (months.any { it.format > FORMAT }) throw SharedDataException(SharedDataError.NewerFormat)
         val backup = Backup(
             appVersion = "",

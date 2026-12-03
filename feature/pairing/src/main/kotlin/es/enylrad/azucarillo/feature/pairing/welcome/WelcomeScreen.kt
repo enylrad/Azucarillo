@@ -71,7 +71,13 @@ internal fun WelcomeScreen(onChild: () -> Unit, onParent: () -> Unit) {
 }
 
 @Composable
-private fun RoleCard(icon: ImageVector, title: String, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun RoleCard(
+    icon: ImageVector,
+    title: String,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     AzCard(modifier.fillMaxWidth(), glow = true, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main, size = 40.dp)

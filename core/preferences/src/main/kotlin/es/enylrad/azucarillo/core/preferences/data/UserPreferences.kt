@@ -45,7 +45,12 @@ class UserPreferences @Inject constructor(@ApplicationContext context: Context) 
 
     /** On a parent's phone: whether and when to warn about a meal with no injection recorded. */
     val parentAlerts: Flow<ParentAlerts> = dataStore.data
-        .map { ParentAlerts(on = it[PARENT_ALERTS] ?: true, marginMinutes = ParentAlerts.marginFromStored(it[PARENT_ALERT_MARGIN])) }
+        .map { stored ->
+            ParentAlerts(
+                on = stored[PARENT_ALERTS] ?: true,
+                marginMinutes = ParentAlerts.marginFromStored(stored[PARENT_ALERT_MARGIN]),
+            )
+        }
         .distinctUntilChanged()
 
     suspend fun setParentAlertsOn(on: Boolean) {

@@ -11,14 +11,14 @@ import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
 import es.enylrad.azucarillo.core.backup.model.BackupException
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
-import java.time.LocalDate
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
 
 /** What the last export, import or folder change did, shown under the buttons. */
 internal sealed interface BackupMessage {
@@ -77,7 +77,10 @@ internal class BackupSettingsViewModel @Inject constructor(
         local.update { it.copy(pending = null) }
         run {
             runCatching { repository.restore(backup) }
-                .fold({ BackupMessage.Restored(backup.injections.size) }, { BackupMessage.ImportFailed(BackupError.Unreadable) })
+                .fold(
+                    { BackupMessage.Restored(backup.injections.size) },
+                    { BackupMessage.ImportFailed(BackupError.Unreadable) },
+                )
         }
     }
 

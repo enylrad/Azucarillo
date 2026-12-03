@@ -18,8 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /**
@@ -54,19 +54,21 @@ fun AzCard(
     } else {
         Modifier
     }
+    val shadow = Color.Black.copy(alpha = if (colors.isDark) 0.3f else 0.06f)
+    val sheen = Color.White.copy(alpha = if (colors.isDark) 0.05f else 0.25f)
     Column(
         modifier = modifier
             .then(clickable)
             .glow(
                 shape = shape,
-                color = if (glow) accent.glow.copy(alpha = 0.45f) else Color.Black.copy(alpha = if (colors.isDark) 0.3f else 0.06f),
+                color = if (glow) accent.glow.copy(alpha = 0.45f) else shadow,
                 radius = if (glow) 32.dp else 18.dp,
                 offsetY = if (glow) 6.dp else 4.dp,
             )
             .clip(shape)
             .then(if (opaque) Modifier.background(colors.backgroundTop) else Modifier)
             .background(colors.glass)
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (colors.isDark) 0.05f else 0.25f), Color.Transparent)))
+            .background(Brush.verticalGradient(listOf(sheen, Color.Transparent)))
             .border(1.dp, edge, shape)
             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .padding(contentPadding),
