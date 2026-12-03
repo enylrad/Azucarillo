@@ -36,6 +36,7 @@
     <plurals name="backup_restored">
         <item quantity="one">Copia restaurada: %1$d pinchazo.</item>
         <item quantity="other">Copia restaurada: %1$d pinchazos.</item>
+        <item quantity="many">Copia restaurada: %1$d pinchazos.</item>
     </plurals>
     <string name="backup_auto">Copia automática</string>
     <string name="backup_auto_off">Una copia cada día en una carpeta que elijas</string>
@@ -48,6 +49,7 @@
     <plurals name="backup_restore_text">
         <item quantity="one">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazo). No se puede deshacer.</item>
         <item quantity="other">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
+        <item quantity="many">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
     </plurals>
     <string name="backup_restore_cancel">Cancelar</string>
     <string name="backup_restore_confirm">Restaurar</string>
