@@ -50,6 +50,7 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.feature.pairing.R
 
@@ -68,7 +69,10 @@ internal fun JoinScreen(onBack: () -> Unit) {
     }
     val withNotifications: (() -> Unit) -> Unit = { action ->
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
             afterPermission = action
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -81,7 +85,9 @@ internal fun JoinScreen(onBack: () -> Unit) {
         state = state,
         debug = context.isDebuggable(),
         onNameChange = viewModel::onNameChange,
-        onScan = { withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) } },
+        onScan = {
+            withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) }
+        },
         onTypedCodeChange = viewModel::onTypedCodeChange,
         onTypedCodeSubmit = { withNotifications { viewModel.onCode(state.typedCode) } },
         onBack = onBack,
@@ -108,9 +114,9 @@ private fun JoinContent(
         Column(
             Modifier.fillMaxWidth().azEntrance(0),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Mascot(MascotMood.Cheering, size = 96.dp)
+            Mascot(MascotMood.Cheering, size = MascotSize)
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
@@ -119,16 +125,23 @@ private fun JoinContent(
             )
         }
         AzCard(Modifier.azEntrance(1)) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 AzTextField(
                     value = state.name,
                     onValueChange = onNameChange,
                     label = stringResource(R.string.join_name),
                     placeholder = stringResource(R.string.join_name_placeholder),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done,
+                    ),
                     enabled = !state.busy,
                 )
-                AzText(stringResource(R.string.join_name_hint), style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
+                AzText(
+                    stringResource(R.string.join_name_hint),
+                    style = AzucarilloTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
                 AzButton(
                     text = stringResource(R.string.join_scan),
                     onClick = onScan,
@@ -138,7 +151,11 @@ private fun JoinContent(
                 )
                 AnimatedVisibility(state.problem != null) {
                     state.problem?.let {
-                        AzText(stringResource(it.textRes()), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.danger.main)
+                        AzText(
+                            stringResource(it.textRes()),
+                            style = AzucarilloTheme.typography.bodySmall,
+                            color = AzucarilloTheme.danger.main,
+                        )
                     }
                 }
             }
@@ -146,7 +163,7 @@ private fun JoinContent(
         if (debug) {
             // Emulators can't scan another emulator's screen: debug builds also take the code as text.
             AzCard(Modifier.azEntrance(2)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                     AzTextField(
                         value = state.typedCode,
                         onValueChange = onTypedCodeChange,
@@ -170,11 +187,16 @@ private fun JoinContent(
 @Composable
 internal fun PrivacyNote(modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.fillMaxWidth().padding(horizontal = AzSpacing.small),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AzIcon(Icons.Rounded.Lock, contentDescription = null, tint = AzucarilloTheme.colors.textSecondary, size = 18.dp)
+        AzIcon(
+            Icons.Rounded.Lock,
+            contentDescription = null,
+            tint = AzucarilloTheme.colors.textSecondary,
+            size = LockIconSize,
+        )
         AzText(
             stringResource(R.string.pairing_privacy),
             style = AzucarilloTheme.typography.bodySmall,
@@ -203,3 +225,6 @@ private fun Context.scanQr(onCode: (String) -> Unit, onFailed: () -> Unit) {
 }
 
 private fun Context.isDebuggable(): Boolean = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+private val MascotSize = 96.dp
+private val LockIconSize = 18.dp

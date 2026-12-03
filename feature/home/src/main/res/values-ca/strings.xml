@@ -15,10 +15,12 @@
     <plurals name="home_bubble_left">
         <item quantity="one">Només et queda %1$d punxada!</item>
         <item quantity="other">Et queden %1$d punxades hui!</item>
+        <item quantity="many">Et queden %1$d punxades hui!</item>
     </plurals>
     <plurals name="home_streak">
         <item quantity="one">%1$d dia perfecte</item>
         <item quantity="other">%1$d dies perfectes seguits</item>
+        <item quantity="many">%1$d dies perfectes seguits</item>
     </plurals>
     <string name="home_no_sites">Tots els punts de %1$s estan desactivats. Activa\'n algun per a seguir.</string>
     <string name="home_choose_sites">Triar punts</string>
@@ -30,6 +32,7 @@
     <plurals name="home_bubble_left_parent">
         <item quantity="one">Li queda %1$d punxada hui.</item>
         <item quantity="other">Li queden %1$d punxades hui.</item>
+        <item quantity="many">Li queden %1$d punxades hui.</item>
     </plurals>
     <string name="home_no_sites_parent">Tots els punts de %1$s estan desactivats en el seu mòbil.</string>
 </resources>

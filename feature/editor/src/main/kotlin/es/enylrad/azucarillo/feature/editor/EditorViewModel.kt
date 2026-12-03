@@ -73,7 +73,12 @@ internal class EditorViewModel @Inject constructor(
     }
 
     fun onZoneSelected(zone: Zone) = _state.update {
-        if (zone == it.zone) it else it.copy(zone = zone, site = it.original?.site?.takeIf { s -> s.zone == zone })
+        if (zone == it.zone) {
+            it
+        } else {
+            // Keep the recorded site only if it belongs to the new zone.
+            it.copy(zone = zone, site = it.original?.site?.takeIf { site -> site.zone == zone })
+        }
     }
 
     fun onSiteSelected(site: Site) = _state.update { it.copy(zone = site.zone, site = site) }

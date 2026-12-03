@@ -37,6 +37,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How the mascot feels, which changes its face. */
 enum class MascotMood {
@@ -74,9 +75,9 @@ fun Mascot(
     val blink = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(BLINK_EVERY_MILLIS)
-            blink.animateTo(0.1f, tween(80))
-            blink.animateTo(1f, tween(120))
+            delay(BLINK_EVERY)
+            blink.animateTo(EYES_SHUT, tween(BLINK_CLOSE_MILLIS))
+            blink.animateTo(1f, tween(BLINK_OPEN_MILLIS))
         }
     }
     val jump = remember { Animatable(0f) }
@@ -85,7 +86,7 @@ fun Mascot(
         if (celebrateKey == null || celebrateKey == jumped) return@LaunchedEffect
         jumped = celebrateKey
         jump.snapTo(0f)
-        jump.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+        jump.animateTo(1f, tween(JUMP_MILLIS, easing = FastOutSlowInEasing))
         jump.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
     }
     Canvas(
@@ -93,98 +94,124 @@ fun Mascot(
             .size(size)
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
             .graphicsLayer {
-                translationY = -(bob * 0.04f + jump.value * 0.25f) * this.size.height
-                rotationZ = (bob - 0.5f) * 4f
+                translationY = -(bob * BOB_HEIGHT + jump.value * JUMP_HEIGHT) * this.size.height
+                rotationZ = (bob - 0.5f) * TILT_DEGREES
             },
     ) {
-        val s = this.size.minDimension
+        // Everything below is drawn as a fraction of the canvas.
+        val unit = this.size.minDimension
         // Shadow on the floor shrinks as the cube rises.
-        val shadowScale = 1f - bob * 0.1f - jump.value * 0.3f
+        val shadowScale = 1f - bob * BOB_SHADOW_SHRINK - jump.value * JUMP_SHADOW_SHRINK
         drawOval(
-            color = Color.Black.copy(alpha = if (colors.isDark) 0.35f else 0.12f),
-            topLeft = Offset(s * (0.5f - 0.3f * shadowScale), s * 0.9f),
-            size = Size(s * 0.6f * shadowScale, s * 0.07f),
+            color = Color.Black.copy(alpha = if (colors.isDark) DARK_SHADOW_ALPHA else LIGHT_SHADOW_ALPHA),
+            topLeft = Offset(unit * (0.5f - 0.3f * shadowScale), unit * 0.9f),
+            size = Size(unit * 0.6f * shadowScale, unit * 0.07f),
         )
-        drawCube(s, colors.mascot, colors.mascotShade, accentColors(AzAccent.Gold, colors.isDark).main)
-        drawFace(s, mood, blink.value, accent.main)
+        drawCube(unit, colors.mascot, colors.mascotShade, accentColors(AzAccent.Gold, colors.isDark).main)
+        drawFace(unit, mood, blink.value, colors.mascotInk, accent.main)
     }
 }
 
-private fun DrawScope.drawCube(s: Float, fill: Color, shade: Color, sparkle: Color) {
-    val left = s * 0.12f
-    val top = s * 0.1f
-    val side = s * 0.76f
-    val corner = CornerRadius(s * 0.18f)
+private fun DrawScope.drawCube(unit: Float, fill: Color, shade: Color, sparkle: Color) {
+    val left = unit * 0.12f
+    val top = unit * 0.1f
+    val faceSize = Size(unit * 0.76f, unit * 0.76f)
+    val corner = CornerRadius(unit * 0.18f)
     // Darker back face, a little offset, so the cube reads as a 3D lump of sugar.
-    drawRoundRect(shade, Offset(left + s * 0.04f, top + s * 0.04f), Size(side, side), corner)
-    drawRoundRect(fill, Offset(left, top), Size(side, side), corner)
-    drawRoundRect(shade, Offset(left, top), Size(side, side), corner, style = Stroke(width = s * 0.025f))
+    drawRoundRect(shade, Offset(left + unit * 0.04f, top + unit * 0.04f), faceSize, corner)
+    drawRoundRect(fill, Offset(left, top), faceSize, corner)
+    drawRoundRect(shade, Offset(left, top), faceSize, corner, style = Stroke(width = unit * 0.025f))
     // Sugar grains.
     val grains = listOf(0.25f to 0.22f, 0.7f to 0.2f, 0.78f to 0.7f, 0.22f to 0.75f, 0.5f to 0.16f, 0.82f to 0.42f)
-    grains.forEach { (x, y) -> drawCircle(shade, radius = s * 0.018f, center = Offset(s * x, s * y)) }
+    grains.forEach { (x, y) -> drawCircle(shade, radius = unit * 0.018f, center = Offset(unit * x, unit * y)) }
     // A four-pointed golden sparkle.
-    val c = Offset(s * 0.88f, s * 0.1f)
-    val r = s * 0.09f
+    val center = Offset(unit * 0.88f, unit * 0.1f)
+    val reach = unit * 0.09f
     val star = Path().apply {
-        moveTo(c.x, c.y - r)
-        quadraticTo(c.x, c.y, c.x + r, c.y)
-        quadraticTo(c.x, c.y, c.x, c.y + r)
-        quadraticTo(c.x, c.y, c.x - r, c.y)
-        quadraticTo(c.x, c.y, c.x, c.y - r)
+        moveTo(center.x, center.y - reach)
+        quadraticTo(center.x, center.y, center.x + reach, center.y)
+        quadraticTo(center.x, center.y, center.x, center.y + reach)
+        quadraticTo(center.x, center.y, center.x - reach, center.y)
+        quadraticTo(center.x, center.y, center.x, center.y - reach)
         close()
     }
     drawPath(star, sparkle)
 }
 
-private fun DrawScope.drawFace(s: Float, mood: MascotMood, blink: Float, accent: Color) {
-    val ink = Color(0xFF2A1A55)
-    val eyeY = s * 0.46f
-    val eyes = listOf(s * 0.37f, s * 0.63f)
+private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink: Color, accent: Color) {
+    val eyeY = unit * 0.46f
+    val eyes = listOf(unit * 0.37f, unit * 0.63f)
+    val thickLine = Stroke(width = unit * 0.035f, cap = StrokeCap.Round)
     when (mood) {
-        MascotMood.Celebrating -> eyes.forEach { x ->
+        MascotMood.Celebrating -> eyes.forEach { eyeX ->
             // Closed, happy eyes: little upside-down arcs.
             val path = Path().apply {
-                moveTo(x - s * 0.06f, eyeY + s * 0.02f)
-                quadraticTo(x, eyeY - s * 0.06f, x + s * 0.06f, eyeY + s * 0.02f)
+                moveTo(eyeX - unit * 0.06f, eyeY + unit * 0.02f)
+                quadraticTo(eyeX, eyeY - unit * 0.06f, eyeX + unit * 0.06f, eyeY + unit * 0.02f)
             }
-            drawPath(path, ink, style = Stroke(width = s * 0.035f, cap = StrokeCap.Round))
+            drawPath(path, ink, style = thickLine)
         }
-        else -> eyes.forEach { x ->
-            scale(scaleX = 1f, scaleY = blink, pivot = Offset(x, eyeY)) {
-                drawCircle(ink, radius = s * 0.055f, center = Offset(x, eyeY))
-                drawCircle(Color.White, radius = s * 0.018f, center = Offset(x + s * 0.018f, eyeY - s * 0.02f))
+
+        else -> eyes.forEach { eyeX ->
+            scale(scaleX = 1f, scaleY = blink, pivot = Offset(eyeX, eyeY)) {
+                drawCircle(ink, radius = unit * 0.055f, center = Offset(eyeX, eyeY))
+                val shine = Offset(eyeX + unit * 0.018f, eyeY - unit * 0.02f)
+                drawCircle(Color.White, radius = unit * 0.018f, center = shine)
             }
         }
     }
     if (mood == MascotMood.Cheering) {
         // Raised, curved eyebrows: eager and cheerful, never cross.
-        eyes.forEach { x ->
+        eyes.forEach { eyeX ->
             val brow = Path().apply {
-                moveTo(x - s * 0.05f, eyeY - s * 0.1f)
-                quadraticTo(x, eyeY - s * 0.15f, x + s * 0.05f, eyeY - s * 0.1f)
+                moveTo(eyeX - unit * 0.05f, eyeY - unit * 0.1f)
+                quadraticTo(eyeX, eyeY - unit * 0.15f, eyeX + unit * 0.05f, eyeY - unit * 0.1f)
             }
-            drawPath(brow, ink, style = Stroke(width = s * 0.025f, cap = StrokeCap.Round))
+            drawPath(brow, ink, style = Stroke(width = unit * 0.025f, cap = StrokeCap.Round))
         }
     }
-    // Cheeks.
-    eyes.forEach { x -> drawCircle(accent.copy(alpha = 0.35f), radius = s * 0.05f, center = Offset(x + (if (x < s / 2) -s * 0.06f else s * 0.06f), eyeY + s * 0.1f)) }
-    val mouthY = s * 0.6f
+    // Cheeks, each a little further out than its eye.
+    eyes.forEach { eyeX ->
+        val outwards = if (eyeX < unit / 2) -unit * 0.06f else unit * 0.06f
+        val cheek = Offset(eyeX + outwards, eyeY + unit * 0.1f)
+        drawCircle(accent.copy(alpha = 0.35f), radius = unit * 0.05f, center = cheek)
+    }
+    val mouthY = unit * 0.6f
     if (mood == MascotMood.Celebrating) {
         val mouth = Path().apply {
-            moveTo(s * 0.4f, mouthY)
-            lineTo(s * 0.6f, mouthY)
-            quadraticTo(s * 0.5f, mouthY + s * 0.2f, s * 0.4f, mouthY)
+            moveTo(unit * 0.4f, mouthY)
+            lineTo(unit * 0.6f, mouthY)
+            quadraticTo(unit * 0.5f, mouthY + unit * 0.2f, unit * 0.4f, mouthY)
             close()
         }
         drawPath(mouth, ink)
     } else {
         val smile = Path().apply {
-            moveTo(s * 0.42f, mouthY)
-            quadraticTo(s * 0.5f, mouthY + s * 0.09f, s * 0.58f, mouthY)
+            moveTo(unit * 0.42f, mouthY)
+            quadraticTo(unit * 0.5f, mouthY + unit * 0.09f, unit * 0.58f, mouthY)
         }
-        drawPath(smile, ink, style = Stroke(width = s * 0.035f, cap = StrokeCap.Round))
+        drawPath(smile, ink, style = thickLine)
     }
 }
 
 private const val BOB_MILLIS = 1400
-private const val BLINK_EVERY_MILLIS = 3800L
+private val BLINK_EVERY = 3800.milliseconds
+
+/** A blink: the eyes nearly shut, quickly, then open a little slower. */
+private const val EYES_SHUT = 0.1f
+private const val BLINK_CLOSE_MILLIS = 80
+private const val BLINK_OPEN_MILLIS = 120
+
+/** The idle bob and the celebration jump, as shares of the mascot's height. */
+private const val BOB_HEIGHT = 0.04f
+private const val JUMP_HEIGHT = 0.25f
+private const val JUMP_MILLIS = 220
+
+/** The total sway of the idle bob, from leaning one way to the other. */
+private const val TILT_DEGREES = 4f
+
+/** The floor shadow shrinks as the cube rises. */
+private const val BOB_SHADOW_SHRINK = 0.1f
+private const val JUMP_SHADOW_SHRINK = 0.3f
+private const val DARK_SHADOW_ALPHA = 0.35f
+private const val LIGHT_SHADOW_ALPHA = 0.12f

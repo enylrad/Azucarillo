@@ -15,10 +15,12 @@
     <plurals name="home_bubble_left">
         <item quantity="one">¡Solo te queda %1$d pinchazo!</item>
         <item quantity="other">¡Te quedan %1$d pinchazos hoy!</item>
+        <item quantity="many">¡Te quedan %1$d pinchazos hoy!</item>
     </plurals>
     <plurals name="home_streak">
         <item quantity="one">%1$d día perfecto</item>
         <item quantity="other">%1$d días perfectos seguidos</item>
+        <item quantity="many">%1$d días perfectos seguidos</item>
     </plurals>
     <string name="home_no_sites">Todos los puntos de %1$s están desactivados. Activa alguno para seguir.</string>
     <string name="home_choose_sites">Elegir puntos</string>
@@ -30,6 +32,7 @@
     <plurals name="home_bubble_left_parent">
         <item quantity="one">Le queda %1$d pinchazo hoy.</item>
         <item quantity="other">Le quedan %1$d pinchazos hoy.</item>
+        <item quantity="many">Le quedan %1$d pinchazos hoy.</item>
     </plurals>
     <string name="home_no_sites_parent">Todos los puntos de %1$s están desactivados en su móvil.</string>
 </resources>

@@ -10,7 +10,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
-import es.enylrad.azucarillo.core.designsystem.R as DesignR
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
@@ -30,6 +29,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+import es.enylrad.azucarillo.core.designsystem.R as DesignR
 
 /**
  * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
@@ -50,7 +51,11 @@ class MealReminders @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** The meal plan (the child's, mirrored on a parent's phone) and, on a parent's phone, its alerts. */
-    private val setup: Flow<ReminderSetup> = combine(repository.mealPlan, sync.parentMode, preferences.parentAlerts) { plan, parent, alerts ->
+    private val setup: Flow<ReminderSetup> = combine(
+        repository.mealPlan,
+        sync.parentMode,
+        preferences.parentAlerts,
+    ) { plan, parent, alerts ->
         ReminderSetup(plan, alerts.takeIf { parent })
     }
 
@@ -75,7 +80,7 @@ class MealReminders @Inject constructor(
                 // The child's phone may have marked it a moment ago: look at the latest data first.
                 // Offline, the mirror is all there is, and the text says it may be out of date.
                 // Capped well under the time a receiver is kept alive.
-                withTimeoutOrNull(REFRESH_TIMEOUT_MS) { sync.refresh() }
+                withTimeoutOrNull(REFRESH_TIMEOUT) { sync.refresh() }
                 // The meal's day, even when its time plus the margin went past midnight.
                 val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
                 if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
@@ -145,7 +150,8 @@ class MealReminders @Inject constructor(
 
     private fun ensureChannel(channel: Channel) {
         val manager = context.getSystemService<NotificationManager>() ?: return
-        val created = NotificationChannel(channel.id, context.getString(channel.nameRes), NotificationManager.IMPORTANCE_HIGH)
+        val name = context.getString(channel.nameRes)
+        val created = NotificationChannel(channel.id, name, NotificationManager.IMPORTANCE_HIGH)
             .apply { description = context.getString(channel.descriptionRes) }
         manager.createNotificationChannel(created)
     }
@@ -158,7 +164,7 @@ class MealReminders @Inject constructor(
     private companion object {
         const val NOTIFICATION_ID_BASE = 100
         const val PARENT_NOTIFICATION_ID_BASE = 200
-        const val REFRESH_TIMEOUT_MS = 8_000L
+        val REFRESH_TIMEOUT = 8.seconds
     }
 }
 

@@ -112,24 +112,35 @@ fun BodyMap(
                 }
             }
         }
+        val dotPx = mapper.scale * dotRadius
+        val dotOutline = Stroke(width = mapper.scale * 0.04f)
         dots.forEach { (site, color) ->
-            val c = mapper.toPx(bodyPosition(site))
-            drawCircle(color, radius = mapper.scale * dotRadius, center = c)
-            drawCircle(colors.bodyOutline, radius = mapper.scale * dotRadius, center = c, style = Stroke(width = mapper.scale * 0.04f))
+            val center = mapper.toPx(bodyPosition(site))
+            drawCircle(color, radius = dotPx, center = center)
+            drawCircle(colors.bodyOutline, radius = dotPx, center = center, style = dotOutline)
         }
         if (highlight != null) {
-            val c = mapper.toPx(bodyPosition(highlight))
+            val center = mapper.toPx(bodyPosition(highlight))
             val accent = accentColors(highlight.zone.accent, dark)
-            val r = mapper.scale * 0.32f
-            drawCircle(accent.glow.copy(alpha = (1f - pulse) * 0.7f), radius = r * (1f + pulse * 1.6f), center = c, style = Stroke(width = r * 0.35f))
-            drawCircle(Color.White, radius = r * 1.15f, center = c)
-            drawCircle(accent.main, radius = r, center = c)
+            val radius = mapper.scale * 0.32f
+            drawCircle(
+                color = accent.glow.copy(alpha = (1f - pulse) * 0.7f),
+                radius = radius * (1f + pulse * 1.6f),
+                center = center,
+                style = Stroke(width = radius * 0.35f),
+            )
+            drawCircle(Color.White, radius = radius * 1.15f, center = center)
+            drawCircle(accent.main, radius = radius, center = center)
         }
         // Too small to read when the body is tiny; the screen then names the side itself.
         if (!showLabels) return@Canvas
-        val style = TextStyle(color = labelColor, fontSize = (mapper.scale * 0.75f).toSp(), fontWeight = FontWeight.Black)
-        val left = measurer.measure(leftLabel, style)
-        val right = measurer.measure(rightLabel, style)
+        val labelStyle = TextStyle(
+            color = labelColor,
+            fontSize = (mapper.scale * 0.75f).toSp(),
+            fontWeight = FontWeight.Black,
+        )
+        val left = measurer.measure(leftLabel, labelStyle)
+        val right = measurer.measure(rightLabel, labelStyle)
         drawText(left, topLeft = mapper.toPx(Offset(0.2f, 0.3f)))
         drawText(right, topLeft = mapper.toPx(Offset(9.8f, 0.3f)) - Offset(right.size.width.toFloat(), 0f))
     }
@@ -159,51 +170,62 @@ private fun regionOf(zone: Zone, side: Side, lobeOnly: Boolean = false): Rect {
 /** Where [site] falls on the body: its template position mapped onto that template's region. */
 internal fun bodyPosition(site: Site): Offset {
     val region = regionOf(site.zone, site.side)
-    val f = TemplateGeometry.fraction(site)
-    return Offset(region.left + f.x * region.width, region.top + f.y * region.height)
+    val fraction = TemplateGeometry.fraction(site)
+    return Offset(region.left + fraction.x * region.width, region.top + fraction.y * region.height)
 }
 
 /** A friendly, faceless figure (a face would suggest a mirror view, which flips the sides). */
 private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color) {
-    val s = mapper.scale
-    val stroke = Stroke(width = s * 0.12f, cap = StrokeCap.Round)
-    fun limb(from: Offset, to: Offset, width: Float) {
-        drawLine(outline, mapper.toPx(from), mapper.toPx(to), strokeWidth = (width + 0.24f) * s, cap = StrokeCap.Round)
+    val unit = mapper.scale
+    val stroke = Stroke(width = unit * 0.12f, cap = StrokeCap.Round)
+    fun limbOutline(from: Offset, to: Offset, width: Float) {
+        val outlineWidth = (width + 0.24f) * unit
+        drawLine(outline, mapper.toPx(from), mapper.toPx(to), strokeWidth = outlineWidth, cap = StrokeCap.Round)
     }
     fun limbFill(from: Offset, to: Offset, width: Float) {
-        drawLine(fill, mapper.toPx(from), mapper.toPx(to), strokeWidth = width * s, cap = StrokeCap.Round)
+        drawLine(fill, mapper.toPx(from), mapper.toPx(to), strokeWidth = width * unit, cap = StrokeCap.Round)
     }
+    val bothSides = listOf<(Float) -> Float>({ it }, ::mirror)
     val limbs = buildList {
-        for (m in listOf<(Float) -> Float>({ it }, ::mirror)) {
-            add(Triple(Offset(m(2.6f), 3.9f), Offset(m(1.6f), 7.7f), 1.5f)) // upper arm
-            add(Triple(Offset(m(1.6f), 7.7f), Offset(m(1.2f), 11.2f), 1.2f)) // forearm
-            add(Triple(Offset(m(3.95f), 11.6f), Offset(m(3.85f), 16.6f), 2.1f)) // thigh
-            add(Triple(Offset(m(3.85f), 16.6f), Offset(m(3.8f), 20.6f), 1.6f)) // shin
+        for (side in bothSides) {
+            add(Triple(Offset(side(2.6f), 3.9f), Offset(side(1.6f), 7.7f), 1.5f)) // upper arm
+            add(Triple(Offset(side(1.6f), 7.7f), Offset(side(1.2f), 11.2f), 1.2f)) // forearm
+            add(Triple(Offset(side(3.95f), 11.6f), Offset(side(3.85f), 16.6f), 2.1f)) // thigh
+            add(Triple(Offset(side(3.85f), 16.6f), Offset(side(3.8f), 20.6f), 1.6f)) // shin
         }
     }
-    limbs.forEach { (a, b, w) -> limb(a, b, w) }
+    limbs.forEach { (from, to, width) -> limbOutline(from, to, width) }
     val torso = Rect(mapper.toPx(Offset(2.75f, 3.2f)), mapper.toPx(Offset(7.25f, 12.4f)))
-    drawRoundRect(outline, torso.topLeft - Offset(s * 0.12f, s * 0.12f), Size(torso.width + s * 0.24f, torso.height + s * 0.24f), CornerRadius(s * 1.4f))
-    limbs.forEach { (a, b, w) -> limbFill(a, b, w) }
-    drawRoundRect(fill, torso.topLeft, torso.size, CornerRadius(s * 1.3f))
+    drawRoundRect(
+        color = outline,
+        topLeft = torso.topLeft - Offset(unit * 0.12f, unit * 0.12f),
+        size = Size(torso.width + unit * 0.24f, torso.height + unit * 0.24f),
+        cornerRadius = CornerRadius(unit * 1.4f),
+    )
+    limbs.forEach { (from, to, width) -> limbFill(from, to, width) }
+    drawRoundRect(fill, torso.topLeft, torso.size, CornerRadius(unit * 1.3f))
     // Hands and feet.
-    for (m in listOf<(Float) -> Float>({ it }, ::mirror)) {
-        drawCircle(fill, radius = s * 0.75f, center = mapper.toPx(Offset(m(1.15f), 11.6f)))
-        drawCircle(outline, radius = s * 0.75f, center = mapper.toPx(Offset(m(1.15f), 11.6f)), style = stroke)
-        drawOval(fill, topLeft = mapper.toPx(Offset(m(3.8f) - 0.9f, 20.4f)), size = Size(s * 1.8f, s * 0.9f))
-        drawOval(outline, topLeft = mapper.toPx(Offset(m(3.8f) - 0.9f, 20.4f)), size = Size(s * 1.8f, s * 0.9f), style = stroke)
+    for (side in bothSides) {
+        val hand = mapper.toPx(Offset(side(1.15f), 11.6f))
+        drawCircle(fill, radius = unit * 0.75f, center = hand)
+        drawCircle(outline, radius = unit * 0.75f, center = hand, style = stroke)
+        val foot = mapper.toPx(Offset(side(3.8f) - 0.9f, 20.4f))
+        val footSize = Size(unit * 1.8f, unit * 0.9f)
+        drawOval(fill, topLeft = foot, size = footSize)
+        drawOval(outline, topLeft = foot, size = footSize, style = stroke)
     }
     // Neck and head.
-    drawRoundRect(fill, mapper.toPx(Offset(4.4f, 2.4f)), Size(s * 1.2f, s * 1.2f), CornerRadius(s * 0.3f))
-    drawCircle(fill, radius = s * 1.45f, center = mapper.toPx(Offset(5f, 1.65f)))
-    drawCircle(outline, radius = s * 1.45f, center = mapper.toPx(Offset(5f, 1.65f)), style = stroke)
+    drawRoundRect(fill, mapper.toPx(Offset(4.4f, 2.4f)), Size(unit * 1.2f, unit * 1.2f), CornerRadius(unit * 0.3f))
+    val head = mapper.toPx(Offset(5f, 1.65f))
+    drawCircle(fill, radius = unit * 1.45f, center = head)
+    drawCircle(outline, radius = unit * 1.45f, center = head, style = stroke)
     // Navel and the line between the legs.
-    drawCircle(outline, radius = s * 0.16f, center = mapper.toPx(Offset(5f, 8.1f)))
+    drawCircle(outline, radius = unit * 0.16f, center = mapper.toPx(Offset(5f, 8.1f)))
     val crotch = Path().apply {
-        val a = mapper.toPx(Offset(5f, 11.4f))
-        val b = mapper.toPx(Offset(5f, 12.4f))
-        moveTo(a.x, a.y)
-        lineTo(b.x, b.y)
+        val top = mapper.toPx(Offset(5f, 11.4f))
+        val bottom = mapper.toPx(Offset(5f, 12.4f))
+        moveTo(top.x, top.y)
+        lineTo(bottom.x, bottom.y)
     }
     drawPath(crotch, outline, style = stroke)
 }

@@ -14,7 +14,7 @@ object Rotation {
     const val SIZE = SITES_PER_SIDE * 2
 
     private val orders: Map<Zone, List<Site>> = Zone.entries.associateWith { zone ->
-        (1..SITES_PER_SIDE).flatMap { n -> listOf(Site(zone, Side.LEFT, n), Site(zone, Side.RIGHT, n)) }
+        (1..SITES_PER_SIDE).flatMap { number -> listOf(Site(zone, Side.LEFT, number), Site(zone, Side.RIGHT, number)) }
     }
 
     /** The sites of [zone] in the order they are used. */

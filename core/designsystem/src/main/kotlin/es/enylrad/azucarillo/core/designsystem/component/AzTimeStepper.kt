@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import java.time.LocalTime
 
@@ -37,15 +38,21 @@ fun AzTimeStepper(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val minutes = time.hour * 60 + time.minute
-    fun set(value: Int) = onTimeChange(LocalTime.of(value / 60, value % 60))
+    val minutes = time.hour * MINUTES_PER_HOUR + time.minute
+    fun set(value: Int) = onTimeChange(LocalTime.of(value / MINUTES_PER_HOUR, value % MINUTES_PER_HOUR))
+    val hourStart = time.hour * MINUTES_PER_HOUR
+    val minuteOfHour = time.minute
     val style = if (compact) AzucarilloTheme.typography.headline else AzucarilloTheme.typography.display
-    val button = if (compact) 38.dp else 46.dp
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+    val button = if (compact) CompactButtonSize else ButtonSize
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
         Stepper(
             value = "%02d".format(time.hour),
-            onMinus = { set((minutes - 60 + DAY) % DAY) },
-            onPlus = { set((minutes + 60) % DAY) },
+            onMinus = { set((minutes - MINUTES_PER_HOUR + DAY) % DAY) },
+            onPlus = { set((minutes + MINUTES_PER_HOUR) % DAY) },
             minusDescription = descriptions.hourMinus,
             plusDescription = descriptions.hourPlus,
             style = style,
@@ -54,8 +61,8 @@ fun AzTimeStepper(
         AzText(":", style = style)
         Stepper(
             value = "%02d".format(time.minute),
-            onMinus = { set((minutes / 60) * 60 + (minutes % 60 - STEP + 60) % 60) },
-            onPlus = { set((minutes / 60) * 60 + (minutes % 60 + STEP) % 60) },
+            onMinus = { set(hourStart + (minuteOfHour - STEP + MINUTES_PER_HOUR) % MINUTES_PER_HOUR) },
+            onPlus = { set(hourStart + (minuteOfHour + STEP) % MINUTES_PER_HOUR) },
             minusDescription = descriptions.minuteMinus,
             plusDescription = descriptions.minutePlus,
             style = style,
@@ -74,12 +81,18 @@ private fun Stepper(
     style: TextStyle,
     button: Dp,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
+    ) {
         AzIconButton(Icons.Rounded.Add, plusDescription, onPlus, size = button)
         AzText(value, style = style, textAlign = TextAlign.Center)
         AzIconButton(Icons.Rounded.Remove, minusDescription, onMinus, size = button)
     }
 }
 
-private const val DAY = 24 * 60
+private const val MINUTES_PER_HOUR = 60
+private const val DAY = 24 * MINUTES_PER_HOUR
+private val ButtonSize = 46.dp
+private val CompactButtonSize = 38.dp
 private const val STEP = 5

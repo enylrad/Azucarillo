@@ -9,6 +9,7 @@
     <plurals name="control_total">
         <item quantity="one">%1$d pinchazo</item>
         <item quantity="other">%1$d pinchazos</item>
+        <item quantity="many">%1$d pinchazos</item>
     </plurals>
     <string name="control_recency_today">Hoy</string>
     <string name="control_recency_week">Esta semana</string>
@@ -17,6 +18,7 @@
     <plurals name="control_site_count">
         <item quantity="one">Usado %1$d vez en este periodo</item>
         <item quantity="other">Usado %1$d veces en este periodo</item>
+        <item quantity="many">Usado %1$d veces en este periodo</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
     <string name="control_today">Hoy</string>

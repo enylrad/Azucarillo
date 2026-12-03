@@ -14,6 +14,6 @@ internal val Project.libs: VersionCatalog
 internal fun VersionCatalog.lib(alias: String): Provider<MinimalExternalModuleDependency> =
     findLibrary(alias).orElseThrow { IllegalArgumentException("Unknown library alias: $alias") }
 
-internal fun VersionCatalog.intVersion(alias: String): Int =
-    findVersion(alias).orElseThrow { IllegalArgumentException("Unknown version alias: $alias") }
-        .requiredVersion.toInt()
+internal fun VersionCatalog.intVersion(alias: String): Int = findVersion(alias)
+    .orElseThrow { IllegalArgumentException("Unknown version alias: $alias") }
+    .requiredVersion.toInt()

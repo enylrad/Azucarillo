@@ -72,7 +72,11 @@ class AppUpdates @Inject constructor(
                     val release = parseLatestRelease(platform.fetchLatest(token))
                         ?: throw UpdateException(UpdateError.NOT_FOUND)
                     store.setCheckedAt(now)
-                    if (isNewer(release.version, currentVersion)) UpdateState.Available(release) else UpdateState.UpToDate
+                    if (isNewer(release.version, currentVersion)) {
+                        UpdateState.Available(release)
+                    } else {
+                        UpdateState.UpToDate
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -129,9 +133,9 @@ class AppUpdates @Inject constructor(
         }
     }
 
-    private fun releaseInHand(): AppRelease? = when (val s = _state.value) {
-        is UpdateState.Available -> s.release
-        is UpdateState.Failed -> s.release
+    private fun releaseInHand(): AppRelease? = when (val state = _state.value) {
+        is UpdateState.Available -> state.release
+        is UpdateState.Failed -> state.release
         else -> null
     }
 }

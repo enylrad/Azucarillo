@@ -38,6 +38,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -114,13 +115,18 @@ private fun SitesContent(
                 Templates(zone, state, onSiteClick)
             }
             AzText(
-                text = pluralStringResource(R.plurals.sites_enabled_count, state.enabledCount, state.enabledCount, Site.all(state.zone).size),
+                text = pluralStringResource(
+                    R.plurals.sites_enabled_count,
+                    state.enabledCount,
+                    state.enabledCount,
+                    Site.all(state.zone).size,
+                ),
                 style = AzucarilloTheme.typography.label,
                 color = AzucarilloTheme.accent.main,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
             AzButton(
                 text = stringResource(R.string.sites_enable_all),
                 onClick = onEnableAll,
@@ -145,10 +151,17 @@ private fun SitesContent(
                 title = stringResource(R.string.sites_reset_title),
                 actions = {
                     AzButton(stringResource(R.string.sites_cancel), onResetDismissed, style = AzButtonStyle.Ghost)
-                    AzButton(stringResource(R.string.sites_reset_confirm), onResetConfirmed, style = AzButtonStyle.Danger)
+                    AzButton(
+                        stringResource(R.string.sites_reset_confirm),
+                        onResetConfirmed,
+                        style = AzButtonStyle.Danger,
+                    )
                 },
             ) {
-                AzText(stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)), color = AzucarilloTheme.colors.textSecondary)
+                AzText(
+                    stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)),
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
             }
         }
     }
@@ -164,13 +177,30 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
     when (zone.template) {
         Template.ABDOMEN -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SideLabels()
-            SiteTemplate(zone, Side.LEFT, mark, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteClick)
+            SiteTemplate(
+                zone,
+                Side.LEFT,
+                mark,
+                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+                onSiteClick = onSiteClick,
+            )
         }
-        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium)) {
             Side.entries.forEach { side ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
+                ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.title)
-                    SiteTemplate(zone, side, mark, Modifier.fillMaxWidth().height(300.dp), onSiteClick = onSiteClick)
+                    SiteTemplate(
+                        zone,
+                        side,
+                        mark,
+                        Modifier.fillMaxWidth().height(TemplateHeight),
+                        onSiteClick = onSiteClick,
+                    )
                 }
             }
         }
@@ -189,3 +219,5 @@ private val SitesMode.labelRes: Int
         SitesMode.Toggle -> R.string.sites_mode_toggle
         SitesMode.ChooseNext -> R.string.sites_mode_next
     }
+
+private val TemplateHeight = 300.dp

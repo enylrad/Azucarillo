@@ -8,11 +8,7 @@ import kotlinx.serialization.Serializable
 data object HomeRoute
 
 /** The start destination: where the next injection goes. */
-fun NavGraphBuilder.homeScreen(
-    onOpenSettings: () -> Unit,
-    onOpenControl: () -> Unit,
-    onOpenSites: () -> Unit,
-) {
+fun NavGraphBuilder.homeScreen(onOpenSettings: () -> Unit, onOpenControl: () -> Unit, onOpenSites: () -> Unit) {
     composable<HomeRoute> {
         HomeScreen(onOpenSettings = onOpenSettings, onOpenControl = onOpenControl, onOpenSites = onOpenSites)
     }

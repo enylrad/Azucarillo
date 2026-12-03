@@ -34,7 +34,8 @@ class ReminderSetupTest {
         assertEquals(Meal.LUNCH.defaultTime.plusMinutes(30), times[Meal.LUNCH])
         // Past midnight it wraps: the alarm rings early the next day.
         assertEquals(LocalTime.of(23, 30), times[Meal.DINNER])
-        assertEquals(LocalTime.of(0, 30), ReminderSetup(plan, ParentAlerts(marginMinutes = 90)).alarmTimes()[Meal.DINNER])
+        val alarms = ReminderSetup(plan, ParentAlerts(marginMinutes = 90)).alarmTimes()
+        assertEquals(LocalTime.of(0, 30), alarms[Meal.DINNER])
     }
 
     @Test

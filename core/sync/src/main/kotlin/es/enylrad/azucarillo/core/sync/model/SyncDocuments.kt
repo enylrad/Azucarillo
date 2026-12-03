@@ -66,8 +66,10 @@ object SyncDocuments {
 
     fun isDocumentId(id: String): Boolean = id == STATE || monthOf(id) != null
 
-    private fun monthOf(id: String): YearMonth? =
-        id.takeIf { it.startsWith(MONTH_PREFIX) }?.let { runCatching { YearMonth.parse(it.removePrefix(MONTH_PREFIX)) }.getOrNull() }
+    private fun monthOf(id: String): YearMonth? {
+        if (!id.startsWith(MONTH_PREFIX)) return null
+        return runCatching { YearMonth.parse(id.removePrefix(MONTH_PREFIX)) }.getOrNull()
+    }
 
     /** The documents for [snapshot], by id, compressed and not yet sealed. */
     fun split(snapshot: RotationSnapshot, now: LocalDateTime): Map<String, ByteArray> {
@@ -94,7 +96,8 @@ object SyncDocuments {
         val state = documents[STATE]?.let { decode(it, StatePayload.serializer()) }
             ?: throw SharedDataException(SharedDataError.Unreadable)
         if (state.format > FORMAT) throw SharedDataException(SharedDataError.NewerFormat)
-        val months = documents.filterKeys { monthOf(it) != null }.values.mapNotNull { decode(it, MonthPayload.serializer()) }
+        val months = documents.filterKeys { monthOf(it) != null }.values
+            .mapNotNull { decode(it, MonthPayload.serializer()) }
         if (months.any { it.format > FORMAT }) throw SharedDataException(SharedDataError.NewerFormat)
         val backup = Backup(
             appVersion = "",
@@ -122,7 +125,7 @@ object SyncDocuments {
     private fun gunzip(bytes: ByteArray): String = GZIPInputStream(bytes.inputStream()).use { input ->
         // A month of injections is a few KB; anything far bigger isn't ours.
         val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8 * 1024)
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {
             val read = input.read(buffer)
             if (read < 0) break

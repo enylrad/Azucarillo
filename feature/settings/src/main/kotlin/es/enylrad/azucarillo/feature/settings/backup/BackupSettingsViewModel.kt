@@ -10,8 +10,8 @@ import es.enylrad.azucarillo.core.backup.data.BackupRepository
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
 import es.enylrad.azucarillo.core.backup.model.BackupException
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -46,7 +46,7 @@ internal class BackupSettingsViewModel @Inject constructor(
     private val local = MutableStateFlow(BackupUiState())
 
     val state: StateFlow<BackupUiState> = combine(local, autoBackup.state) { local, auto -> local.copy(auto = auto) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BackupUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, BackupUiState())
 
     /** The name the file picker suggests for an export. */
     fun exportName(): String = "azucarillo-${LocalDate.now()}.json"
@@ -77,7 +77,10 @@ internal class BackupSettingsViewModel @Inject constructor(
         local.update { it.copy(pending = null) }
         run {
             runCatching { repository.restore(backup) }
-                .fold({ BackupMessage.Restored(backup.injections.size) }, { BackupMessage.ImportFailed(BackupError.Unreadable) })
+                .fold(
+                    { BackupMessage.Restored(backup.injections.size) },
+                    { BackupMessage.ImportFailed(BackupError.Unreadable) },
+                )
         }
     }
 

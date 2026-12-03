@@ -6,8 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.sync.data.SyncException
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -34,7 +34,7 @@ internal class SharingViewModel @Inject constructor(private val sync: SyncReposi
     private val local = MutableStateFlow(SharingUiState())
 
     val state: StateFlow<SharingUiState> = combine(local, sync.status) { local, status -> local.copy(status = status) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SharingUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, SharingUiState())
 
     fun onStart() = run(showCodeAfter = true) { sync.startSharing() }
 

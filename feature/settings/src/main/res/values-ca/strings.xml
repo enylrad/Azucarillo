@@ -36,6 +36,7 @@
     <plurals name="backup_restored">
         <item quantity="one">Còpia restaurada: %1$d punxada.</item>
         <item quantity="other">Còpia restaurada: %1$d punxades.</item>
+        <item quantity="many">Còpia restaurada: %1$d punxades.</item>
     </plurals>
     <string name="backup_auto">Còpia automàtica</string>
     <string name="backup_auto_off">Una còpia cada dia en una carpeta que tries</string>
@@ -48,6 +49,7 @@
     <plurals name="backup_restore_text">
         <item quantity="one">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxada). No es pot desfer.</item>
         <item quantity="other">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>
+        <item quantity="many">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>
     </plurals>
     <string name="backup_restore_cancel">Cancel·lar</string>
     <string name="backup_restore_confirm">Restaurar</string>

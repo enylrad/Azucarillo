@@ -19,8 +19,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -34,7 +34,6 @@ import kotlin.math.sin
 fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val colors = AzucarilloTheme.colors
     val accent = AzucarilloTheme.accent
-    val brand = AzucarilloTheme.colors.let { if (it.isDark) Color(0xFF5B3DD6) else Color(0xFFFFC2A8) }
     val transition = rememberInfiniteTransition(label = "background")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -42,16 +41,34 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
         animationSpec = infiniteRepeatable(tween(DRIFT_MILLIS, easing = LinearEasing), RepeatMode.Restart),
         label = "drift",
     )
-    val glowAlpha = if (colors.isDark) 0.32f else 0.45f
+    val glowAlpha = if (colors.isDark) DARK_GLOW_ALPHA else LIGHT_GLOW_ALPHA
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            blob(accent.glow.copy(alpha = glowAlpha), phase, centerX = 0.15f, centerY = 0.12f, radius = 0.75f)
-            blob(brand.copy(alpha = glowAlpha * 0.8f), phase + 0.33f, centerX = 0.95f, centerY = 0.45f, radius = 0.65f)
-            blob(accent.main.copy(alpha = glowAlpha * 0.55f), phase + 0.66f, centerX = 0.3f, centerY = 0.95f, radius = 0.7f)
+            blob(
+                color = accent.glow.copy(alpha = glowAlpha),
+                phase = phase,
+                centerX = 0.15f,
+                centerY = 0.12f,
+                radius = 0.75f,
+            )
+            blob(
+                color = colors.backgroundGlow.copy(alpha = glowAlpha * 0.8f),
+                phase = phase + 0.33f,
+                centerX = 0.95f,
+                centerY = 0.45f,
+                radius = 0.65f,
+            )
+            blob(
+                color = accent.main.copy(alpha = glowAlpha * 0.55f),
+                phase = phase + 0.66f,
+                centerX = 0.3f,
+                centerY = 0.95f,
+                radius = 0.7f,
+            )
         }
         CompositionLocalProvider(LocalContentColor provides colors.textPrimary) {
             content()
@@ -62,17 +79,24 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
 /** A radial glow whose center circles slowly around (centerX, centerY), in fractions of the canvas. */
 private fun DrawScope.blob(color: Color, phase: Float, centerX: Float, centerY: Float, radius: Float) {
     val angle = phase * 2 * PI
-    val wobble = size.minDimension * 0.08f
+    val wobble = size.minDimension * WOBBLE_SHARE
     val center = Offset(
         x = size.width * centerX + cos(angle).toFloat() * wobble,
         y = size.height * centerY + sin(angle).toFloat() * wobble,
     )
-    val r = size.minDimension * radius
+    val radiusPx = size.minDimension * radius
     drawCircle(
-        brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = r),
-        radius = r,
+        brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = radiusPx),
+        radius = radiusPx,
         center = center,
     )
 }
 
 private const val DRIFT_MILLIS = 24_000
+
+/** The glows are brighter on the light theme, where they would otherwise wash out. */
+private const val DARK_GLOW_ALPHA = 0.32f
+private const val LIGHT_GLOW_ALPHA = 0.45f
+
+/** How far a glow's center wanders, as a share of the screen's shorter side. */
+private const val WOBBLE_SHARE = 0.08f

@@ -33,7 +33,18 @@ class RescheduleReceiver : BroadcastReceiver() {
     @Inject lateinit var reminders: MealReminders
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in ACTIONS) return
         goAsyncWork { reminders.reschedule() }
+    }
+
+    private companion object {
+        // Must match the receiver's intent-filter in AndroidManifest.xml.
+        val ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
     }
 }
 

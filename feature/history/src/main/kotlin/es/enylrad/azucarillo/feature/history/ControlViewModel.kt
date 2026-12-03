@@ -4,15 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
-import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.SiteUsage
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.usageBySite
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -43,7 +43,7 @@ internal data class ControlUiState(
     val selected: Site? = null,
     val tab: ControlTab = ControlTab.Map,
     /** The month the history tab shows. */
-    val month: YearMonth = YearMonth.of(2000, 1),
+    val month: YearMonth = PlaceholderMonth,
     /** Injections in [month], newest first. */
     val monthInjections: List<Injection> = emptyList(),
     /** The day of the oldest injection, or null when there are none. */
@@ -78,17 +78,26 @@ internal class ControlViewModel @Inject constructor(
     private val month = MutableStateFlow(YearMonth.from(repository.today()))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val history = combine(month.flatMapLatest { m -> repository.injectionsIn(m).map { m to it } }, repository.firstInjectionDay()) { (m, list), first ->
-        MonthHistory(m, list, first)
+    private val history = combine(
+        month.flatMapLatest { month -> repository.injectionsIn(month).map { month to it } },
+        repository.firstInjectionDay(),
+    ) { (month, list), firstDay ->
+        MonthHistory(month, list, firstDay)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val injections = period.flatMapLatest { p ->
+    private val injections = period.flatMapLatest { period ->
         val today = repository.today()
-        repository.injectionsSince(today.minusDays(p.days - 1)).map { today to it }
+        repository.injectionsSince(today.minusDays(period.days - 1)).map { today to it }
     }
 
-    private val content = combine(period, injections, selected, tab, history) { period, (today, list), selected, tab, history ->
+    private val content = combine(
+        period,
+        injections,
+        selected,
+        tab,
+        history,
+    ) { period, (today, list), selected, tab, history ->
         ControlUiState(
             loading = false,
             today = today,
@@ -103,8 +112,9 @@ internal class ControlViewModel @Inject constructor(
         )
     }
 
-    val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ControlUiState())
+    val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent ->
+        content.copy(readOnly = parent)
+    }.stateIn(viewModelScope, WhileUiSubscribed, ControlUiState())
 
     fun onPeriodSelected(value: Period) = period.update { value }
 
@@ -123,3 +133,6 @@ internal class ControlViewModel @Inject constructor(
 }
 
 private data class MonthHistory(val month: YearMonth, val injections: List<Injection>, val firstDay: LocalDate?)
+
+/** Any month will do until the real one loads: the control screen draws nothing while loading. */
+private val PlaceholderMonth = YearMonth.of(2000, 1)

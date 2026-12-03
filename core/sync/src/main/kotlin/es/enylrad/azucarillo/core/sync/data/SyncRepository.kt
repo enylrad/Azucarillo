@@ -9,9 +9,11 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.EventListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
@@ -41,10 +43,10 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -53,6 +55,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** What sharing looks like on this phone. */
 sealed interface SyncStatus {
@@ -149,15 +154,19 @@ class SyncRepository @Inject constructor(
     /** Whether this build can share at all: it needs the Firebase configuration, kept out of the repository. */
     val available: Boolean get() = app != null
 
-    val status: Flow<SyncStatus> =
-        combine(store.family, store.lastSync, viewers, problem) { family, last, viewers, problem ->
-            when {
-                !available -> SyncStatus.Unavailable
-                family == null -> SyncStatus.Off
-                family.owner -> SyncStatus.Sharing(family.code, viewers, last, problem)
-                else -> SyncStatus.Following(viewers, last, problem)
-            }
+    val status: Flow<SyncStatus> = combine(
+        store.family,
+        store.lastSync,
+        viewers,
+        problem,
+    ) { family, last, viewers, problem ->
+        when {
+            !available -> SyncStatus.Unavailable
+            family == null -> SyncStatus.Off
+            family.owner -> SyncStatus.Sharing(family.code, viewers, last, problem)
+            else -> SyncStatus.Following(viewers, last, problem)
         }
+    }
 
     val family: Flow<Family?> get() = if (available) store.family else flowOf(null)
 
@@ -244,7 +253,8 @@ class SyncRepository @Inject constructor(
             try {
                 familyRef(code).collection(MEMBERS).document(uid).set(member).await()
             } catch (e: FirebaseFirestoreException) {
-                throw if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) SyncException(SyncError.InvalidCode, e) else e
+                if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
+                throw SyncException(SyncError.InvalidCode, e)
             }
             mirror(code, familyRef(code).collection(DATA).get(Source.SERVER).await())
         }
@@ -263,7 +273,7 @@ class SyncRepository @Inject constructor(
     private suspend fun share(code: PairingCode) = coroutineScope {
         launch { watchViewers(code, noticeNew = false) }
         val uploaded = mutableMapOf<String, Int>()
-        rotation.changes.debounce(DEBOUNCE_MS).collectLatest {
+        rotation.changes.debounce(DEBOUNCE).collectLatest {
             if (retrying { upload(code, uploaded) }) store.setLastSync(LocalDateTime.now())
         }
     }
@@ -295,16 +305,20 @@ class SyncRepository @Inject constructor(
         documents.forEach { (id, plain) -> uploaded[id] = plain.contentHashCode() }
     }
 
-    /** Keeps [viewers] current. On a parent's phone ([noticeNew]), also warns about phones linked since it last looked. */
+    /**
+     * Keeps [viewers] current. On a parent's phone ([noticeNew]), also warns about phones linked
+     * since it last looked.
+     */
     private suspend fun watchViewers(code: PairingCode, noticeNew: Boolean) {
         retrying {
-            val me = signIn()
+            val thisUid = signIn()
             // With metadata changes, the server confirming what the cache had also arrives: that's
             // the first list to compare with, before any new phone can show up.
-            snapshots { familyRef(code).collection(MEMBERS).addSnapshotListener(MetadataChanges.INCLUDE, it) }.collect { members ->
+            val membersRef = familyRef(code).collection(MEMBERS)
+            snapshots { membersRef.addSnapshotListener(MetadataChanges.INCLUDE, it) }.collect { members ->
                 val phones = members.documents
                     .sortedBy { it.getTimestamp("joinedAt") }
-                    .map { LinkedPhone(it.id, it.getString("name"), thisPhone = it.id == me) }
+                    .map { LinkedPhone(it.id, it.getString("name"), thisPhone = it.id == thisUid) }
                 viewers.value = phones
                 // The cache may lack phones the server has; comparing with it would report them as new.
                 if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones)
@@ -347,7 +361,8 @@ class SyncRepository @Inject constructor(
         val shared = try {
             SyncDocuments.merge(documents)
         } catch (e: SharedDataException) {
-            throw SyncException(if (e.error == SharedDataError.NewerFormat) SyncError.NewerVersion else SyncError.Unreadable, e)
+            val error = if (e.error == SharedDataError.NewerFormat) SyncError.NewerVersion else SyncError.Unreadable
+            throw SyncException(error, e)
         }
         rotation.restore(shared.snapshot)
         shared.updatedAt?.let { store.setLastSync(it) }
@@ -382,7 +397,7 @@ class SyncRepository @Inject constructor(
      * if access is gone for good.
      */
     private suspend fun retrying(block: suspend () -> Unit): Boolean {
-        var wait = RETRY_FIRST_MS
+        var wait = RETRY_FIRST
         while (true) {
             try {
                 block()
@@ -397,14 +412,14 @@ class SyncRepository @Inject constructor(
                 if (error == SyncError.Revoked || error == SyncError.NewerVersion) return false
             }
             delay(wait)
-            wait = (wait * 2).coerceAtMost(RETRY_MAX_MS)
+            wait = (wait * 2).coerceAtMost(RETRY_MAX)
         }
     }
 
     /** Runs [block], turning a missing connection into [SyncError.Offline] instead of waiting forever. */
     private suspend fun <T> online(block: suspend () -> T): T {
         val result = try {
-            withTimeoutOrNull(NETWORK_TIMEOUT_MS) { Result.success(block()) }
+            withTimeoutOrNull(NETWORK_TIMEOUT) { Result.success(block()) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -431,26 +446,35 @@ class SyncRepository @Inject constructor(
     private fun aad(code: PairingCode, id: String) = "${code.familyId}/$id"
 
     private fun snapshots(
-        listen: (com.google.firebase.firestore.EventListener<QuerySnapshot>) -> com.google.firebase.firestore.ListenerRegistration,
+        listen: (EventListener<QuerySnapshot>) -> ListenerRegistration,
     ): Flow<QuerySnapshot> = callbackFlow {
         val registration = listen { value, error ->
-            if (error != null) close(error) else if (value != null) trySend(value)
+            if (error != null) {
+                close(error)
+            } else if (value != null) {
+                trySend(value)
+            }
         }
         awaitClose { registration.remove() }
     }
 
     private fun Throwable.toSyncError(): SyncError = when (this) {
         is SyncException -> error
+
         is FirebaseNetworkException -> SyncError.Offline
+
         is FirebaseFirestoreException -> when (code) {
             FirebaseFirestoreException.Code.PERMISSION_DENIED,
             FirebaseFirestoreException.Code.NOT_FOUND,
             -> SyncError.Revoked
+
             FirebaseFirestoreException.Code.UNAVAILABLE,
             FirebaseFirestoreException.Code.DEADLINE_EXCEEDED,
             -> SyncError.Offline
+
             else -> SyncError.Failed
         }
+
         else -> SyncError.Failed
     }
 
@@ -462,10 +486,10 @@ class SyncRepository @Inject constructor(
         const val MEMBERS = "members"
         const val DATA = "data"
         const val NAME_MAX = 40
-        const val DEBOUNCE_MS = 1_500L
-        const val NETWORK_TIMEOUT_MS = 20_000L
-        const val RETRY_FIRST_MS = 30_000L
-        const val RETRY_MAX_MS = 15 * 60_000L
+        val DEBOUNCE = 1500.milliseconds
+        val NETWORK_TIMEOUT = 20.seconds
+        val RETRY_FIRST = 30.seconds
+        val RETRY_MAX = 15.minutes
         const val EMULATOR_FIRESTORE_PORT = 8080
         const val EMULATOR_AUTH_PORT = 9099
     }

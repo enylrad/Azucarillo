@@ -3,6 +3,7 @@ package es.enylrad.azucarillo.core.designsystem.component
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -33,11 +34,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
-import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
-import androidx.compose.animation.core.tween
+import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 
 enum class AzButtonStyle {
     /** Accent gradient with a glow: the main action of a screen. */
@@ -69,7 +71,11 @@ fun AzButton(
     val shape = AzucarilloTheme.shapes.pill
     val interaction = remember { MutableInteractionSource() }
     val active = enabled && !loading
-    val contentAlpha by animateFloatAsState(if (enabled) 1f else 0.45f, tween(AzMotion.MEDIUM), label = "buttonAlpha")
+    val contentAlpha by animateFloatAsState(
+        if (enabled) 1f else DISABLED_ALPHA,
+        tween(AzMotion.MEDIUM),
+        label = "buttonAlpha",
+    )
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
         when {
@@ -80,14 +86,18 @@ fun AzButton(
         label = "buttonContent",
     )
     val background = when (style) {
-        AzButtonStyle.Primary, AzButtonStyle.Danger -> Modifier
-            .glow(shape, accent.glow.copy(alpha = 0.5f), if (enabled) 18.dp else 0.dp)
-            .clip(shape)
-            .background(Brush.horizontalGradient(listOf(accent.main, accent.glow)))
-        AzButtonStyle.Secondary -> Modifier
-            .clip(shape)
-            .background(colors.glassStrong)
-            .border(1.dp, accent.main.copy(alpha = 0.35f), shape)
+        AzButtonStyle.Primary, AzButtonStyle.Danger ->
+            Modifier
+                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
+                .clip(shape)
+                .background(Brush.horizontalGradient(listOf(accent.main, accent.glow)))
+
+        AzButtonStyle.Secondary ->
+            Modifier
+                .clip(shape)
+                .background(colors.glassStrong)
+                .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
+
         AzButtonStyle.Ghost -> Modifier.clip(shape)
     }
     Box(
@@ -102,21 +112,24 @@ fun AzButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .defaultMinSize(minHeight = 52.dp)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .defaultMinSize(minHeight = MinHeight)
+            .padding(horizontal = AzSpacing.xxLarge, vertical = AzSpacing.mediumPlus),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             AnimatedContent(
                 targetState = loading,
-                transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith fadeOut() },
+                transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
                 label = "buttonLoading",
             ) { isLoading ->
                 if (isLoading) {
-                    AzSpinner(size = 22.dp, color = contentColor)
+                    AzSpinner(size = SpinnerSize, color = contentColor)
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (icon != null) AzIcon(icon, contentDescription = null, size = 20.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (icon != null) AzIcon(icon, contentDescription = null, size = IconSize)
                         AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
                     }
                 }
@@ -142,15 +155,19 @@ fun AzIconButton(
 ) {
     val colors = AzucarilloTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    val alpha by animateFloatAsState(if (enabled) 1f else 0.45f, tween(AzMotion.MEDIUM), label = "iconButtonAlpha")
+    val alpha by animateFloatAsState(
+        if (enabled) 1f else DISABLED_ALPHA,
+        tween(AzMotion.MEDIUM),
+        label = "iconButtonAlpha",
+    )
     Box(
         modifier = modifier
             .size(size)
             .alpha(alpha)
-            .pressScale(interaction, pressedScale = 0.88f)
+            .pressScale(interaction, pressedScale = AzMotion.PRESS_ICON)
             .clip(CircleShape)
             .background(colors.glass)
-            .border(1.dp, colors.glassBorder, CircleShape)
+            .border(AzStroke.thin, colors.glassBorder, CircleShape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -162,14 +179,28 @@ fun AzIconButton(
     ) {
         AnimatedContent(
             targetState = loading,
-            transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith fadeOut() },
+            transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
             label = "iconButtonLoading",
         ) { isLoading ->
             if (isLoading) {
-                AzSpinner(size = 20.dp, color = if (tint == Color.Unspecified) AzucarilloTheme.accent.main else tint)
+                AzSpinner(size = IconSize, color = if (tint == Color.Unspecified) AzucarilloTheme.accent.main else tint)
             } else {
-                AzIcon(icon, contentDescription, tint = tint, size = size * 0.48f)
+                AzIcon(icon, contentDescription, tint = tint, size = size * ICON_SHARE)
             }
         }
     }
 }
+
+/** Disabled buttons fade but stay readable, so a child still sees what they will do. */
+private const val DISABLED_ALPHA = 0.45f
+private const val GLOW_ALPHA = 0.5f
+private const val SECONDARY_EDGE_ALPHA = 0.35f
+private val GlowRadius = 18.dp
+
+/** Big enough for a child's thumb. */
+private val MinHeight = 52.dp
+private val SpinnerSize = 22.dp
+private val IconSize = 20.dp
+
+/** The icon's size as a share of its round button. */
+private const val ICON_SHARE = 0.48f

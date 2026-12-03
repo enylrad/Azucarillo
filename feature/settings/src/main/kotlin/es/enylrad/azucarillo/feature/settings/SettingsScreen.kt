@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
@@ -34,7 +33,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -52,11 +50,12 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSwitch
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
-import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
@@ -82,12 +81,17 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     // Turning reminders or alerts on asks for the system permission (Android 13+); refusing leaves
     // them off.
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
         if (parent) viewModel.onParentAlertsChange(granted) else viewModel.onRemindersChange(granted)
     }
     val withPermission: (Boolean, (Boolean) -> Unit) -> Unit = { enabled, apply ->
         val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
         if (enabled && needsPermission) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -167,8 +171,8 @@ private fun SettingsContent(
                 onCheckedChange = onRemindersChange,
             )
             AnimatedVisibility(mealPlan.remindersOn) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Spacer(Modifier.height(4.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
+                    Spacer(Modifier.height(AzSpacing.xxSmall))
                     Meal.entries.forEach { meal ->
                         MealRow(
                             meal = meal,
@@ -212,7 +216,7 @@ private fun ParentAlertsSection(
     onMarginChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.settings_parent_alerts))
         AzCard {
             AzSwitchRow(
@@ -224,14 +228,17 @@ private fun ParentAlertsSection(
             )
             AnimatedVisibility(alerts.on) {
                 Column {
-                    Spacer(Modifier.height(16.dp))
-                    AzText(stringResource(R.string.settings_parent_alerts_margin), style = AzucarilloTheme.typography.title)
+                    Spacer(Modifier.height(AzSpacing.large))
+                    AzText(
+                        stringResource(R.string.settings_parent_alerts_margin),
+                        style = AzucarilloTheme.typography.title,
+                    )
                     AzText(
                         text = stringResource(R.string.settings_parent_alerts_margin_summary),
                         style = AzucarilloTheme.typography.bodySmall,
                         color = AzucarilloTheme.colors.textSecondary,
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(AzSpacing.large))
                     AzSegmented(
                         options = ParentAlerts.MARGINS,
                         selected = alerts.marginMinutes,
@@ -252,7 +259,7 @@ private fun marginLabel(minutes: Int): Int = when (minutes) {
 
 @Composable
 private fun Appearance(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.settings_appearance))
         AzCard {
             AzText(stringResource(R.string.settings_theme), style = AzucarilloTheme.typography.title)
@@ -261,7 +268,7 @@ private fun Appearance(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> U
                 style = AzucarilloTheme.typography.bodySmall,
                 color = AzucarilloTheme.colors.textSecondary,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(AzSpacing.large))
             AzSegmented(
                 options = ThemeMode.entries,
                 selected = themeMode,
@@ -275,7 +282,7 @@ private fun Appearance(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> U
 @Composable
 private fun General(versionName: String, language: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.settings_general))
         AzCard {
             // The per-app language page exists from Android 13; before that the app follows the phone.
@@ -298,8 +305,17 @@ private fun General(versionName: String, language: String, modifier: Modifier = 
 
 /** One meal: its icon and name, its time (tap to change) and its own switch. */
 @Composable
-private fun MealRow(meal: Meal, time: LocalTime, enabled: Boolean, onEnabledChange: (Boolean) -> Unit, onEditTime: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun MealRow(
+    meal: Meal,
+    time: LocalTime,
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    onEditTime: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
+    ) {
         AzListRow(
             title = stringResource(meal.nameRes),
             subtitle = stringResource(R.string.settings_meal_time, time.format(TIME)),
