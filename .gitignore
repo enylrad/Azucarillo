@@ -2,11 +2,11 @@
 # Build output
 # ---------------------------------------------------------------------------
 build/
-out/
-bin/
-gen/
-release/
-captures/
+# Android Studio's output folders, anchored so a source package with the same name (such as
+# `release`) is never ignored by accident.
+/out/
+/app/release/
+/captures/
 .externalNativeBuild/
 .cxx/
 *.apk
@@ -56,11 +56,10 @@ firebase/test/node_modules/
 *.iml
 *.ipr
 *.iws
-# Shared project settings (code style, compiler) stay versioned; the rest is per machine.
+# Android Studio regenerates its settings from Gradle, so they stay per machine. Only a shared
+# code style would be versioned.
 .idea/*
 !.idea/codeStyles/
-!.idea/compiler.xml
-!.idea/.gitignore
 .navigation/
 
 # ---------------------------------------------------------------------------
