@@ -1,7 +1,6 @@
 package es.enylrad.azucarillo
 
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -13,12 +12,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import es.enylrad.azucarillo.core.designsystem.component.AzBackground
+import es.enylrad.azucarillo.core.designsystem.theme.AzColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
@@ -57,9 +59,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Never null once the splash is gone; the check only satisfies the type.
             val mode = themeMode ?: return@setContent
-            val dark = mode.isDark()
-            SystemBarsFor(dark)
-            AzucarilloTheme(darkTheme = dark) {
+            AzucarilloTheme(darkTheme = mode.isDark()) {
+                SystemBarsFor(AzucarilloTheme.colors)
                 // One background for every screen: transitions slide content over it.
                 AzBackground {
                     // Welcome and pairing first; then the app itself.
@@ -78,22 +79,17 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Transparent bars whose icons follow the app's theme rather than the system's, and a window
-     * color to match: the night resource only follows the system, not a theme forced in Settings.
+     * color to match AzBackground's top: the night resource only follows the system, not a theme
+     * forced in Settings.
      */
     @Composable
-    private fun SystemBarsFor(dark: Boolean) {
-        DisposableEffect(dark) {
-            val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+    private fun SystemBarsFor(colors: AzColors) {
+        DisposableEffect(colors) {
+            val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { colors.isDark }
             enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            window.setBackgroundDrawable(ColorDrawable(if (dark) WINDOW_DARK else WINDOW_LIGHT))
+            window.setBackgroundDrawable(colors.backgroundTop.toArgb().toDrawable())
             onDispose {}
         }
-    }
-
-    private companion object {
-        // Match res/values*/themes.xml.
-        const val WINDOW_DARK = 0xFF1C1446.toInt()
-        const val WINDOW_LIGHT = 0xFFFFF4E6.toInt()
     }
 }
 

@@ -16,5 +16,6 @@
         <item name="postSplashScreenTheme">@style/Theme.Azucarillo</item>
     </style>
 
+    <!-- LightColors.backgroundTop in core:designsystem AzColors.kt: keep both equal. -->
     <color name="az_window">#FFFFF4E6</color>
 </resources>
