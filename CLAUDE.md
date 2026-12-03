@@ -287,6 +287,10 @@ here, ask the owner before inventing one.
   does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
+- **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
+  (a 2 dp scale, `hairline` to `xxLarge`), border widths from `AzStroke`, and how much a pressed
+  element shrinks from `AzMotion.PRESS_*` (surfaces barely, small targets more). A screen never
+  writes `spacedBy(16.dp)` or `pressScale(interaction, 0.98f)`.
 - **Light and dark themes**, both first-class. The theme follows the system by default and can be
   forced to Light or Dark in Settings.
 - **Always animated.** Screens enter with staggered fade/slide (`Modifier.azEntrance`), state
@@ -318,6 +322,28 @@ here, ask the owner before inventing one.
   argument per line, never half-wrapped. Before breaking a line, pull a computed value into a
   named `val`: it usually reads better than the break. Sibling definitions (the styles of a
   type scale, the colors of a palette) all take the same shape, so they compare at a glance.
+  When ktlint would split a line badly (an `if` broken mid-condition, a body left dangling under
+  `=`), shorten it with a named `val` instead. Class and function signatures are kept as written
+  (`class-signature` and `function-signature` are off): one line if they fit, otherwise one
+  parameter per line, with the body opening beside the closing `)`.
+- **No magic numbers.** A number says what it is through a name: a design token, a private
+  constant at the bottom of the file (`UPPER_CASE` for `Float`/`Int`, `PascalCase` for `Dp`/`Sp`,
+  as `private val ThumbSize = 22.dp`), or a platform API that already means it
+  (`ChronoField.MINUTE_OF_DAY`, `minusWeeks(1)`, `DEFAULT_BUFFER_SIZE`). A constant gets a KDoc
+  when its name can't say why it has that value. Numbers that are data stay data: the
+  coordinates of a drawing, the default meal times, a parameter's default value, an entrance's
+  stagger index.
+- **One source of truth.** A value used twice is named once; repeated code becomes a helper
+  (`azSlideIn`/`azSlideOut` for the screen transitions).
+- **Modern, typed APIs:** `kotlin.time.Duration` instead of millisecond `Long` overloads, KTX
+  helpers (`toDrawable()`), lambda `Modifier.offset {}` for animated values, the SplashScreen API.
+- **Warnings are fixed, not silenced.** Lint, ktlint and compiler warnings get fixed; no unused
+  imports, parameters or code are left behind. ktlint misses imports of extension properties such
+  as `androidx.compose.ui.unit.dp`, so check imports by hand before committing. An error only the
+  IDE shows (Android Studio's bundled Kotlin older than the project's) is explained, not hidden
+  with `@OptIn`.
+- **When something is fixed, sweep the whole project** for the same pattern before calling it
+  done.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:
   - `res/values/strings.xml` in English, the default;
   - `res/values-es/strings.xml` in Spanish;
