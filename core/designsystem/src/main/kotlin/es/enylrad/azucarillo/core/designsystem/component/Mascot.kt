@@ -106,7 +106,7 @@ fun Mascot(
             size = Size(s * 0.6f * shadowScale, s * 0.07f),
         )
         drawCube(s, colors.mascot, colors.mascotShade, accentColors(AzAccent.Gold, colors.isDark).main)
-        drawFace(s, mood, blink.value, accent.main)
+        drawFace(s, mood, blink.value, colors.mascotInk, accent.main)
     }
 }
 
@@ -136,8 +136,7 @@ private fun DrawScope.drawCube(s: Float, fill: Color, shade: Color, sparkle: Col
     drawPath(star, sparkle)
 }
 
-private fun DrawScope.drawFace(s: Float, mood: MascotMood, blink: Float, accent: Color) {
-    val ink = Color(0xFF2A1A55)
+private fun DrawScope.drawFace(s: Float, mood: MascotMood, blink: Float, ink: Color, accent: Color) {
     val eyeY = s * 0.46f
     val eyes = listOf(s * 0.37f, s * 0.63f)
     when (mood) {

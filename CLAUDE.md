@@ -285,7 +285,8 @@ here, ask the owner before inventing one.
   as the brand color, gold for achievements, red for destructive actions. A screen sets the
   app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
   does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
-  features.
+  features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
+  roles in `AzColors` and the accents pick from it, so a new color goes there first.
 - **Light and dark themes**, both first-class. The theme follows the system by default and can be
   forced to Light or Dark in Settings.
 - **Always animated.** Screens enter with staggered fade/slide (`Modifier.azEntrance`), state

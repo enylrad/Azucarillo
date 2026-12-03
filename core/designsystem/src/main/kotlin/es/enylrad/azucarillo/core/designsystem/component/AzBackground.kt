@@ -34,7 +34,6 @@ import kotlin.math.sin
 fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val colors = AzucarilloTheme.colors
     val accent = AzucarilloTheme.accent
-    val brand = AzucarilloTheme.colors.let { if (it.isDark) Color(0xFF5B3DD6) else Color(0xFFFFC2A8) }
     val transition = rememberInfiniteTransition(label = "background")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -50,7 +49,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
     ) {
         Canvas(Modifier.fillMaxSize()) {
             blob(accent.glow.copy(alpha = glowAlpha), phase, centerX = 0.15f, centerY = 0.12f, radius = 0.75f)
-            blob(brand.copy(alpha = glowAlpha * 0.8f), phase + 0.33f, centerX = 0.95f, centerY = 0.45f, radius = 0.65f)
+            blob(colors.backgroundGlow.copy(alpha = glowAlpha * 0.8f), phase + 0.33f, centerX = 0.95f, centerY = 0.45f, radius = 0.65f)
             blob(accent.main.copy(alpha = glowAlpha * 0.55f), phase + 0.66f, centerX = 0.3f, centerY = 0.95f, radius = 0.7f)
         }
         CompositionLocalProvider(LocalContentColor provides colors.textPrimary) {
