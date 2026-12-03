@@ -4,24 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
-import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.SiteUsage
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.usageBySite
+import es.enylrad.azucarillo.core.sync.data.SyncRepository
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
+import java.time.LocalDate
+import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import java.time.LocalDate
-import java.time.YearMonth
-import javax.inject.Inject
 
 /** How far back the control map looks. */
 internal enum class Period(val days: Long) {
@@ -104,7 +104,7 @@ internal class ControlViewModel @Inject constructor(
     }
 
     val state: StateFlow<ControlUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ControlUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, ControlUiState())
 
     fun onPeriodSelected(value: Period) = period.update { value }
 

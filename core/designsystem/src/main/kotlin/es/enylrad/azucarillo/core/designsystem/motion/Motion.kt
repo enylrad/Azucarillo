@@ -16,6 +16,9 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.times
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -26,7 +29,7 @@ object AzMotion {
     const val SLOW = 450
 
     /** Delay between items of a staggered entrance. */
-    const val STAGGER = 60L
+    val STAGGER: Duration = 60.milliseconds
 
     /** The playful overshoot of thumbs and dialogs settling into place. */
     fun <T> bouncy(): SpringSpec<T> =

@@ -27,6 +27,12 @@ import es.enylrad.azucarillo.core.sync.model.Sealed
 import es.enylrad.azucarillo.core.sync.model.SharedDataError
 import es.enylrad.azucarillo.core.sync.model.SharedDataException
 import es.enylrad.azucarillo.core.sync.model.SyncDocuments
+import java.time.LocalDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,18 +47,15 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.LocalDateTime
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** What sharing looks like on this phone. */
 sealed interface SyncStatus {
@@ -263,7 +266,7 @@ class SyncRepository @Inject constructor(
     private suspend fun share(code: PairingCode) = coroutineScope {
         launch { watchViewers(code, noticeNew = false) }
         val uploaded = mutableMapOf<String, Int>()
-        rotation.changes.debounce(DEBOUNCE_MS).collectLatest {
+        rotation.changes.debounce(DEBOUNCE).collectLatest {
             if (retrying { upload(code, uploaded) }) store.setLastSync(LocalDateTime.now())
         }
     }
@@ -382,7 +385,7 @@ class SyncRepository @Inject constructor(
      * if access is gone for good.
      */
     private suspend fun retrying(block: suspend () -> Unit): Boolean {
-        var wait = RETRY_FIRST_MS
+        var wait = RETRY_FIRST
         while (true) {
             try {
                 block()
@@ -397,14 +400,14 @@ class SyncRepository @Inject constructor(
                 if (error == SyncError.Revoked || error == SyncError.NewerVersion) return false
             }
             delay(wait)
-            wait = (wait * 2).coerceAtMost(RETRY_MAX_MS)
+            wait = (wait * 2).coerceAtMost(RETRY_MAX)
         }
     }
 
     /** Runs [block], turning a missing connection into [SyncError.Offline] instead of waiting forever. */
     private suspend fun <T> online(block: suspend () -> T): T {
         val result = try {
-            withTimeoutOrNull(NETWORK_TIMEOUT_MS) { Result.success(block()) }
+            withTimeoutOrNull(NETWORK_TIMEOUT) { Result.success(block()) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -462,10 +465,10 @@ class SyncRepository @Inject constructor(
         const val MEMBERS = "members"
         const val DATA = "data"
         const val NAME_MAX = 40
-        const val DEBOUNCE_MS = 1_500L
-        const val NETWORK_TIMEOUT_MS = 20_000L
-        const val RETRY_FIRST_MS = 30_000L
-        const val RETRY_MAX_MS = 15 * 60_000L
+        val DEBOUNCE = 1500.milliseconds
+        val NETWORK_TIMEOUT = 20.seconds
+        val RETRY_FIRST = 30.seconds
+        val RETRY_MAX = 15.minutes
         const val EMULATOR_FIRESTORE_PORT = 8080
         const val EMULATOR_AUTH_PORT = 9099
     }

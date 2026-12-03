@@ -12,10 +12,12 @@ import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.completeDayStreak
 import es.enylrad.azucarillo.core.rotation.model.suggestedMeal
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -24,7 +26,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Everything the home screen shows. */
 internal data class HomeUiState(
@@ -73,7 +74,7 @@ internal class HomeViewModel @Inject constructor(
     private val clock = flow {
         while (true) {
             emit(repository.today() to repository.now())
-            delay(TICK_MILLIS)
+            delay(TICK)
         }
     }.distinctUntilChanged { a, b -> a.first == b.first && a.second.hour == b.second.hour && a.second.minute == b.second.minute }
 
@@ -99,7 +100,7 @@ internal class HomeViewModel @Inject constructor(
     }
 
     val state: StateFlow<HomeUiState> = combine(content, sync.parentMode) { content, parent -> content.copy(readOnly = parent) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, HomeUiState())
 
     fun onZoneSelected(zone: Zone) {
         if (state.value.readOnly) {
@@ -149,7 +150,7 @@ internal class HomeViewModel @Inject constructor(
     }
 
     private companion object {
-        const val TICK_MILLIS = 30_000L
+        val TICK = 30.seconds
 
         /** Enough history for the streak; longer streaks just show this many days. */
         const val HISTORY_DAYS = 120L

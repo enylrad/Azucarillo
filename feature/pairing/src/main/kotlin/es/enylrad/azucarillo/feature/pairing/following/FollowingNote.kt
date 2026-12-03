@@ -17,14 +17,15 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import es.enylrad.azucarillo.feature.pairing.R
 import es.enylrad.azucarillo.feature.pairing.sharing.followingText
 import es.enylrad.azucarillo.feature.pairing.sharing.relative
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 /**
  * On a parent's phone, how fresh the child's data is ("Updated 5 minutes ago") and any problem
@@ -38,7 +39,7 @@ fun FollowingNote(modifier: Modifier = Modifier) {
     // Ticks, so "1 minute ago" keeps counting while the screen stays open.
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
-            delay(TICK_MILLIS)
+            delay(TICK)
             value = System.currentTimeMillis()
         }
     }
@@ -58,7 +59,7 @@ fun FollowingNote(modifier: Modifier = Modifier) {
 @HiltViewModel
 internal class FollowingNoteViewModel @Inject constructor(sync: SyncRepository) : ViewModel() {
     val following: StateFlow<SyncStatus.Following?> = sync.following
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, WhileUiSubscribed, null)
 }
 
-private const val TICK_MILLIS = 30_000L
+private val TICK = 30.seconds

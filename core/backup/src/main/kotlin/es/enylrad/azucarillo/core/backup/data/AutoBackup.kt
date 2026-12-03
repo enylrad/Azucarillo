@@ -13,6 +13,11 @@ import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.backup.model.BackupFiles
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
+import java.time.LocalDate
+import java.time.LocalDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -25,10 +30,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.LocalDate
-import java.time.LocalDateTime
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private val Context.backupDataStore: DataStore<Preferences> by preferencesDataStore(name = AutoBackup.FILE_NAME)
 
@@ -71,7 +72,7 @@ class AutoBackup @Inject constructor(
     @OptIn(FlowPreview::class)
     fun start() {
         scope.launch {
-            rotation.changes.debounce(DEBOUNCE_MS).collect { backupNow() }
+            rotation.changes.debounce(DEBOUNCE).collect { backupNow() }
         }
     }
 
@@ -134,7 +135,7 @@ class AutoBackup @Inject constructor(
         /** Holds a folder permission that doesn't survive a reinstall: kept out of Android backups. */
         const val FILE_NAME = "backup"
         private const val MIME = "application/json"
-        private const val DEBOUNCE_MS = 2_000L
+        private val DEBOUNCE = 2.seconds
         private val FOLDER = stringPreferencesKey("folder")
         private val LAST = stringPreferencesKey("last_backup")
         private val FAILED = booleanPreferencesKey("failed")

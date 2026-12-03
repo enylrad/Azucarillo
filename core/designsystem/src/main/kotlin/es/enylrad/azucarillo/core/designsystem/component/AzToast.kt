@@ -9,9 +9,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -27,10 +27,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 /**
- * Glass toast that slides up from the bottom, stays [durationMillis] and calls [onDismiss].
+ * Glass toast that slides up from the bottom, stays [duration] and calls [onDismiss].
  * Keeps showing the last text while it slides out. With [actionLabel] it shows a button (such as
  * "Undo") that calls [onAction] and dismisses the toast. [bottomOffset] lifts it above a pinned
  * bottom bar.
@@ -39,7 +42,7 @@ import kotlinx.coroutines.delay
 fun BoxScope.AzToastHost(
     message: String?,
     onDismiss: () -> Unit,
-    durationMillis: Long = 3500,
+    duration: Duration = AzToastDefaults.Duration,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
     bottomOffset: Dp = 0.dp,
@@ -50,7 +53,7 @@ fun BoxScope.AzToastHost(
     if (message != null) lastMessage = message
     LaunchedEffect(message) {
         if (message != null) {
-            delay(durationMillis)
+            delay(duration)
             onDismiss()
         }
     }
@@ -80,4 +83,13 @@ fun BoxScope.AzToastHost(
             }
         }
     }
+}
+
+/** How long toasts stay on screen. */
+object AzToastDefaults {
+    /** A plain message: long enough to read. */
+    val Duration: Duration = 3500.milliseconds
+
+    /** A toast with an action (Undo) stays longer, so there's time to reach it. */
+    val WithAction: Duration = 8.seconds
 }

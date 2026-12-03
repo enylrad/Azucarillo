@@ -112,8 +112,7 @@ fun AzScreen(
         AzToastHost(
             message = toast,
             onDismiss = onToastDismiss,
-            // A toast with an action (Undo) stays longer, so there's time to reach it.
-            durationMillis = if (toastAction != null) ACTION_TOAST_MILLIS else 3500,
+            duration = if (toastAction != null) AzToastDefaults.WithAction else AzToastDefaults.Duration,
             actionLabel = toastAction,
             onAction = onToastAction,
             bottomOffset = if (bottomBar != null) barHeight else 0.dp,
@@ -223,4 +222,3 @@ fun AzListRow(
     }
 }
 
-private const val ACTION_TOAST_MILLIS = 8000L

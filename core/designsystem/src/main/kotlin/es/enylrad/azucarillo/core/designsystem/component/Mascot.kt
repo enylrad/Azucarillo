@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /** How the mascot feels, which changes its face. */
@@ -74,7 +75,7 @@ fun Mascot(
     val blink = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(BLINK_EVERY_MILLIS)
+            delay(BLINK_EVERY)
             blink.animateTo(0.1f, tween(80))
             blink.animateTo(1f, tween(120))
         }
@@ -186,4 +187,4 @@ private fun DrawScope.drawFace(s: Float, mood: MascotMood, blink: Float, ink: Co
 }
 
 private const val BOB_MILLIS = 1400
-private const val BLINK_EVERY_MILLIS = 3800L
+private val BLINK_EVERY = 3800.milliseconds

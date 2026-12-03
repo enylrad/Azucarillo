@@ -6,14 +6,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** What a tap on a point does. */
 internal enum class SitesMode {
@@ -55,7 +55,7 @@ internal class SitesViewModel @Inject constructor(
             next = rotation.nextSite(zone),
             confirmReset = local.confirmReset,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SitesUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, SitesUiState())
 
     fun onZoneSelected(zone: Zone) = local.update { it.copy(zone = zone) }
 

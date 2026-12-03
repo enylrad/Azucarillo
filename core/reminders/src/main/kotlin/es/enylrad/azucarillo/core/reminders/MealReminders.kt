@@ -17,6 +17,12 @@ import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,11 +31,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
@@ -75,7 +76,7 @@ class MealReminders @Inject constructor(
                 // The child's phone may have marked it a moment ago: look at the latest data first.
                 // Offline, the mirror is all there is, and the text says it may be out of date.
                 // Capped well under the time a receiver is kept alive.
-                withTimeoutOrNull(REFRESH_TIMEOUT_MS) { sync.refresh() }
+                withTimeoutOrNull(REFRESH_TIMEOUT) { sync.refresh() }
                 // The meal's day, even when its time plus the margin went past midnight.
                 val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
                 if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
@@ -158,7 +159,7 @@ class MealReminders @Inject constructor(
     private companion object {
         const val NOTIFICATION_ID_BASE = 100
         const val PARENT_NOTIFICATION_ID_BASE = 200
-        const val REFRESH_TIMEOUT_MS = 8_000L
+        val REFRESH_TIMEOUT = 8.seconds
     }
 }
 
