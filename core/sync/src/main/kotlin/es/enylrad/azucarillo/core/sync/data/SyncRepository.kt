@@ -445,17 +445,18 @@ class SyncRepository @Inject constructor(
 
     private fun aad(code: PairingCode, id: String) = "${code.familyId}/$id"
 
-    private fun snapshots(listen: (EventListener<QuerySnapshot>) -> ListenerRegistration): Flow<QuerySnapshot> =
-        callbackFlow {
-            val registration = listen { value, error ->
-                if (error != null) {
-                    close(error)
-                } else if (value != null) {
-                    trySend(value)
-                }
+    private fun snapshots(
+        listen: (EventListener<QuerySnapshot>) -> ListenerRegistration,
+    ): Flow<QuerySnapshot> = callbackFlow {
+        val registration = listen { value, error ->
+            if (error != null) {
+                close(error)
+            } else if (value != null) {
+                trySend(value)
             }
-            awaitClose { registration.remove() }
         }
+        awaitClose { registration.remove() }
+    }
 
     private fun Throwable.toSyncError(): SyncError = when (this) {
         is SyncException -> error

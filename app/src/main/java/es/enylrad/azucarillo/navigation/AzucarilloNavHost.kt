@@ -56,10 +56,12 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
 /** Screens travel only a quarter of the width, so the slide hints at direction without dragging. */
 private fun slideOffset(fullWidth: Int) = fullWidth / 4
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideIn(direction: SlideDirection): EnterTransition =
-    slideIntoContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
-        fadeIn(tween(AzMotion.MEDIUM))
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideIn(
+    direction: SlideDirection,
+): EnterTransition = slideIntoContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
+    fadeIn(tween(AzMotion.MEDIUM))
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideOut(direction: SlideDirection): ExitTransition =
-    slideOutOfContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
-        fadeOut(tween(AzMotion.MEDIUM))
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideOut(
+    direction: SlideDirection,
+): ExitTransition = slideOutOfContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
+    fadeOut(tween(AzMotion.MEDIUM))
