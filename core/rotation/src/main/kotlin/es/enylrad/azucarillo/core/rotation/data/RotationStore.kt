@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalTime
+import java.time.temporal.ChronoField
 
 /** The rotation's saved state: where each zone is, which sites are off and the zone last chosen. */
 data class RotationState(
@@ -59,7 +60,7 @@ internal class RotationStore(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun setMealTime(meal: Meal, time: LocalTime) {
-        dataStore.edit { it[mealTimeKey(meal)] = time.toSecondOfDay() / 60 }
+        dataStore.edit { it[mealTimeKey(meal)] = time.get(ChronoField.MINUTE_OF_DAY) }
     }
 
     suspend fun setMealReminder(meal: Meal, enabled: Boolean) {
@@ -77,7 +78,7 @@ internal class RotationStore(private val dataStore: DataStore<Preferences>) {
             prefs[DISABLED] = state.disabled.map { it.key }.toSet()
             prefs[SELECTED_ZONE] = state.selectedZone.name
             Meal.entries.forEach { meal ->
-                prefs[mealTimeKey(meal)] = plan.timeOf(meal).toSecondOfDay() / 60
+                prefs[mealTimeKey(meal)] = plan.timeOf(meal).get(ChronoField.MINUTE_OF_DAY)
                 prefs[mealReminderKey(meal)] = plan.reminders[meal] ?: true
             }
             prefs[REMINDERS_ON] = plan.remindersOn
@@ -98,7 +99,7 @@ internal class RotationStore(private val dataStore: DataStore<Preferences>) {
     private fun Preferences.toMealPlan() = MealPlan(
         times = Meal.entries.associateWith { meal ->
             this[mealTimeKey(meal)]?.takeIf { it in 0 until MINUTES_PER_DAY }
-                ?.let { LocalTime.of(it / 60, it % 60) } ?: meal.defaultTime
+                ?.let { LocalTime.MIDNIGHT.plusMinutes(it.toLong()) } ?: meal.defaultTime
         },
         reminders = Meal.entries.associateWith { meal -> this[mealReminderKey(meal)] ?: true },
         remindersOn = this[REMINDERS_ON] ?: false,

@@ -45,7 +45,7 @@ data class SiteUsage(val site: Site, val count: Int, val last: LocalDateTime?) {
         val day = last?.toLocalDate() ?: return Recency.NEVER
         return when {
             !day.isBefore(today) -> Recency.TODAY
-            day.isAfter(today.minusDays(7)) -> Recency.THIS_WEEK
+            day.isAfter(today.minusWeeks(1)) -> Recency.THIS_WEEK
             else -> Recency.OLDER
         }
     }

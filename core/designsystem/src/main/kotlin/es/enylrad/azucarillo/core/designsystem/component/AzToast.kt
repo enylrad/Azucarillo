@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration
@@ -57,14 +58,14 @@ fun BoxScope.AzToastHost(
             onDismiss()
         }
     }
-    val bottomPadding = if (bottomOffset > 0.dp) bottomOffset else 16.dp
+    val bottomPadding = if (bottomOffset > 0.dp) bottomOffset else AzSpacing.large
     AnimatedVisibility(
         visible = message != null,
         modifier = Modifier
             .align(Alignment.BottomCenter)
             // A bottom bar already accounts for the navigation bar in its height.
             .then(if (bottomOffset > 0.dp) Modifier else Modifier.navigationBarsPadding())
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomPadding),
+            .padding(start = AzSpacing.large, end = AzSpacing.large, top = AzSpacing.large, bottom = bottomPadding),
         enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {
@@ -72,9 +73,12 @@ fun BoxScope.AzToastHost(
             modifier = Modifier.fillMaxWidth(),
             glow = true,
             opaque = true,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(horizontal = AzSpacing.xLarge, vertical = AzSpacing.large),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
+            ) {
                 Box(Modifier.weight(1f)) {
                     AzText(
                         text = lastMessage.orEmpty(),

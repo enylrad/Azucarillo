@@ -31,13 +31,29 @@ object AzMotion {
     /** Delay between items of a staggered entrance. */
     val STAGGER: Duration = 60.milliseconds
 
+    /**
+     * How far a pressed element shrinks: large surfaces barely, small targets more, so every press
+     * is felt without a big card jumping around.
+     */
+    const val PRESS_SURFACE = 0.98f
+    const val PRESS_CONTROL = 0.95f
+    const val PRESS_TILE = 0.92f
+    const val PRESS_CHIP = 0.9f
+    const val PRESS_ICON = 0.88f
+
+    /** Content swapped in (a spinner, a label) grows from this scale as it fades in. */
+    const val POP_IN_SCALE = 0.8f
+
     /** The playful overshoot of thumbs and dialogs settling into place. */
     fun <T> bouncy(): SpringSpec<T> =
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
 }
 
 /** Shrinks slightly with a springy release while pressed: the app's replacement for ripples. */
-fun Modifier.pressScale(interactionSource: InteractionSource, pressedScale: Float = 0.95f): Modifier = composed {
+fun Modifier.pressScale(
+    interactionSource: InteractionSource,
+    pressedScale: Float = AzMotion.PRESS_CONTROL,
+): Modifier = composed {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
@@ -57,7 +73,7 @@ fun Modifier.pressScale(interactionSource: InteractionSource, pressedScale: Floa
 fun Modifier.azEntrance(index: Int = 0): Modifier = composed {
     val alpha = remember { Animatable(0f) }
     val offset = remember { Animatable(1f) }
-    val distance = with(LocalDensity.current) { 24.dp.toPx() }
+    val distance = with(LocalDensity.current) { EntranceDistance.toPx() }
     LaunchedEffect(Unit) {
         delay(index * AzMotion.STAGGER)
         launch { alpha.animateTo(1f, tween(AzMotion.SLOW)) }
@@ -68,3 +84,6 @@ fun Modifier.azEntrance(index: Int = 0): Modifier = composed {
         translationY = offset.value * distance
     }
 }
+
+/** How far below its place an item starts its entrance. */
+private val EntranceDistance = 24.dp

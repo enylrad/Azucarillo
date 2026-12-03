@@ -26,6 +26,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.sync.data.LinkedPhone
@@ -45,12 +46,12 @@ fun SharingSettingsSection(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status = state.status
     if (status == SyncStatus.Unavailable) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(
             stringResource(if (status is SyncStatus.Following) R.string.following_title else R.string.sharing_title),
         )
         AzCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 when (status) {
                     SyncStatus.Unavailable -> Unit
 
@@ -120,12 +121,12 @@ private fun SharingOn(
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
         ) {
             QrCode(
                 text = status.code.toUri(),
                 contentDescription = stringResource(R.string.sharing_code_description),
-                modifier = Modifier.fillMaxWidth().widthIn(max = 320.dp),
+                modifier = Modifier.fillMaxWidth().widthIn(max = QrMaxWidth),
             )
             Secondary(stringResource(R.string.sharing_code_hint), textAlign = TextAlign.Center)
         }
@@ -240,3 +241,6 @@ private fun SyncError.sharingText(): Int = when (this) {
     SyncError.Offline -> R.string.sharing_problem_offline
     else -> R.string.sharing_problem_failed
 }
+
+/** The QR code stays scannable without filling a tablet's screen. */
+private val QrMaxWidth = 320.dp

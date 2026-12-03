@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
@@ -35,6 +34,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTextField
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.update.model.UpdateState
 import es.enylrad.azucarillo.core.update.model.isBusy
@@ -64,10 +64,10 @@ private fun UpdateSettingsContent(
     var tokenVisible by rememberSaveable { mutableStateOf(false) }
     val tokenTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation()
     val toggleLabel = if (tokenVisible) R.string.update_settings_token_hide else R.string.update_settings_token_show
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.update_settings_title))
         AzCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 AzTextField(
                     value = token,
                     onValueChange = { onEvent(UpdateSettingsEvent.TokenChanged(it)) },
@@ -91,7 +91,7 @@ private fun UpdateSettingsContent(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AzSpacing.small),
                 ) {
                     AzButton(
                         text = stringResource(R.string.update_settings_check),

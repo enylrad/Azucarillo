@@ -76,8 +76,8 @@ fun Mascot(
     LaunchedEffect(Unit) {
         while (true) {
             delay(BLINK_EVERY)
-            blink.animateTo(0.1f, tween(80))
-            blink.animateTo(1f, tween(120))
+            blink.animateTo(EYES_SHUT, tween(BLINK_CLOSE_MILLIS))
+            blink.animateTo(1f, tween(BLINK_OPEN_MILLIS))
         }
     }
     val jump = remember { Animatable(0f) }
@@ -86,7 +86,7 @@ fun Mascot(
         if (celebrateKey == null || celebrateKey == jumped) return@LaunchedEffect
         jumped = celebrateKey
         jump.snapTo(0f)
-        jump.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+        jump.animateTo(1f, tween(JUMP_MILLIS, easing = FastOutSlowInEasing))
         jump.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
     }
     Canvas(
@@ -94,16 +94,16 @@ fun Mascot(
             .size(size)
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
             .graphicsLayer {
-                translationY = -(bob * 0.04f + jump.value * 0.25f) * this.size.height
-                rotationZ = (bob - 0.5f) * 4f
+                translationY = -(bob * BOB_HEIGHT + jump.value * JUMP_HEIGHT) * this.size.height
+                rotationZ = (bob - 0.5f) * TILT_DEGREES
             },
     ) {
         // Everything below is drawn as a fraction of the canvas.
         val unit = this.size.minDimension
         // Shadow on the floor shrinks as the cube rises.
-        val shadowScale = 1f - bob * 0.1f - jump.value * 0.3f
+        val shadowScale = 1f - bob * BOB_SHADOW_SHRINK - jump.value * JUMP_SHADOW_SHRINK
         drawOval(
-            color = Color.Black.copy(alpha = if (colors.isDark) 0.35f else 0.12f),
+            color = Color.Black.copy(alpha = if (colors.isDark) DARK_SHADOW_ALPHA else LIGHT_SHADOW_ALPHA),
             topLeft = Offset(unit * (0.5f - 0.3f * shadowScale), unit * 0.9f),
             size = Size(unit * 0.6f * shadowScale, unit * 0.07f),
         )
@@ -196,3 +196,22 @@ private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink:
 
 private const val BOB_MILLIS = 1400
 private val BLINK_EVERY = 3800.milliseconds
+
+/** A blink: the eyes nearly shut, quickly, then open a little slower. */
+private const val EYES_SHUT = 0.1f
+private const val BLINK_CLOSE_MILLIS = 80
+private const val BLINK_OPEN_MILLIS = 120
+
+/** The idle bob and the celebration jump, as shares of the mascot's height. */
+private const val BOB_HEIGHT = 0.04f
+private const val JUMP_HEIGHT = 0.25f
+private const val JUMP_MILLIS = 220
+
+/** The total sway of the idle bob, from leaning one way to the other. */
+private const val TILT_DEGREES = 4f
+
+/** The floor shadow shrinks as the cube rises. */
+private const val BOB_SHADOW_SHRINK = 0.1f
+private const val JUMP_SHADOW_SHRINK = 0.3f
+private const val DARK_SHADOW_ALPHA = 0.35f
+private const val LIGHT_SHADOW_ALPHA = 0.12f

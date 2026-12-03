@@ -84,7 +84,7 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
             val connection = when (asset.responseCode) {
                 HttpURLConnection.HTTP_OK -> asset
 
-                in 300..399 -> {
+                in REDIRECTS -> {
                     val location = asset.getHeaderField("Location") ?: throw UpdateException(UpdateError.DOWNLOAD)
                     asset.disconnect()
                     (URL(location).openConnection() as HttpURLConnection).apply {
@@ -114,10 +114,10 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
                             output.write(buffer, 0, read)
                             copied += read
                             // Report whole percentages only, to avoid flooding the UI state.
-                            val percent = if (total > 0) (copied * 100 / total).toInt() else 0
+                            val percent = if (total > 0) (copied * PERCENT / total).toInt() else 0
                             if (percent != reported) {
                                 reported = percent
-                                onProgress(percent / 100f)
+                                onProgress(percent.toFloat() / PERCENT)
                             }
                         }
                     }
@@ -235,3 +235,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         }
     }
 }
+
+/** HTTP 3xx: GitHub sends release assets from a redirect to its storage. */
+private val REDIRECTS = 300..399
+private const val PERCENT = 100

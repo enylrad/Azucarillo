@@ -48,7 +48,7 @@ fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
             site == next -> SiteMark(accent.main, colors.onAccent, pulse = true)
 
             Rotation.isDoneThisRound(site, next) -> SiteMark(
-                accent.main.copy(alpha = 0.35f),
+                accent.main.copy(alpha = DONE_ALPHA),
                 colors.textPrimary,
                 check = true,
             )
@@ -98,3 +98,6 @@ fun recencyColor(recency: Recency): Color {
         Recency.NEVER -> colors.glassStrong
     }
 }
+
+/** A site already used this round is a faded version of its zone's color. */
+private const val DONE_ALPHA = 0.35f

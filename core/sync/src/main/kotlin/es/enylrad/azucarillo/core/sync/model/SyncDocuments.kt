@@ -125,7 +125,7 @@ object SyncDocuments {
     private fun gunzip(bytes: ByteArray): String = GZIPInputStream(bytes.inputStream()).use { input ->
         // A month of injections is a few KB; anything far bigger isn't ours.
         val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8 * 1024)
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {
             val read = input.read(buffer)
             if (read < 0) break

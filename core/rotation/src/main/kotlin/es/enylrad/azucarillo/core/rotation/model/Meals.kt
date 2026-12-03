@@ -1,6 +1,7 @@
 package es.enylrad.azucarillo.core.rotation.model
 
 import java.time.LocalTime
+import java.time.temporal.ChronoField
 import kotlin.math.abs
 
 /** The five meals of the day, each with an injection. Order is the order of the day. */
@@ -36,6 +37,6 @@ data class MealPlan(
  */
 fun suggestedMeal(now: LocalTime, done: Set<Meal>, plan: MealPlan): Meal {
     val pending = Meal.entries.filter { it !in done }.ifEmpty { Meal.entries }
-    val minute = now.toSecondOfDay() / 60
-    return pending.minBy { abs(plan.timeOf(it).toSecondOfDay() / 60 - minute) }
+    val minute = now.get(ChronoField.MINUTE_OF_DAY)
+    return pending.minBy { abs(plan.timeOf(it).get(ChronoField.MINUTE_OF_DAY) - minute) }
 }

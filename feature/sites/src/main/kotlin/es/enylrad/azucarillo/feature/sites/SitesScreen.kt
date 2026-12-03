@@ -38,6 +38,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -125,7 +126,7 @@ private fun SitesContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
             AzButton(
                 text = stringResource(R.string.sites_enable_all),
                 onClick = onEnableAll,
@@ -185,15 +186,21 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
             )
         }
 
-        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium)) {
             Side.entries.forEach { side ->
                 Column(
                     Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
                 ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.title)
-                    SiteTemplate(zone, side, mark, Modifier.fillMaxWidth().height(300.dp), onSiteClick = onSiteClick)
+                    SiteTemplate(
+                        zone,
+                        side,
+                        mark,
+                        Modifier.fillMaxWidth().height(TemplateHeight),
+                        onSiteClick = onSiteClick,
+                    )
                 }
             }
         }
@@ -212,3 +219,5 @@ private val SitesMode.labelRes: Int
         SitesMode.Toggle -> R.string.sites_mode_toggle
         SitesMode.ChooseNext -> R.string.sites_mode_next
     }
+
+private val TemplateHeight = 300.dp

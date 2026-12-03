@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.backup.model.Backup
@@ -32,6 +31,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.feature.settings.R
@@ -85,16 +85,16 @@ private fun BackupSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = AzucarilloTheme.colors
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.backup_title))
         AzCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 AzText(
                     stringResource(R.string.backup_summary),
                     style = AzucarilloTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                     AzButton(
                         text = stringResource(R.string.backup_export),
                         onClick = onExport,

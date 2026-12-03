@@ -41,7 +41,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
         animationSpec = infiniteRepeatable(tween(DRIFT_MILLIS, easing = LinearEasing), RepeatMode.Restart),
         label = "drift",
     )
-    val glowAlpha = if (colors.isDark) 0.32f else 0.45f
+    val glowAlpha = if (colors.isDark) DARK_GLOW_ALPHA else LIGHT_GLOW_ALPHA
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -79,7 +79,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
 /** A radial glow whose center circles slowly around (centerX, centerY), in fractions of the canvas. */
 private fun DrawScope.blob(color: Color, phase: Float, centerX: Float, centerY: Float, radius: Float) {
     val angle = phase * 2 * PI
-    val wobble = size.minDimension * 0.08f
+    val wobble = size.minDimension * WOBBLE_SHARE
     val center = Offset(
         x = size.width * centerX + cos(angle).toFloat() * wobble,
         y = size.height * centerY + sin(angle).toFloat() * wobble,
@@ -93,3 +93,10 @@ private fun DrawScope.blob(color: Color, phase: Float, centerX: Float, centerY: 
 }
 
 private const val DRIFT_MILLIS = 24_000
+
+/** The glows are brighter on the light theme, where they would otherwise wash out. */
+private const val DARK_GLOW_ALPHA = 0.32f
+private const val LIGHT_GLOW_ALPHA = 0.45f
+
+/** How far a glow's center wanders, as a share of the screen's shorter side. */
+private const val WOBBLE_SHARE = 0.08f

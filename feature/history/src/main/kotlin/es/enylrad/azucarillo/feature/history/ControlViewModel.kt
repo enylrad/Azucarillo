@@ -43,7 +43,7 @@ internal data class ControlUiState(
     val selected: Site? = null,
     val tab: ControlTab = ControlTab.Map,
     /** The month the history tab shows. */
-    val month: YearMonth = YearMonth.of(2000, 1),
+    val month: YearMonth = PlaceholderMonth,
     /** Injections in [month], newest first. */
     val monthInjections: List<Injection> = emptyList(),
     /** The day of the oldest injection, or null when there are none. */
@@ -133,3 +133,6 @@ internal class ControlViewModel @Inject constructor(
 }
 
 private data class MonthHistory(val month: YearMonth, val injections: List<Injection>, val firstDay: LocalDate?)
+
+/** Any month will do until the real one loads: the control screen draws nothing while loading. */
+private val PlaceholderMonth = YearMonth.of(2000, 1)

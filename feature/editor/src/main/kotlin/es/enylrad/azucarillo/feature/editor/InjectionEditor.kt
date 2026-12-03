@@ -46,8 +46,11 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -145,7 +148,7 @@ private fun EditorDialog(
                     minutePlus = stringResource(R.string.editor_minute_plus),
                 ),
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(AzSpacing.xxSmall))
             ProvideAccent(AzAccent.Danger) {
                 AzButton(
                     text = stringResource(R.string.editor_delete),
@@ -182,19 +185,22 @@ private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Uni
             )
         }
 
-        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Template.LIMB -> Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
+        ) {
             Side.entries.forEach { side ->
                 Column(
                     Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
                 ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label)
                     SiteTemplate(
                         zone,
                         side,
                         marks,
-                        Modifier.fillMaxWidth().height(170.dp),
+                        Modifier.fillMaxWidth().height(TemplateHeight),
                         onSiteClick = onSiteSelected,
                     )
                 }
@@ -215,18 +221,18 @@ private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .width(52.dp)
-                    .pressScale(interaction, 0.9f)
+                    .width(MealChipWidth)
+                    .pressScale(interaction, AzMotion.PRESS_CHIP)
                     .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) },
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(MealCircleSize)
                         .clip(CircleShape)
                         .background(if (isSelected) accent.main else colors.glassStrong)
                         .border(
-                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) AzStroke.thick else AzStroke.thin,
                             if (isSelected) accent.main else colors.glassBorder,
                             CircleShape,
                         ),
@@ -235,12 +241,12 @@ private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
                         meal.icon,
                         contentDescription = null,
                         tint = if (isSelected) colors.onAccent else colors.textPrimary,
-                        size = 22.dp,
+                        size = MealIconSize,
                     )
                 }
                 AzText(
                     stringResource(meal.nameRes),
-                    style = AzucarilloTheme.typography.caption.copy(fontSize = 10.sp, letterSpacing = 0.sp),
+                    style = AzucarilloTheme.typography.caption.copy(fontSize = MealLabelSize, letterSpacing = 0.sp),
                     color = if (isSelected) accent.main else colors.textSecondary,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -284,3 +290,11 @@ private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
 }
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
+
+private val TemplateHeight = 170.dp
+
+/** The meal chips, smaller than on the home screen to fit inside the dialog. */
+private val MealChipWidth = 52.dp
+private val MealCircleSize = 40.dp
+private val MealIconSize = 22.dp
+private val MealLabelSize = 10.sp

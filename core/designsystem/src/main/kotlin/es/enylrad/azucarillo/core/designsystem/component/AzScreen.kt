@@ -36,8 +36,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /**
@@ -63,6 +65,8 @@ fun AzScreen(
 ) {
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
+    // Tighter above a pinned bar, so more of the content fits over it.
+    val contentGap = if (bottomBar != null) AzSpacing.medium else AzSpacing.large
     Box(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -73,19 +77,19 @@ fun AzScreen(
             if (title != null) {
                 AzTopBar(title = title, onBack = onBack, backDescription = backDescription, actions = actions)
             } else {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(AzSpacing.xxSmall))
             }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = AzSpacing.xLarge)
                     .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(if (bottomBar != null) 12.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(contentGap),
             ) {
                 content()
                 // Room for the last card to scroll out from under the pinned bar.
-                Spacer(Modifier.height(24.dp + barHeight))
+                Spacer(Modifier.height(AzSpacing.xxLarge + barHeight))
             }
         }
         if (bottomBar != null) {
@@ -99,12 +103,17 @@ fun AzScreen(
                     .background(
                         Brush.verticalGradient(
                             0f to colors.backgroundBottom.copy(alpha = 0f),
-                            0.3f to colors.backgroundBottom.copy(alpha = 0.97f),
+                            BAR_FADE_END to colors.backgroundBottom.copy(alpha = BAR_FADE_ALPHA),
                             1f to colors.backgroundBottom,
                         ),
                     )
                     .navigationBarsPadding()
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp),
+                    .padding(
+                        start = AzSpacing.xLarge,
+                        end = AzSpacing.xLarge,
+                        top = AzSpacing.largePlus,
+                        bottom = AzSpacing.smallPlus,
+                    ),
             ) {
                 bottomBar()
             }
@@ -132,9 +141,9 @@ fun AzTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = AzSpacing.xLarge, vertical = AzSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
     ) {
         if (onBack != null) {
             AzIconButton(Icons.AutoMirrored.Rounded.ArrowBack, backDescription.orEmpty(), onBack)
@@ -148,7 +157,7 @@ fun AzTopBar(
                 .semantics { heading() }
                 .azEntrance(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
+        Row(horizontalArrangement = Arrangement.spacedBy(AzSpacing.small)) { actions() }
     }
 }
 
@@ -158,7 +167,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: (@Compo
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
     ) {
         AzText(
             text = text.uppercase(),
@@ -166,7 +175,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: (@Compo
             color = AzucarilloTheme.colors.textMuted,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 4.dp, top = 8.dp)
+                .padding(start = AzSpacing.xxSmall, top = AzSpacing.small)
                 .semantics { heading() },
         )
         trailing?.invoke()
@@ -190,7 +199,7 @@ fun AzListRow(
     val interaction = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
         Modifier
-            .pressScale(interaction, pressedScale = 0.98f)
+            .pressScale(interaction, pressedScale = AzMotion.PRESS_SURFACE)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     } else {
         Modifier
@@ -199,16 +208,16 @@ fun AzListRow(
         modifier = modifier
             .fillMaxWidth()
             .then(clickable)
-            .padding(vertical = 6.dp),
+            .padding(vertical = AzSpacing.xSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
     ) {
         if (icon != null) {
             Box(contentAlignment = Alignment.Center) {
                 AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main)
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
             AzText(title, style = AzucarilloTheme.typography.title)
             if (subtitle != null) {
                 AzText(subtitle, style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
@@ -221,3 +230,7 @@ fun AzListRow(
         }
     }
 }
+
+/** The pinned bar's top fades in over this share of its height, to almost opaque. */
+private const val BAR_FADE_END = 0.3f
+private const val BAR_FADE_ALPHA = 0.97f

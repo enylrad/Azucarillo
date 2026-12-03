@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /** Choice between a few options with a glowing thumb that springs to the selected one. */
@@ -46,11 +48,11 @@ fun <T> AzSegmented(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(Height)
             .clip(shape)
             .background(colors.glassStrong)
-            .border(1.dp, colors.glassBorder, shape)
-            .padding(4.dp),
+            .border(AzStroke.thin, colors.glassBorder, shape)
+            .padding(AzSpacing.xxSmall),
     ) {
         val itemWidth = maxWidth / options.size
         val index = options.indexOf(selected).coerceAtLeast(0)
@@ -64,7 +66,7 @@ fun <T> AzSegmented(
                 .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .width(itemWidth)
                 .fillMaxHeight()
-                .glow(shape, accent.glow.copy(alpha = 0.5f), 12.dp, offsetY = 2.dp)
+                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), GlowRadius, offsetY = GlowOffset)
                 .clip(shape)
                 .background(Brush.horizontalGradient(listOf(accent.main, accent.glow))),
         )
@@ -93,3 +95,8 @@ fun <T> AzSegmented(
         }
     }
 }
+
+private val Height = 48.dp
+private const val GLOW_ALPHA = 0.5f
+private val GlowRadius = 12.dp
+private val GlowOffset = 2.dp

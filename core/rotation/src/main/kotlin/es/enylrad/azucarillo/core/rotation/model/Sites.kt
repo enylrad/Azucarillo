@@ -35,7 +35,7 @@ data class Site(val zone: Zone, val side: Side, val number: Int) {
         /** Reads a [key] back; null for anything unknown, so a damaged value is just ignored. */
         fun fromKey(key: String): Site? {
             val parts = key.split('_')
-            if (parts.size != 3) return null
+            if (parts.size != KEY_PARTS) return null
             val zone = Zone.entries.firstOrNull { it.name == parts[0] } ?: return null
             val side = Side.entries.firstOrNull { it.name == parts[1] } ?: return null
             val number = parts[2].toIntOrNull()?.takeIf { it in 1..SITES_PER_SIDE } ?: return null
@@ -50,3 +50,6 @@ data class Site(val zone: Zone, val side: Side, val number: Int) {
         val ALL: List<Site> by lazy { Zone.entries.flatMap { all(it) } }
     }
 }
+
+/** A key is zone, side and number. */
+private const val KEY_PARTS = 3

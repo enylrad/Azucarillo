@@ -31,21 +31,21 @@ fun AzProgressBar(progress: Float?, modifier: Modifier = Modifier) {
     val accent = AzucarilloTheme.accent
     val animated by animateFloatAsState((progress ?: 0f).coerceIn(0f, 1f), tween(AzMotion.MEDIUM), label = "progress")
     val sweep by rememberInfiniteTransition(label = "progressSweep").animateFloat(
-        -0.4f,
+        -SWEEP_SHARE,
         1f,
-        infiniteRepeatable(tween(1200, easing = LinearEasing)),
+        infiniteRepeatable(tween(SWEEP_MILLIS, easing = LinearEasing)),
         label = "progressSweepX",
     )
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .height(6.dp)
+            .height(Height)
             .clip(AzucarilloTheme.shapes.pill)
             .background(colors.glassStrong),
     ) {
         val fill = Brush.horizontalGradient(listOf(accent.glow, accent.main))
         val bar = if (progress == null) {
-            Modifier.offset { IntOffset((maxWidth * sweep).roundToPx(), 0) }.width(maxWidth * 0.4f)
+            Modifier.offset { IntOffset((maxWidth * sweep).roundToPx(), 0) }.width(maxWidth * SWEEP_SHARE)
         } else {
             Modifier.fillMaxWidth(animated)
         }
@@ -57,3 +57,9 @@ fun AzProgressBar(progress: Float?, modifier: Modifier = Modifier) {
         )
     }
 }
+
+private val Height = 6.dp
+
+/** The indeterminate highlight's width as a share of the track; it starts fully off the left edge. */
+private const val SWEEP_SHARE = 0.4f
+private const val SWEEP_MILLIS = 1200

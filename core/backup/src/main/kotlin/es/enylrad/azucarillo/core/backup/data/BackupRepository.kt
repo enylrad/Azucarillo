@@ -85,7 +85,7 @@ class BackupRepository @Inject constructor(
 /** `InputStream.readNBytes` is Android 13+; this reads up to [limit] bytes on every version. */
 private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
     val out = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(16 * 1024)
+    val buffer = ByteArray(READ_BUFFER_BYTES)
     while (out.size() < limit) {
         val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
         if (read < 0) break
@@ -93,3 +93,5 @@ private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
     }
     return out.toByteArray()
 }
+
+private const val READ_BUFFER_BYTES = 16 * 1024
