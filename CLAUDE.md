@@ -309,6 +309,15 @@ here, ask the owner before inventing one.
 
 - **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. Code, identifiers and comments are
   in English. A comment explains *why*, not *what*; KDoc on public APIs.
+- **Names say what the value is:** `center`, `radius`, `size`, never `c`, `r`, `s`, also for
+  lambda and function parameters. Only `x`/`y` for coordinates, `i` for an index, `it` in a
+  short lambda and `e` in a `catch` are fine.
+- **Formatting is ktlint's call** (`intellij_idea` style, rules in `.editorconfig`): run
+  `./gradlew.bat ktlintFormat` and don't hand-format against it; `ktlintCheck` runs on `check`.
+  Lines are at most 120 characters. A call stays on one line while it fits; otherwise one
+  argument per line, never half-wrapped. Before breaking a line, pull a computed value into a
+  named `val`: it usually reads better than the break. Sibling definitions (the styles of a
+  type scale, the colors of a palette) all take the same shape, so they compare at a glance.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:
   - `res/values/strings.xml` in English, the default;
   - `res/values-es/strings.xml` in Spanish;
@@ -342,6 +351,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 ```
 
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`.
 - **Release build:** `./gradlew.bat :app:assembleRelease` →
   `app/build/outputs/apk/release/app-release.apk`.
