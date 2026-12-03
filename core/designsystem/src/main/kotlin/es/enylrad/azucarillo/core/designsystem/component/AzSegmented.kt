@@ -1,9 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +25,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -56,12 +56,12 @@ fun <T> AzSegmented(
         val index = options.indexOf(selected).coerceAtLeast(0)
         val thumbOffset by animateDpAsState(
             itemWidth * index,
-            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+            AzMotion.bouncy(),
             label = "segmentThumb",
         )
         Box(
             Modifier
-                .offset(x = thumbOffset)
+                .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .width(itemWidth)
                 .fillMaxHeight()
                 .glow(shape, accent.glow.copy(alpha = 0.5f), 12.dp, offsetY = 2.dp)

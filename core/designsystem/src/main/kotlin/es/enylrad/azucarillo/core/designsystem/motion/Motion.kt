@@ -2,6 +2,7 @@ package es.enylrad.azucarillo.core.designsystem.motion
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -26,6 +27,10 @@ object AzMotion {
 
     /** Delay between items of a staggered entrance. */
     const val STAGGER = 60L
+
+    /** The playful overshoot of thumbs and dialogs settling into place. */
+    fun <T> bouncy(): SpringSpec<T> =
+        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
 }
 
 /** Shrinks slightly with a springy release while pressed: the app's replacement for ripples. */

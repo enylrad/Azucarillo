@@ -1,9 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,7 +26,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -48,7 +48,7 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
     val accent = AzucarilloTheme.accent
     val thumbOffset by animateDpAsState(
         if (checked) TrackWidth - ThumbSize - ThumbInset else ThumbInset,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        AzMotion.bouncy(),
         label = "switchThumb",
     )
     val thumbColor by animateColorAsState(if (checked) colors.onAccent else colors.textSecondary, label = "switchThumbColor")
@@ -67,7 +67,7 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
     ) {
         Box(
             Modifier
-                .offset(x = thumbOffset)
+                .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .size(ThumbSize)
                 .clip(CircleShape)
                 .background(thumbColor),

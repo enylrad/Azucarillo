@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -41,7 +42,7 @@ fun AzProgressBar(progress: Float?, modifier: Modifier = Modifier) {
     ) {
         val fill = Brush.horizontalGradient(listOf(accent.glow, accent.main))
         val bar = if (progress == null) {
-            Modifier.offset(x = maxWidth * sweep).width(maxWidth * 0.4f)
+            Modifier.offset { IntOffset((maxWidth * sweep).roundToPx(), 0) }.width(maxWidth * 0.4f)
         } else {
             Modifier.fillMaxWidth(animated)
         }
