@@ -1,6 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /** Base palette of a theme. Accents live in [AzAccent], since they follow the chosen body zone. */
@@ -113,7 +114,10 @@ enum class AzAccent { Brand, Abdomen, Arms, Legs, Gold, Danger }
 
 /** One accent resolved for the current theme: [main] for fills and text, [glow] for halos. */
 @Immutable
-data class AccentColors(val main: Color, val glow: Color)
+data class AccentColors(val main: Color, val glow: Color) {
+    /** The accent's fill, from [main] on the left to [glow] on the right, as on primary buttons. */
+    val gradient: Brush get() = Brush.horizontalGradient(listOf(main, glow))
+}
 
 internal fun AzAccent.colors(dark: Boolean): AccentColors = with(AzPalette) {
     when (this@colors) {

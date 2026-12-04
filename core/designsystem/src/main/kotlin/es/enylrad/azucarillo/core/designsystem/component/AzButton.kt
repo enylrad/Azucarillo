@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -89,7 +88,7 @@ fun AzButton(
             Modifier
                 .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
                 .clip(shape)
-                .background(Brush.horizontalGradient(listOf(accent.main, accent.glow)))
+                .background(accent.gradient)
 
         AzButtonStyle.Secondary ->
             Modifier
