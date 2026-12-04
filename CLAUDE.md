@@ -209,7 +209,8 @@ install's checks; versions before 0.5.0 kept a GitHub token there, deleted on th
   ```
   firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
   ```
-  Run `npm install` in `firebase/test` first. Deploying the rules is publishing: ask the owner.
+  Run `npm ci` in `firebase/test` first. CI runs these tests on every pull request too. Deploying
+  the rules is publishing: ask the owner.
 - **Trying sharing on two emulators** without a Firebase project: start the local emulators
   (`firebase emulators:start --only firestore,auth --project demo-azucarillo`), build with
   `./gradlew.bat :app:assembleDebug -Pazucarillo.firebaseEmulator=127.0.0.1`, and on each
@@ -414,6 +415,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
 - **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
+- **Android Lint:** `./gradlew.bat lintDebug`. Errors fail the build; fix them, never with a baseline.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`.
 - **Release build:** `./gradlew.bat :app:assembleRelease` →
   `app/build/outputs/apk/release/app-release.apk`.
@@ -421,15 +423,15 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 - A debug build can't be installed over a release build (different signatures): uninstall first.
 
 **Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
-when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck` and `assembleDebug`. Turn
-them on once per clone:
+when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck`, `lintDebug` and
+`assembleDebug`. Turn them on once per clone:
 
 ```
 git config core.hooksPath .githooks
 ```
 
-**On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
+**On GitHub** the same checks, plus the Firestore rules tests in the emulator, run as CI
+(`.github/workflows/ci.yml`, job `checks`) on every pull request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
 green `checks`, and blocks force pushes and deletion. It requires no approval, since GitHub doesn't
 let the author approve their own pull request: the owner reads and merges every one. The repository is
 public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
