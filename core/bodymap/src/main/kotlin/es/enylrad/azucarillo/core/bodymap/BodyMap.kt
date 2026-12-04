@@ -9,11 +9,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -27,6 +31,7 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import kotlin.math.atan2
 
 /**
  * A whole body, drawn as the child sees themselves: their left on the screen's left. Each zone
@@ -68,14 +73,9 @@ fun BodyMap(
             Side.entries.forEach { side ->
                 val active = highlight != null && highlight.zone == zone && highlight.side == side
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
-                val rect = Rect(mapper.toPx(area.topLeft), mapper.toPx(area.bottomRight))
                 val alpha = if (active) AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse) else AREA_ALPHA
-                val corner = CornerRadius(mapper.scale * AREA_CORNER)
-                drawRoundRect(accent.main.copy(alpha = alpha), rect.topLeft, rect.size, corner)
-                if (active) {
-                    val outline = Stroke(width = mapper.scale * AREA_OUTLINE)
-                    drawRoundRect(accent.main, rect.topLeft, rect.size, corner, style = outline)
-                }
+                drawArea(area, mapper, accent.main.copy(alpha = alpha))
+                if (active) drawArea(area, mapper, accent.main, Stroke(width = mapper.scale * AREA_OUTLINE))
             }
         }
         val dotPx = mapper.scale * dotRadius
@@ -116,6 +116,17 @@ private const val AREA_ALPHA = 0.18f
 private const val AREA_ACTIVE_ALPHA = 0.55f
 private const val AREA_PULSE_ALPHA = 0.2f
 
+/**
+ * A limb template's area along its arm or thigh: from and to these fractions of the limb's length,
+ * and this much narrower on each edge, so it stays inside the outline.
+ */
+private const val LIMB_AREA_START = 0.08f
+private const val LIMB_AREA_END = 0.92f
+private const val LIMB_AREA_INSET = 0.15f
+
+/** A fraction's middle, where a strip's axis runs. */
+private const val MIDDLE = 0.5f
+
 /** The template areas' corners and the highlighted one's outline, in body units. */
 private const val AREA_CORNER = 0.6f
 private const val AREA_OUTLINE = 0.12f
@@ -140,25 +151,74 @@ private val HighlightRing = PulseRing(startAlpha = 0.7f, growth = 1.6f, width = 
 private fun mirror(x: Float) = BODY_BOUNDS.width - x
 
 /**
- * Where a template sits on the body. The abdomen template spans both sides around the navel
- * ([lobeOnly] narrows it to one lobe, for highlighting); a limb template sits on one thigh or one
- * upper arm.
+ * A straight band of the body, in body units: a limb of the silhouette, or the area a template
+ * covers. It runs from [start] to [end] and is [width] across.
  */
-private fun regionOf(zone: Zone, side: Side, lobeOnly: Boolean = false): Rect {
+private class Strip(val start: Offset, val end: Offset, val width: Float) {
+    private val length = (end - start).getDistance()
+
+    /** Unit vector from [start] to [end]. */
+    private val axis = (end - start) / length
+
+    /** Unit vector across the strip, towards the screen's right when the strip points down. */
+    private val across = Offset(axis.y, -axis.x)
+
+    val center: Offset get() = (start + end) / 2f
+
+    val size: Size get() = Size(width, length)
+
+    /** Clockwise turn, in degrees, from a strip pointing straight down to this one. */
+    val degrees: Float get() = Math.toDegrees(atan2(-axis.x, axis.y).toDouble()).toFloat()
+
+    /** The same strip on the child's other side. */
+    fun mirrored() = Strip(start.copy(x = mirror(start.x)), end.copy(x = mirror(end.x)), width)
+
+    /** The part between [from] and [to] (fractions of its length), [inset] narrower on each edge. */
+    fun part(from: Float, to: Float, inset: Float) = Strip(pointAlong(from), pointAlong(to), width - 2 * inset)
+
+    /**
+     * The point at [fraction] of the strip: x across it (0 at the left edge when pointing down), y
+     * along it from [start].
+     */
+    fun pointAt(fraction: Offset): Offset = pointAlong(fraction.y) + across * ((fraction.x - MIDDLE) * width)
+
+    private fun pointAlong(fraction: Float) = start + axis * (fraction * length)
+}
+
+/** The silhouette's limbs on the child's left; the right ones are their mirror. */
+private val UpperArm = Strip(Offset(2.6f, 3.9f), Offset(1.6f, 7.7f), width = 1.5f)
+private val Forearm = Strip(Offset(1.6f, 7.7f), Offset(1.2f, 11.2f), width = 1.2f)
+private val Thigh = Strip(Offset(3.95f, 11.6f), Offset(3.85f, 16.6f), width = 2.1f)
+private val Shin = Strip(Offset(3.85f, 16.6f), Offset(3.8f, 20.6f), width = 1.6f)
+
+/** The abdomen template around the navel, and one of its lobes, on the child's left. */
+private val Abdomen = Strip(Offset(5f, 6.7f), Offset(5f, 9.5f), width = 3.9f)
+private val AbdomenLobe = Strip(Offset(4.025f, 6.7f), Offset(4.025f, 9.5f), width = 1.95f)
+
+/**
+ * Where a template sits on the body. The abdomen template spans both sides around the navel
+ * ([lobeOnly] narrows it to one lobe, for highlighting); a limb template lies along one thigh or
+ * one upper arm, inside its outline.
+ */
+private fun regionOf(zone: Zone, side: Side, lobeOnly: Boolean = false): Strip {
     val left = when (zone) {
-        Zone.ABDOMEN -> if (lobeOnly) Rect(3.05f, 6.7f, 5f, 9.5f) else Rect(3.05f, 6.7f, 6.95f, 9.5f)
-        Zone.ARMS -> Rect(0.95f, 4.1f, 2.85f, 7.6f)
-        Zone.LEGS -> Rect(2.85f, 12.1f, 4.95f, 15.9f)
+        Zone.ABDOMEN -> if (lobeOnly) AbdomenLobe else Abdomen
+        Zone.ARMS -> UpperArm.part(LIMB_AREA_START, LIMB_AREA_END, LIMB_AREA_INSET)
+        Zone.LEGS -> Thigh.part(LIMB_AREA_START, LIMB_AREA_END, LIMB_AREA_INSET)
     }
-    if (side == Side.LEFT || (zone == Zone.ABDOMEN && !lobeOnly)) return left
-    return Rect(mirror(left.right), left.top, mirror(left.left), left.bottom)
+    return if (side == Side.LEFT || (zone == Zone.ABDOMEN && !lobeOnly)) left else left.mirrored()
 }
 
 /** Where [site] falls on the body: its template position mapped onto that template's region. */
-internal fun bodyPosition(site: Site): Offset {
-    val region = regionOf(site.zone, site.side)
-    val fraction = TemplateGeometry.fraction(site)
-    return Offset(region.left + fraction.x * region.width, region.top + fraction.y * region.height)
+internal fun bodyPosition(site: Site): Offset = regionOf(site.zone, site.side).pointAt(TemplateGeometry.fraction(site))
+
+/** A template's area as a rounded band turned along its strip, filled or with [style]. */
+private fun DrawScope.drawArea(area: Strip, mapper: Mapper, color: Color, style: DrawStyle = Fill) {
+    val center = mapper.toPx(area.center)
+    val size = area.size * mapper.scale
+    rotate(area.degrees, pivot = center) {
+        drawRoundRect(color, center - size.center, size, CornerRadius(mapper.scale * AREA_CORNER), style = style)
+    }
 }
 
 /** A friendly, faceless figure (a face would suggest a mirror view, which flips the sides). */
@@ -173,15 +233,8 @@ private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color
         drawLine(fill, mapper.toPx(from), mapper.toPx(to), strokeWidth = width * unit, cap = StrokeCap.Round)
     }
     val bothSides = listOf<(Float) -> Float>({ it }, ::mirror)
-    val limbs = buildList {
-        for (side in bothSides) {
-            add(Triple(Offset(side(2.6f), 3.9f), Offset(side(1.6f), 7.7f), 1.5f)) // upper arm
-            add(Triple(Offset(side(1.6f), 7.7f), Offset(side(1.2f), 11.2f), 1.2f)) // forearm
-            add(Triple(Offset(side(3.95f), 11.6f), Offset(side(3.85f), 16.6f), 2.1f)) // thigh
-            add(Triple(Offset(side(3.85f), 16.6f), Offset(side(3.8f), 20.6f), 1.6f)) // shin
-        }
-    }
-    limbs.forEach { (from, to, width) -> limbOutline(from, to, width) }
+    val limbs = listOf(UpperArm, Forearm, Thigh, Shin).flatMap { listOf(it, it.mirrored()) }
+    limbs.forEach { limbOutline(it.start, it.end, it.width) }
     val torso = Rect(mapper.toPx(Offset(2.75f, 3.2f)), mapper.toPx(Offset(7.25f, 12.4f)))
     drawRoundRect(
         color = outline,
@@ -189,7 +242,7 @@ private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color
         size = Size(torso.width + unit * 0.24f, torso.height + unit * 0.24f),
         cornerRadius = CornerRadius(unit * 1.4f),
     )
-    limbs.forEach { (from, to, width) -> limbFill(from, to, width) }
+    limbs.forEach { limbFill(it.start, it.end, it.width) }
     drawRoundRect(fill, torso.topLeft, torso.size, CornerRadius(unit * 1.3f))
     // Hands and feet.
     for (side in bothSides) {

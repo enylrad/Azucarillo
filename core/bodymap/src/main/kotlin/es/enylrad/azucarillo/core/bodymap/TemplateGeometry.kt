@@ -2,10 +2,10 @@ package es.enylrad.azucarillo.core.bodymap
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import es.enylrad.azucarillo.core.bodymap.TemplateGeometry.onLimbSide
 import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
-import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
 
 /**
@@ -14,7 +14,11 @@ import es.enylrad.azucarillo.core.rotation.model.template
  *
  * - Abdomen: two lobes around the navel. On each, 1 to 5 run down the outer arc (1 at the top,
  *   5 at the bottom near the middle) and 6, 7 come back up the inside.
- * - Limb (thigh, also used on the arm): two columns; 1 to 3 down one, 4 to 7 up the other.
+ * - Limb (thigh, also used on the arm): two columns; 1 to 3 down the inner one, 4 to 7 up the
+ *   outer one.
+ *
+ * Both templates show both sides together, mirrored, so the wide part (the abdomen's outer arc,
+ * the limb's long column) always faces away from the body's middle.
  */
 internal object TemplateGeometry {
 
@@ -31,7 +35,8 @@ internal object TemplateGeometry {
         7 to Offset(-1.8f, 3.5f),
     )
 
-    private val limb: Map<Int, Offset> = mapOf(
+    /** The left limb template's points, centered on its own strip; [onLimbSide] places it. */
+    private val limbLeft: Map<Int, Offset> = mapOf(
         1 to Offset(1.3f, 1.2f),
         2 to Offset(1.3f, 3.4f),
         3 to Offset(1.3f, 5.6f),
@@ -41,9 +46,16 @@ internal object TemplateGeometry {
         7 to Offset(-1.3f, 0.1f),
     )
 
+    /** One limb template's paper strip and, with a margin for the points, its bounds, centered on x = 0. */
+    private val limbPaper = Rect(-2.3f, -0.9f, 2.3f, 7.7f)
+    private val limbPaperBounds = Rect(-2.4f, -1.0f, 2.4f, 7.8f)
+
     /** Bounds of each template drawing, points plus a margin for the template's body. */
-    val abdomenBounds = Rect(-4.6f, 1.5f, 4.6f, 8.3f)
-    val limbBounds = Rect(-2.4f, -1.0f, 2.4f, 7.8f)
+    private val abdomenBounds = Rect(-4.6f, 1.5f, 4.6f, 8.3f)
+    private val limbBounds = Rect(
+        topLeft = limbPaperBounds.onLimbSide(Side.LEFT).topLeft,
+        bottomRight = limbPaperBounds.onLimbSide(Side.RIGHT).bottomRight,
+    )
 
     /** The navel, drawn between the abdomen lobes. */
     val navel = Offset(0f, 5.2f)
@@ -53,31 +65,42 @@ internal object TemplateGeometry {
         Template.LIMB -> limbBounds
     }
 
+    /** The paper strip of the limb template for [side], in template units. */
+    fun limbStrip(side: Side): Rect = limbPaper.onLimbSide(side)
+
     /**
-     * Position of [site] on its template. Abdomen sites carry their side (mirrored lobes); a limb
-     * template holds one side only, so both sides share the same positions.
+     * Position of [site] on its template: the left side's position, mirrored for the right side.
+     * Each template holds both sides: the abdomen's two lobes, or the two limb strips side by side.
      */
     fun position(site: Site): Offset = when (site.zone.template) {
-        Template.ABDOMEN -> abdomenLeft.getValue(site.number).let { left ->
-            if (site.side == Side.LEFT) left else left.copy(x = -left.x)
-        }
-
-        Template.LIMB -> limb.getValue(site.number)
+        Template.ABDOMEN -> abdomenLeft.getValue(site.number).onSide(site.side)
+        Template.LIMB -> limbLeft.getValue(site.number).onLimbSide(site.side)
     }
 
-    /** Position of [site] as a fraction (0..1) of its template's bounds. */
+    /**
+     * Position of [site] as a fraction (0..1) of the paper it is on: the whole abdomen template, or
+     * the one limb strip of its side. The body map places each fraction on that paper's spot.
+     */
     fun fraction(site: Site): Offset {
-        val area = bounds(site.zone.template)
+        val area = when (site.zone.template) {
+            Template.ABDOMEN -> abdomenBounds
+            Template.LIMB -> limbPaperBounds.onLimbSide(site.side)
+        }
         val point = position(site)
         return Offset((point.x - area.left) / area.width, (point.y - area.top) / area.height)
     }
 
-    /**
-     * The sites one template drawing shows: the abdomen template holds both sides, a limb template
-     * only [side] (one template per arm or leg).
-     */
-    fun sitesOf(zone: Zone, side: Side): List<Site> = when (zone.template) {
-        Template.ABDOMEN -> Site.all(zone)
-        Template.LIMB -> Site.all(zone).filter { it.side == side }
+    /** Mirrors a left-side position onto [side]; the left side keeps it as it is. */
+    private fun Offset.onSide(side: Side): Offset = if (side == Side.LEFT) this else copy(x = -x)
+
+    /** Moves a point of the left limb strip from its own center to its place on [side]'s strip. */
+    private fun Offset.onLimbSide(side: Side): Offset = copy(x = x - LIMB_STRIP_CENTER).onSide(side)
+
+    private fun Rect.onLimbSide(side: Side): Rect {
+        val left = translate(-LIMB_STRIP_CENTER, 0f)
+        return if (side == Side.LEFT) left else Rect(-left.right, left.top, -left.left, left.bottom)
     }
+
+    /** How far each limb strip's center sits from the middle: half a strip plus a gap between the two. */
+    private const val LIMB_STRIP_CENTER = 3.0f
 }

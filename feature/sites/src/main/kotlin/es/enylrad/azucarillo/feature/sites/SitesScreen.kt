@@ -2,29 +2,23 @@ package es.enylrad.azucarillo.feature.sites
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import es.enylrad.azucarillo.core.bodymap.SiteTemplate
+import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.enabledMarks
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.rotationMarks
-import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
@@ -39,11 +33,8 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
-import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
-import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
-import es.enylrad.azucarillo.core.rotation.model.template
 
 @Composable
 internal fun SitesScreen(onBack: () -> Unit, viewModel: SitesViewModel = hiltViewModel()) {
@@ -165,51 +156,21 @@ private fun SitesContent(
     }
 }
 
-/** The abdomen template (both lobes), or the two limb templates side by side. */
+/** The zone's templates, both sides together under their LEFT/RIGHT labels. */
 @Composable
 private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Unit) {
     val mark = when (state.mode) {
         SitesMode.Toggle -> enabledMarks(state.disabled)
         SitesMode.ChooseNext -> rotationMarks(state.next, state.disabled)
     }
-    when (zone.template) {
-        Template.ABDOMEN -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            SideLabels()
-            SiteTemplate(
-                zone,
-                Side.LEFT,
-                mark,
-                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
-                onSiteClick = onSiteClick,
-            )
-        }
-
-        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium)) {
-            Side.entries.forEach { side ->
-                Column(
-                    Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
-                ) {
-                    AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.title)
-                    SiteTemplate(
-                        zone,
-                        side,
-                        mark,
-                        Modifier.fillMaxWidth().height(TemplateHeight),
-                        onSiteClick = onSiteClick,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SideLabels() {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Side.entries.forEach { AzText(stringResource(it.nameRes), style = AzucarilloTheme.typography.title) }
-    }
+    val activeSide = state.next?.side.takeIf { state.mode == SitesMode.ChooseNext }
+    LabeledSiteTemplate(
+        zone,
+        mark,
+        AzucarilloTheme.typography.title,
+        activeSide = activeSide,
+        onSiteClick = onSiteClick,
+    )
 }
 
 private val SitesMode.labelRes: Int
@@ -217,5 +178,3 @@ private val SitesMode.labelRes: Int
         SitesMode.Toggle -> R.string.sites_mode_toggle
         SitesMode.ChooseNext -> R.string.sites_mode_next
     }
-
-private val TemplateHeight = 300.dp

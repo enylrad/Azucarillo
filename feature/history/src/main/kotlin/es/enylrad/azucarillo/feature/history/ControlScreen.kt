@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,14 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.BodyMap
+import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
 import es.enylrad.azucarillo.core.bodymap.SiteMark
-import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
 import es.enylrad.azucarillo.core.bodymap.icon
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.recencyColor
-import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzIcon
 import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
@@ -71,11 +68,8 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Recency
-import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
-import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
-import es.enylrad.azucarillo.core.rotation.model.template
 import es.enylrad.azucarillo.core.ui.text.dayLabel
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
@@ -337,7 +331,7 @@ private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, 
     }
 }
 
-/** One zone's template(s) colored by recency: easy to see which points rest and which repeat. */
+/** One zone's templates colored by recency: easy to see which points rest and which repeat. */
 @Composable
 private fun ZoneTemplates(
     zone: Zone,
@@ -354,37 +348,8 @@ private fun ZoneTemplates(
             AzIcon(zone.icon, contentDescription = null, tint = accent.main)
             AzText(stringResource(zone.nameRes), style = AzucarilloTheme.typography.title)
         }
-        when (zone.template) {
-            Template.ABDOMEN -> SiteTemplate(
-                zone,
-                Side.LEFT,
-                marks,
-                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
-                onSiteClick = onSiteClick,
-            )
-
-            Template.LIMB -> Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
-            ) {
-                Side.entries.forEach { side ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        AzText(
-                            stringResource(side.nameRes),
-                            style = AzucarilloTheme.typography.label,
-                            color = AzucarilloTheme.colors.textSecondary,
-                        )
-                        SiteTemplate(
-                            zone,
-                            side,
-                            marks,
-                            Modifier.fillMaxWidth().height(LimbTemplateHeight),
-                            onSiteClick = onSiteClick,
-                        )
-                    }
-                }
-            }
-        }
+        val labelStyle = AzucarilloTheme.typography.label.copy(color = AzucarilloTheme.colors.textSecondary)
+        LabeledSiteTemplate(zone, marks, labelStyle, onSiteClick = onSiteClick)
     }
 }
 
@@ -495,4 +460,3 @@ private val BodyMapWidth = 150.dp
 /** The recency dots, in body units: a little bigger than BodyMap's default, so their colors read. */
 private const val SITE_DOT_RADIUS = 0.22f
 private val LegendDotSize = 12.dp
-private val LimbTemplateHeight = 200.dp
