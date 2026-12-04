@@ -99,7 +99,8 @@ Kotlin and Jetpack Compose, `minSdk` 26.
   mascot are drawn in code.
 - **The rotation rules are pure Kotlin** in `core:rotation/model`, fully unit-tested.
 - Hilt with KSP, type-safe Navigation Compose, DataStore and Room, Firestore for parent mode.
-- **Style is enforced in the build:** Android Lint and ktlint run on `check`.
+- **Checked on every pull request:** unit tests, ktlint, Android Lint, the debug build and the
+  Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
 
 The architecture, conventions and release process are written down in [CLAUDE.md](CLAUDE.md).
 
