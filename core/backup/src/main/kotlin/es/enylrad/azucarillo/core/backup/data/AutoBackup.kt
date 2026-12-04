@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -58,15 +59,19 @@ class AutoBackup @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
 
-    val state: Flow<AutoBackupState> = dataStore.data.map { prefs ->
-        val folder = prefs[FOLDER]?.let(Uri::parse)
-        AutoBackupState(
-            folder = folder,
-            folderName = folder?.let { runCatching { DocumentFile.fromTreeUri(context, it)?.name }.getOrNull() },
-            lastBackup = prefs[LAST]?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
-            failed = prefs[FAILED] ?: false,
-        )
-    }.distinctUntilChanged()
+    val state: Flow<AutoBackupState> = dataStore.data
+        .map { prefs ->
+            val folder = prefs[FOLDER]?.let(Uri::parse)
+            AutoBackupState(
+                folder = folder,
+                folderName = folder?.let { runCatching { DocumentFile.fromTreeUri(context, it)?.name }.getOrNull() },
+                lastBackup = prefs[LAST]?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
+                failed = prefs[FAILED] ?: false,
+            )
+        }
+        .distinctUntilChanged()
+        // Naming the folder asks its document provider: never on the main thread.
+        .flowOn(Dispatchers.IO)
 
     /** Starts backing up after each change; called once from the Application. */
     @OptIn(FlowPreview::class)
