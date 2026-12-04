@@ -149,7 +149,6 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
             )
             return false
         }
-        pendingResult = onResult
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -157,14 +156,19 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
                 setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
         }
-        val id = installer.createSession(params)
+        // Only an IOException is expected here (no space left, the APK gone from the cache).
+        val id = try {
+            installer.createSession(params)
+        } catch (e: IOException) {
+            throw UpdateException(UpdateError.INSTALL, e)
+        }
         installer.openSession(id).use { session ->
-            val apk = File(path)
-            apk.inputStream().use { input ->
-                session.openWrite(SESSION_APK, 0, apk.length()).use { output ->
-                    input.copyTo(output)
-                    session.fsync(output)
-                }
+            try {
+                writeApk(session, File(path))
+            } catch (e: IOException) {
+                // A session left open keeps the copied APK on disk until the system drops it.
+                session.abandon()
+                throw UpdateException(UpdateError.INSTALL, e)
             }
             // Mutable: the installer adds the status extras to this intent.
             val callback = PendingIntent.getBroadcast(
@@ -173,9 +177,19 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
                 Intent(context, UpdateInstallReceiver::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
+            pendingResult = onResult
             session.commit(callback.intentSender)
         }
         return true
+    }
+
+    private fun writeApk(session: PackageInstaller.Session, apk: File) {
+        apk.inputStream().use { input ->
+            session.openWrite(SESSION_APK, 0, apk.length()).use { output ->
+                input.copyTo(output)
+                session.fsync(output)
+            }
+        }
     }
 
     /** Deletes APKs left over from earlier downloads. */
