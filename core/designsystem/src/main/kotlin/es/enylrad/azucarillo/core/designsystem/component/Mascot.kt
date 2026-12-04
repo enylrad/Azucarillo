@@ -29,10 +29,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
@@ -98,7 +97,7 @@ fun Mascot(
     Canvas(
         modifier = modifier
             .size(size)
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
+            .contentDescription(contentDescription)
             .graphicsLayer {
                 translationY = -(bob * BOB_HEIGHT + jump.value * JUMP_HEIGHT) * this.size.height
                 rotationZ = (bob - 0.5f) * TILT_DEGREES

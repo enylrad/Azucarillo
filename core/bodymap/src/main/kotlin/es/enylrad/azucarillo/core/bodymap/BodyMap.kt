@@ -15,12 +15,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -58,7 +57,7 @@ fun BodyMap(
     Canvas(
         modifier = modifier
             .aspectRatio(BODY_BOUNDS.width / BODY_BOUNDS.height)
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
+            .contentDescription(contentDescription)
             .siteTaps(Site.ALL, BODY_BOUNDS, TAP_REACH, ::bodyPosition, onSiteClick),
     ) {
         val mapper = Mapper(BODY_BOUNDS, size)

@@ -16,13 +16,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -56,7 +55,7 @@ fun SiteTemplate(
     val pulse by rememberSitePulse()
     Canvas(
         modifier = modifier
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
+            .contentDescription(contentDescription)
             .siteTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
     ) {
         val mapper = Mapper(bounds, size)
