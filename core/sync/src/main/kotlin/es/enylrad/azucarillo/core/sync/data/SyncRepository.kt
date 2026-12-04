@@ -227,20 +227,29 @@ class SyncRepository @Inject internal constructor(
     /** Parent: joins the family in [code] and downloads its data. Throws [SyncException]. */
     suspend fun join(code: PairingCode, name: String?) = mutex.withLock {
         ensureAvailable()
-        online {
-            val uid = signIn()
-            val member = buildMap<String, Any> {
-                put("secret", code.joinSecret)
-                put("joinedAt", FieldValue.serverTimestamp())
-                name?.trim()?.take(NAME_MAX)?.takeIf { it.isNotEmpty() }?.let { put("name", it) }
+        var member = false
+        try {
+            online {
+                val uid = signIn()
+                val details = buildMap<String, Any> {
+                    put("secret", code.joinSecret)
+                    put("joinedAt", FieldValue.serverTimestamp())
+                    name?.trim()?.take(NAME_MAX)?.takeIf { it.isNotEmpty() }?.let { put("name", it) }
+                }
+                try {
+                    familyRef(code).collection(MEMBERS).document(uid).set(details).await()
+                } catch (e: FirebaseFirestoreException) {
+                    if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
+                    throw SyncException(SyncError.InvalidCode, e)
+                }
+                member = true
+                mirror(code, familyRef(code).collection(DATA).get(Source.SERVER).await())
             }
-            try {
-                familyRef(code).collection(MEMBERS).document(uid).set(member).await()
-            } catch (e: FirebaseFirestoreException) {
-                if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
-                throw SyncException(SyncError.InvalidCode, e)
-            }
-            mirror(code, familyRef(code).collection(DATA).get(Source.SERVER).await())
+        } catch (e: SyncException) {
+            // Linked but not following: the child's phone would list a phone that isn't there.
+            // Best effort, like stop().
+            if (member) scope.launch { runCatching { leaveFamily(code) } }
+            throw e
         }
         store.save(Family(code, owner = false))
     }
