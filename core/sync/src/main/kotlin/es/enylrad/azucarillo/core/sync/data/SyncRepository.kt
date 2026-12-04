@@ -1,10 +1,7 @@
 package es.enylrad.azucarillo.core.sync.data
 
-import android.content.Context
 import android.util.Log
-import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
-import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
@@ -17,12 +14,10 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
-import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
-import es.enylrad.azucarillo.core.sync.BuildConfig
 import es.enylrad.azucarillo.core.sync.model.FamilyCrypto
 import es.enylrad.azucarillo.core.sync.model.PairingCode
 import es.enylrad.azucarillo.core.sync.model.Sealed
@@ -119,29 +114,15 @@ class SyncException(val error: SyncError, cause: Throwable? = null) : Exception(
  * into its own database, so its screens show it as if it were local.
  */
 @Singleton
-class SyncRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+class SyncRepository @Inject internal constructor(
+    /** Null when this build has no Firebase: sharing is then unavailable. */
+    private val backend: SyncBackend?,
     private val store: SyncStore,
     private val rotation: RotationRepository,
     private val notifier: LinkedPhoneNotifier,
 ) {
-    private val app: FirebaseApp? by lazy { FirebaseApp.getApps(context).firstOrNull() ?: emulatorApp() }
-    private val auth by lazy { FirebaseAuth.getInstance(requireNotNull(app)) }
-    private val db by lazy { FirebaseFirestore.getInstance(requireNotNull(app)) }
-
-    /** Debug builds made with `-Pazucarillo.firebaseEmulator=<host>` use the local Firebase emulators. */
-    private fun emulatorApp(): FirebaseApp? {
-        val host = BuildConfig.FIREBASE_EMULATOR_HOST.takeIf { it.isNotEmpty() } ?: return null
-        val options = FirebaseOptions.Builder()
-            .setProjectId("demo-azucarillo")
-            .setApplicationId("1:000000000000:android:0000000000000000")
-            .setApiKey("emulator")
-            .build()
-        return FirebaseApp.initializeApp(context, options).also { app ->
-            FirebaseFirestore.getInstance(app).useEmulator(host, EMULATOR_FIRESTORE_PORT)
-            FirebaseAuth.getInstance(app).useEmulator(host, EMULATOR_AUTH_PORT)
-        }
-    }
+    private val auth: FirebaseAuth get() = requireNotNull(backend).auth
+    private val db: FirebaseFirestore get() = requireNotNull(backend).db
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
@@ -152,7 +133,7 @@ class SyncRepository @Inject constructor(
     @Volatile private var mirrored: Int? = null
 
     /** Whether this build can share at all: it needs the Firebase configuration, kept out of the repository. */
-    val available: Boolean get() = app != null
+    val available: Boolean get() = backend != null
 
     val status: Flow<SyncStatus> = combine(
         store.family,
@@ -490,7 +471,5 @@ class SyncRepository @Inject constructor(
         val NETWORK_TIMEOUT = 20.seconds
         val RETRY_FIRST = 30.seconds
         val RETRY_MAX = 15.minutes
-        const val EMULATOR_FIRESTORE_PORT = 8080
-        const val EMULATOR_AUTH_PORT = 9099
     }
 }
