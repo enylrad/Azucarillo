@@ -2,14 +2,11 @@ package es.enylrad.azucarillo.core.bodymap
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.BakeryDining
 import androidx.compose.material.icons.rounded.Cookie
 import androidx.compose.material.icons.rounded.DinnerDining
 import androidx.compose.material.icons.rounded.EmojiFoodBeverage
-import androidx.compose.material.icons.rounded.FrontHand
 import androidx.compose.material.icons.rounded.LunchDining
-import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -28,9 +25,9 @@ val Zone.nameRes: Int
 
 val Zone.icon: ImageVector
     get() = when (this) {
-        Zone.ABDOMEN -> Icons.Rounded.SelfImprovement
-        Zone.ARMS -> Icons.Rounded.FrontHand
-        Zone.LEGS -> Icons.AutoMirrored.Rounded.DirectionsRun
+        Zone.ABDOMEN -> TummyIcon
+        Zone.ARMS -> ArmIcon
+        Zone.LEGS -> LegIcon
     }
 
 @get:StringRes
