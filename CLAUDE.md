@@ -55,9 +55,8 @@ Constraints that shape every feature:
   git pull
   git checkout -b feature/<short-kebab-name>      # fix/<name> for bug fixes
   ```
-- **Never commit directly to `develop` or `master`.** A branch reaches `develop` through a pull
-  request, once CI passes and the owner has reviewed it. The one exception is a text-only change to
-  this file: it goes to `develop` as a single commit, without a branch or pull request.
+- **Never commit directly to `develop` or `master`.** The repository's ruleset blocks it: a branch
+  reaches `develop` through a pull request, once CI passes and the owner has reviewed it.
   ```
   git push -u origin feature/<name>
   gh pr create --base develop          # fill in the template; --draft while it isn't ready
