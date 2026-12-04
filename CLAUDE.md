@@ -85,6 +85,11 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
   why, how to review it, how it was tested, screenshots in light and dark for any visible change,
   and the line for the release notes. Never `gh pr create --fill`.
+- **A visible change carries screenshots:** any pull request that changes what a screen shows has
+  before and after, in light and dark, in its *Screenshots* table, taken on the emulator with
+  sample data (never the child's real data). `gh` can't upload images, so an AI assistant takes
+  them, opens the pull request as a draft and hands the files to the owner to drag into the table;
+  it stays a draft until they are there.
 
 ## Commits
 
