@@ -10,7 +10,6 @@ android {
 
 dependencies {
     api(projects.core.common)
-    implementation(projects.core.crypto)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)

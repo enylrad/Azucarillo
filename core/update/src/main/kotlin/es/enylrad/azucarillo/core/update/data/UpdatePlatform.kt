@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val UPDATES_DIR = "updates"
 
 /**
- * Talks to GitHub Releases with the user's token and hands the APK to the system PackageInstaller.
+ * Reads GitHub Releases, which are public, and hands the APK to the system PackageInstaller.
  * On Android 12+ an app updating itself can skip the confirmation prompt (USER_ACTION_NOT_REQUIRED);
  * the very first time, and always on older versions, Android asks.
  */
@@ -37,16 +37,16 @@ private const val UPDATES_DIR = "updates"
 class UpdatePlatform @Inject constructor(@ApplicationContext private val context: Context) {
 
     /** The raw JSON of the latest release of [UPDATE_REPOSITORY]. */
-    suspend fun fetchLatest(token: String): String = withContext(Dispatchers.IO) {
-        val connection = open(LATEST_RELEASE_URL, token)
+    suspend fun fetchLatest(): String = withContext(Dispatchers.IO) {
+        val connection = open(LATEST_RELEASE_URL)
         connection.setRequestProperty(HEADER_ACCEPT, GITHUB_JSON)
         try {
             when (connection.responseCode) {
                 HttpURLConnection.HTTP_OK -> connection.inputStream.bufferedReader().use { it.readText() }
 
-                HttpURLConnection.HTTP_UNAUTHORIZED,
                 HttpURLConnection.HTTP_FORBIDDEN,
-                -> throw UpdateException(UpdateError.BAD_TOKEN)
+                HTTP_TOO_MANY_REQUESTS,
+                -> throw UpdateException(UpdateError.RATE_LIMITED)
 
                 HttpURLConnection.HTTP_NOT_FOUND -> throw UpdateException(UpdateError.NOT_FOUND)
 
@@ -60,27 +60,26 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
     }
 
     /** Downloads the release's APK into the cache and returns its path. */
-    suspend fun download(release: AppRelease, token: String, onProgress: (Float) -> Unit): String {
+    suspend fun download(release: AppRelease, onProgress: (Float) -> Unit): String {
         val dir = File(context.cacheDir, UPDATES_DIR).apply { mkdirs() }
         val file = File(dir, "$DOWNLOAD_PREFIX${release.version}$APK_EXTENSION")
-        downloadAsset(release.apkUrl, token, file, release.apkSize, onProgress)
+        downloadAsset(release.apkUrl, file, release.apkSize, onProgress)
         return file.absolutePath
     }
 
     /**
      * Downloads a release asset of [UPDATE_REPOSITORY] into [file]. The asset endpoint redirects to
-     * a signed storage URL that must be requested without the token (it rejects requests carrying
-     * two credentials), so redirects are followed by hand. [expectedSize] <= 0 skips the size check.
+     * a signed storage URL, which is followed by hand so it gets a plain request without the API's
+     * headers. [expectedSize] <= 0 skips the size check.
      */
     suspend fun downloadAsset(
         url: String,
-        token: String,
         file: File,
         expectedSize: Long,
         onProgress: (Float) -> Unit,
     ): Unit = withContext(Dispatchers.IO) {
         try {
-            val asset = open(url, token).apply {
+            val asset = open(url).apply {
                 setRequestProperty(HEADER_ACCEPT, BINARY)
                 instanceFollowRedirects = false
             }
@@ -93,9 +92,9 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
                     connect(location)
                 }
 
-                HttpURLConnection.HTTP_UNAUTHORIZED,
                 HttpURLConnection.HTTP_FORBIDDEN,
-                -> throw UpdateException(UpdateError.BAD_TOKEN)
+                HTTP_TOO_MANY_REQUESTS,
+                -> throw UpdateException(UpdateError.RATE_LIMITED)
 
                 else -> throw UpdateException(UpdateError.DOWNLOAD)
             }
@@ -197,13 +196,12 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         File(context.cacheDir, UPDATES_DIR).listFiles()?.forEach { it.delete() }
     }
 
-    /** A connection to GitHub's API, signed with the user's [token]. */
-    private fun open(url: String, token: String): HttpURLConnection = connect(url).apply {
-        setRequestProperty(HEADER_AUTHORIZATION, "$BEARER $token")
+    /** A connection to GitHub's API, asking for the version of it the updater was written against. */
+    private fun open(url: String): HttpURLConnection = connect(url).apply {
         setRequestProperty(HEADER_API_VERSION, GITHUB_API_VERSION)
     }
 
-    /** A plain connection with the updater's timeouts, and no credentials. */
+    /** A plain connection with the updater's timeouts. */
     private fun connect(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = CONNECT_TIMEOUT.inWholeMilliseconds.toInt()
         readTimeout = READ_TIMEOUT.inWholeMilliseconds.toInt()
@@ -217,10 +215,8 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         /** The REST API version every request asks for, so a newer default can't change the replies. */
         private const val GITHUB_API_VERSION = "2022-11-28"
         private const val HEADER_ACCEPT = "Accept"
-        private const val HEADER_AUTHORIZATION = "Authorization"
         private const val HEADER_API_VERSION = "X-GitHub-Api-Version"
         private const val HEADER_LOCATION = "Location"
-        private const val BEARER = "Bearer"
 
         /** What to ask GitHub for: the API's JSON for a release, the raw bytes for an asset. */
         private const val GITHUB_JSON = "application/vnd.github+json"
@@ -275,3 +271,9 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 /** HTTP 3xx: GitHub sends release assets from a redirect to its storage. */
 private val REDIRECTS = 300..399
 private const val PERCENT = 100
+
+/**
+ * HTTP 429. GitHub answers this, or 403, when a network has used up the requests it allows without
+ * credentials; [HttpURLConnection] has no constant for it.
+ */
+private const val HTTP_TOO_MANY_REQUESTS = 429

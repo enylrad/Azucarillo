@@ -166,7 +166,7 @@ Steps, once the owner agrees:
    is *Latest* and has the APK. Close the emulator with `adb emu kill`.
 
 The first install on the child's phone is by hand (the APK from the release). From then on the
-in-app updater does it, once the owner has entered the GitHub token in Settings.
+in-app updater does it: the repository is public, so it reads the releases without any token.
 
 ### Secrets
 
@@ -176,7 +176,6 @@ the repository.
 | Secret | Lives in | If it leaks |
 | --- | --- | --- |
 | Signing keystore | `keystore/` and `keystore.properties`, on the owner's PC and its backup. | APKs that install over Azucarillo as updates. Can't be revoked: guard it. |
-| GitHub token | The phone, sealed with an Android Keystore key (`core:crypto`). | Reading the private repository's releases (it must be fine-grained and read-only). Revoke it on GitHub. |
 | Family key (in the pairing QR) | The family's phones, sealed with `TokenCipher` in `datastore/sync.preferences_pb`. | Reading that child's shared records. Revoke it with "New code" on the child's phone. |
 | `app/google-services.json` | The owner's PC, next to the keystore. | Not a secret by itself (it names the Firebase project); access is enforced by the rules and the encryption. Kept out of the repository anyway. |
 
@@ -187,7 +186,8 @@ Phone stores that hold a credential are left out of Android backups (`backup_rul
 `data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
 The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
-a reinstall.
+a reinstall. So is the updater's store (`datastore/updater.preferences_pb`), which only tracks this
+install's checks; versions before 0.5.0 kept a GitHub token there, deleted on the first start.
 
 ### Firebase (sharing with the parents' phones)
 

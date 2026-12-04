@@ -8,30 +8,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
-import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzText
-import es.enylrad.azucarillo.core.designsystem.component.AzTextField
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -41,50 +30,26 @@ import es.enylrad.azucarillo.core.update.model.isBusy
 import es.enylrad.azucarillo.feature.update.R
 import es.enylrad.azucarillo.feature.update.common.messageRes
 
-/** The updater block of the Settings screen: the GitHub token and a manual check. */
+/** The updater block of the Settings screen: what it does and a manual check. */
 @Composable
 fun UpdateSettingsSection(modifier: Modifier = Modifier) {
     val viewModel: UpdateSettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    UpdateSettingsContent(
-        token = viewModel.token,
-        state = state,
-        onEvent = viewModel::onEvent,
-        modifier = modifier,
-    )
+    UpdateSettingsContent(state = state, onEvent = viewModel::onEvent, modifier = modifier)
 }
 
 @Composable
 private fun UpdateSettingsContent(
-    token: String,
     state: UpdateState,
     onEvent: (UpdateSettingsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var tokenVisible by rememberSaveable { mutableStateOf(false) }
-    val tokenTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation()
-    val toggleLabel = if (tokenVisible) R.string.update_settings_token_hide else R.string.update_settings_token_show
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.update_settings_title))
         AzCard {
             Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
-                AzTextField(
-                    value = token,
-                    onValueChange = { onEvent(UpdateSettingsEvent.TokenChanged(it)) },
-                    label = stringResource(R.string.update_settings_token),
-                    visualTransformation = tokenTransformation,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                    trailing = {
-                        AzIconButton(
-                            icon = if (tokenVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = stringResource(toggleLabel),
-                            onClick = { tokenVisible = !tokenVisible },
-                            tint = AzucarilloTheme.colors.textSecondary,
-                        )
-                    },
-                )
                 AzText(
-                    text = stringResource(R.string.update_settings_token_hint),
+                    text = stringResource(R.string.update_settings_hint),
                     style = AzucarilloTheme.typography.bodySmall,
                     color = AzucarilloTheme.colors.textMuted,
                 )
