@@ -31,7 +31,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +49,7 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.feature.pairing.R
@@ -116,7 +116,7 @@ private fun JoinContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Mascot(MascotMood.Cheering, size = MascotSize)
+            Mascot(MascotMood.Cheering)
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
@@ -195,7 +195,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
             Icons.Rounded.Lock,
             contentDescription = null,
             tint = AzucarilloTheme.colors.textSecondary,
-            size = LockIconSize,
+            size = AzIconSize.xxSmall,
         )
         AzText(
             stringResource(R.string.pairing_privacy),
@@ -225,6 +225,3 @@ private fun Context.scanQr(onCode: (String) -> Unit, onFailed: () -> Unit) {
 }
 
 private fun Context.isDebuggable(): Boolean = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-
-private val MascotSize = 96.dp
-private val LockIconSize = 18.dp

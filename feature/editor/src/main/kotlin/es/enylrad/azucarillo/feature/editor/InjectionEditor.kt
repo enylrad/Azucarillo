@@ -49,6 +49,7 @@ import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -241,7 +242,7 @@ private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
                         meal.icon,
                         contentDescription = null,
                         tint = if (isSelected) colors.onAccent else colors.textPrimary,
-                        size = MealIconSize,
+                        size = AzIconSize.small,
                     )
                 }
                 AzText(
@@ -296,5 +297,4 @@ private val TemplateHeight = 170.dp
 /** The meal chips, smaller than on the home screen to fit inside the dialog. */
 private val MealChipWidth = 52.dp
 private val MealCircleSize = 40.dp
-private val MealIconSize = 22.dp
 private val MealLabelSize = 10.sp

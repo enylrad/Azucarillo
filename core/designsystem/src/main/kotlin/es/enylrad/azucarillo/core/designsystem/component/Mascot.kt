@@ -51,6 +51,12 @@ enum class MascotMood {
     Celebrating,
 }
 
+/** Sizes of [Mascot]. */
+object MascotDefaults {
+    /** The mascot greeting from the top of a screen. */
+    val Size = 96.dp
+}
+
 /**
  * Azucarillo, the app's sugar-cube mascot, drawn in code. It bobs gently, blinks now and then and
  * jumps each time [celebrateKey] changes to a new value (after an injection is marked).
@@ -59,7 +65,7 @@ enum class MascotMood {
 fun Mascot(
     mood: MascotMood,
     modifier: Modifier = Modifier,
-    size: Dp = 96.dp,
+    size: Dp = MascotDefaults.Size,
     celebrateKey: Int? = null,
     contentDescription: String? = null,
 ) {

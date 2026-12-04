@@ -63,6 +63,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -267,7 +268,7 @@ private fun recencyMarks(state: ControlUiState): (Site) -> SiteMark {
 private fun ZoneCount(zone: Zone, count: Int) {
     val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
-        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = ZoneIconSize)
+        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = AzIconSize.small)
         AzText(
             stringResource(zone.nameRes),
             style = AzucarilloTheme.typography.bodySmall,
@@ -436,7 +437,7 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
                 Icons.Rounded.Edit,
                 contentDescription = null,
                 tint = AzucarilloTheme.colors.textMuted,
-                size = EditIconSize,
+                size = AzIconSize.xxSmall,
             )
         }
     }
@@ -474,7 +475,5 @@ private val Recency.labelRes: Int
     }
 
 private val BodyMapWidth = 150.dp
-private val ZoneIconSize = 22.dp
 private val LegendDotSize = 12.dp
 private val LimbTemplateHeight = 200.dp
-private val EditIconSize = 18.dp

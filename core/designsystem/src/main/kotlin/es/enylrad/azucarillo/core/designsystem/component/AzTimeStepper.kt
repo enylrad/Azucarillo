@@ -43,7 +43,7 @@ fun AzTimeStepper(
     val hourStart = time.hour * MINUTES_PER_HOUR
     val minuteOfHour = time.minute
     val style = if (compact) AzucarilloTheme.typography.headline else AzucarilloTheme.typography.display
-    val button = if (compact) CompactButtonSize else ButtonSize
+    val button = if (compact) CompactButtonSize else AzIconButtonDefaults.Size
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -93,6 +93,5 @@ private fun Stepper(
 
 private const val MINUTES_PER_HOUR = 60
 private const val DAY = 24 * MINUTES_PER_HOUR
-private val ButtonSize = 46.dp
 private val CompactButtonSize = 38.dp
 private const val STEP = 5

@@ -26,6 +26,7 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
@@ -84,7 +85,7 @@ private fun RoleCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
         ) {
-            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main, size = ChoiceIconSize)
+            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main, size = AzIconSize.xLarge)
             Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
                 AzText(title, style = AzucarilloTheme.typography.title)
                 AzText(text, style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
@@ -94,4 +95,3 @@ private fun RoleCard(
 }
 
 private val MascotSize = 120.dp
-private val ChoiceIconSize = 40.dp

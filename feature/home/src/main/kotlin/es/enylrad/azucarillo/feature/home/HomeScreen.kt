@@ -77,6 +77,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -209,7 +210,7 @@ private fun Header(
                             Icons.Rounded.LocalFireDepartment,
                             contentDescription = null,
                             tint = AzucarilloTheme.accent.main,
-                            size = StreakIconSize,
+                            size = AzIconSize.xSmall,
                         )
                         AzText(
                             pluralStringResource(R.plurals.home_streak, state.streak, state.streak),
@@ -299,7 +300,7 @@ private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Uni
                             imageVector = if (isDone) Icons.Rounded.Check else meal.icon,
                             contentDescription = null,
                             tint = if (isDone || isSelected) colors.onAccent else colors.textPrimary,
-                            size = MealIconSize,
+                            size = AzIconSize.medium,
                         )
                     }
                     Spacer(Modifier.height(AzSpacing.xxSmall))
@@ -357,7 +358,7 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
                         zone.icon,
                         contentDescription = null,
                         tint = if (isSelected) colors.onAccent else accent.main,
-                        size = ZoneIconSize,
+                        size = AzIconSize.large,
                     )
                     AzText(
                         stringResource(zone.nameRes),
@@ -505,20 +506,17 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
 }
 
 private val HeaderMascotSize = 52.dp
-private val StreakIconSize = 20.dp
 private val TopButtonSize = 32.dp
 
 /** The meal chips: room for a two-line name under a round icon, the selected one ringed. */
 private val MealChipWidth = 62.dp
 private val MealCircleSize = 46.dp
-private val MealIconSize = 24.dp
 private val MealLabelSize = 11.sp
 private val SelectedMealBorder = 3.dp
 private const val MEAL_GLOW_ALPHA = 0.5f
 private val MealGlowRadius = 14.dp
 
 /** The zone tiles, each in its own accent. */
-private val ZoneIconSize = 28.dp
 private const val ZONE_GLOW_ALPHA = 0.55f
 private val ZoneGlowRadius = 20.dp
 private const val ZONE_EDGE_ALPHA = 0.35f

@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -129,13 +131,19 @@ fun AzButton(
                         horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (icon != null) AzIcon(icon, contentDescription = null, size = IconSize)
+                        if (icon != null) AzIcon(icon, contentDescription = null, size = AzIconSize.xSmall)
                         AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
                     }
                 }
             }
         }
     }
+}
+
+/** Sizes of [AzIconButton]. */
+object AzIconButtonDefaults {
+    /** Big enough for a child's thumb, small enough for a top bar. */
+    val Size = 46.dp
 }
 
 /**
@@ -151,7 +159,7 @@ fun AzIconButton(
     tint: Color = Color.Unspecified,
     enabled: Boolean = true,
     loading: Boolean = false,
-    size: Dp = 46.dp,
+    size: Dp = AzIconButtonDefaults.Size,
 ) {
     val colors = AzucarilloTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -183,7 +191,7 @@ fun AzIconButton(
             label = "iconButtonLoading",
         ) { isLoading ->
             if (isLoading) {
-                AzSpinner(size = IconSize, color = if (tint == Color.Unspecified) AzucarilloTheme.accent.main else tint)
+                AzSpinner(size = AzIconSize.xSmall, color = tint.takeOrElse { AzucarilloTheme.accent.main })
             } else {
                 AzIcon(icon, contentDescription, tint = tint, size = size * ICON_SHARE)
             }
@@ -200,7 +208,6 @@ private val GlowRadius = 18.dp
 /** Big enough for a child's thumb. */
 private val MinHeight = 52.dp
 private val SpinnerSize = 22.dp
-private val IconSize = 20.dp
 
 /** The icon's size as a share of its round button. */
 private const val ICON_SHARE = 0.48f
