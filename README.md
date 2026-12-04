@@ -92,6 +92,11 @@ A good part of this code was written with an AI coding assistant (Claude Code). 
 builds, review every change, and keep refining what doesn't sit right; the rules it has to follow
 are the same ones written in [CLAUDE.md](CLAUDE.md) for anyone working on the code.
 
+## Contributing
+
+Azucarillo is a personal project and doesn't take contributions for now: pull requests and issues from outside the
+project aren't reviewed. Forks are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Open source under the [MIT License](LICENSE): use it, copy it, adapt it for your own family.
