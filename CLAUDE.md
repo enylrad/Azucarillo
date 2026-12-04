@@ -421,9 +421,10 @@ git config core.hooksPath .githooks
 ```
 
 **On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`. A ruleset on both branches requires a pull request and
-a green `checks`, and blocks force pushes and deletion; it asks for no approval, because GitHub
-doesn't let the author approve their own pull request. The repository is public but takes no
+request and push to `develop` and `master`. A ruleset on both branches requires a pull request, a
+green `checks` and a code owner's approval, and blocks force pushes and deletion. GitHub doesn't
+let the author approve their own pull request, so the owner, as repository admin, may bypass the
+approval when merging a pull request of their own; never by pushing directly. The repository is public but takes no
 outside contributions for now (`CONTRIBUTING.md`): pull requests are limited to collaborators, and
 issues, wiki, projects and discussions are off.
 
