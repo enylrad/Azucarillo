@@ -245,9 +245,12 @@ class SyncRepository @Inject internal constructor(
     /** Parent: fetches the latest data from the server now, as before checking for a missed meal. */
     suspend fun refresh(): Boolean {
         val family = store.family.first()?.takeIf { !it.owner && available } ?: return false
-        return runCatching {
-            online { mirror(family.code, familyRef(family.code).collection(DATA).get(Source.SERVER).await()) }
-        }.isSuccess
+        return try {
+            online { mirrorIfCurrent(family.code, familyRef(family.code).collection(DATA).get(Source.SERVER).await()) }
+            true
+        } catch (_: SyncException) {
+            false
+        }
     }
 
     @OptIn(FlowPreview::class)
@@ -259,7 +262,7 @@ class SyncRepository @Inject internal constructor(
         }
     }
 
-    private suspend fun upload(code: PairingCode, uploaded: MutableMap<String, Int>) {
+    private suspend fun upload(code: PairingCode, uploaded: MutableMap<String, Int>) = online {
         signIn()
         val documents = SyncDocuments.split(rotation.snapshot(), LocalDateTime.now())
         val data = familyRef(code).collection(DATA)
@@ -321,10 +324,18 @@ class SyncRepository @Inject internal constructor(
         retrying {
             signIn()
             snapshots { familyRef(code).collection(DATA).addSnapshotListener(it) }.collect { snapshot ->
-                mirror(code, snapshot)
+                mirrorIfCurrent(code, snapshot)
                 problem.value = null
             }
         }
+    }
+
+    /**
+     * [mirror] for a phone already following [code]: waits for any unlinking under way and skips the
+     * data if it no longer follows that family, so a late reply can't bring back the child's data.
+     */
+    private suspend fun mirrorIfCurrent(code: PairingCode, snapshot: QuerySnapshot) = mutex.withLock {
+        if (store.family.first()?.code == code) mirror(code, snapshot)
     }
 
     /** Opens the family's documents and writes them into this phone's database. */
