@@ -14,18 +14,14 @@ import es.enylrad.azucarillo.core.rotation.model.suggestedMeal
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 /** Everything the home screen shows. */
 internal data class HomeUiState(
@@ -69,16 +65,8 @@ internal class HomeViewModel @Inject constructor(
 
     private val local = MutableStateFlow(Local())
 
-    // Re-reads the date and time every minute, so the day rolls over and the meal suggestion
-    // follows the clock while the screen stays open.
-    private val clock = flow {
-        while (true) {
-            emit(repository.today() to repository.now())
-            delay(TICK)
-        }
-    }.distinctUntilChanged { (oldDay, oldTime), (newDay, newTime) ->
-        oldDay == newDay && oldTime.hour == newTime.hour && oldTime.minute == newTime.minute
-    }
+    // The day rolls over and the meal suggestion follows the clock while the screen stays open.
+    private val clock = repository.clockByMinute
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val history = clock.flatMapLatest { (today, _) ->
@@ -161,8 +149,6 @@ internal class HomeViewModel @Inject constructor(
     }
 
     private companion object {
-        val TICK = 30.seconds
-
         /** Enough history for the streak; longer streaks just show this many days. */
         const val HISTORY_DAYS = 120L
     }
