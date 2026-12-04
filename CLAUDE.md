@@ -74,6 +74,8 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **About 400 hand-written changed lines at most.** Room schemas (`core/rotation/schemas`),
   `firebase/test/package-lock.json`, `release-notes/` and the `values-es`/`values-ca` copies of new
   strings don't count. When a change will go past that, plan the split before writing it.
+- **GitHub collapses the Room schemas and `firebase/test/package-lock.json`** in the diff
+  (`.gitattributes`). Open the lockfile whenever it changes: a swapped dependency hides there.
 - **One topic per pull request.** Mechanical changes (formatting, renames, moves, version bumps)
   go in a pull request of their own.
 - **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
@@ -424,9 +426,9 @@ git config core.hooksPath .githooks
 request and push to `develop` and `master`. A ruleset on both branches requires a pull request, a
 green `checks` and a code owner's approval, and blocks force pushes and deletion. GitHub doesn't
 let the author approve their own pull request, so the owner, as repository admin, may bypass the
-approval when merging a pull request of their own; never by pushing directly. The repository is public but takes no
-outside contributions for now (`CONTRIBUTING.md`): pull requests are limited to collaborators, and
-issues, wiki, projects and discussions are off.
+approval when merging a pull request of their own; never by pushing directly. The repository is
+public but takes no outside contributions for now (`CONTRIBUTING.md`): pull requests are limited to
+collaborators, and issues, wiki, projects and discussions are off.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match
