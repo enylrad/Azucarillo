@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -73,11 +74,7 @@ fun AzButton(
     val shape = AzucarilloTheme.shapes.pill
     val interaction = remember { MutableInteractionSource() }
     val active = enabled && !loading
-    val contentAlpha by animateFloatAsState(
-        if (enabled) 1f else DISABLED_ALPHA,
-        tween(AzMotion.MEDIUM),
-        label = "buttonAlpha",
-    )
+    val contentAlpha by animateEnabledAlphaAsState(enabled, label = "buttonAlpha")
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
         when {
@@ -163,11 +160,7 @@ fun AzIconButton(
 ) {
     val colors = AzucarilloTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    val alpha by animateFloatAsState(
-        if (enabled) 1f else DISABLED_ALPHA,
-        tween(AzMotion.MEDIUM),
-        label = "iconButtonAlpha",
-    )
+    val alpha by animateEnabledAlphaAsState(enabled, label = "iconButtonAlpha")
     Box(
         modifier = modifier
             .size(size)
@@ -198,6 +191,14 @@ fun AzIconButton(
         }
     }
 }
+
+/** Fades a button out while it is disabled and back in when it is enabled again. */
+@Composable
+private fun animateEnabledAlphaAsState(enabled: Boolean, label: String): State<Float> = animateFloatAsState(
+    if (enabled) 1f else DISABLED_ALPHA,
+    tween(AzMotion.MEDIUM),
+    label = label,
+)
 
 /** Disabled buttons fade but stay readable, so a child still sees what they will do. */
 private const val DISABLED_ALPHA = 0.45f
