@@ -24,7 +24,7 @@ data class ReleaseAsset(val name: String, val url: String, val size: Long)
 
 /** Every asset of a release response, or an empty list for a draft. */
 fun parseReleaseAssets(json: String): List<ReleaseAsset> {
-    val release = githubJson.decodeFromString(GitHubRelease.serializer(), json)
+    val release = githubJson.decodeFromString<GitHubRelease>(json)
     if (release.draft) return emptyList()
     return release.assets.map { ReleaseAsset(it.name, it.url, it.size) }
 }
@@ -34,7 +34,7 @@ fun parseReleaseAssets(json: String): List<ReleaseAsset> {
  * release carries no APK (for instance while its assets are still uploading).
  */
 fun parseLatestRelease(json: String): AppRelease? {
-    val release = githubJson.decodeFromString(GitHubRelease.serializer(), json)
+    val release = githubJson.decodeFromString<GitHubRelease>(json)
     if (release.draft) return null
     val apk = release.assets.firstOrNull { it.name.endsWith(".apk") } ?: return null
     return AppRelease(

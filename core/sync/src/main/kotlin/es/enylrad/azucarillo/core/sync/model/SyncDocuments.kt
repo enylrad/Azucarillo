@@ -80,9 +80,9 @@ object SyncDocuments {
             MonthPayload(month = month.toString(), injections = injections.sortedBy { it.at }.map(BackupInjection::of))
         }
         return buildMap {
-            put(STATE, gzip(json.encodeToString(StatePayload.serializer(), state)))
+            put(STATE, gzip(json.encodeToString(state)))
             months.toSortedMap().forEach { (month, payload) ->
-                put(monthId(month), gzip(json.encodeToString(MonthPayload.serializer(), payload)))
+                put(monthId(month), gzip(json.encodeToString(payload)))
             }
         }
     }
@@ -93,11 +93,11 @@ object SyncDocuments {
      * injection is skipped, as when importing a backup.
      */
     fun merge(documents: Map<String, ByteArray>): SharedData {
-        val state = documents[STATE]?.let { decode(it, StatePayload.serializer()) }
+        val state = documents[STATE]?.let { decode<StatePayload>(it) }
             ?: throw SharedDataException(SharedDataError.Unreadable)
         if (state.format > FORMAT) throw SharedDataException(SharedDataError.NewerFormat)
         val months = documents.filterKeys { monthOf(it) != null }.values
-            .mapNotNull { decode(it, MonthPayload.serializer()) }
+            .mapNotNull { decode<MonthPayload>(it) }
         if (months.any { it.format > FORMAT }) throw SharedDataException(SharedDataError.NewerFormat)
         val backup = Backup(
             appVersion = "",
@@ -108,8 +108,8 @@ object SyncDocuments {
         return SharedData(backup.toSnapshot(), backup.exportedAtTime)
     }
 
-    private fun <T> decode(bytes: ByteArray, serializer: kotlinx.serialization.KSerializer<T>): T? = try {
-        json.decodeFromString(serializer, gunzip(bytes))
+    private inline fun <reified T> decode(bytes: ByteArray): T? = try {
+        json.decodeFromString<T>(gunzip(bytes))
     } catch (_: SerializationException) {
         null
     } catch (_: IllegalArgumentException) {

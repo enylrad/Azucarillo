@@ -12,6 +12,7 @@ import es.enylrad.azucarillo.core.rotation.model.Zone
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -136,7 +137,7 @@ object BackupCodec {
         prettyPrint = true
     }
 
-    fun encode(backup: Backup): String = json.encodeToString(Backup.serializer(), backup)
+    fun encode(backup: Backup): String = json.encodeToString(backup)
 
     /** Reads a backup, or throws [BackupException] saying why it can't. */
     fun decode(text: String): Backup {
@@ -151,7 +152,7 @@ object BackupCodec {
         if (format > FORMAT) throw BackupException(BackupError.NewerFormat)
         if (format < 1) throw BackupException(BackupError.Unreadable)
         return try {
-            json.decodeFromJsonElement(Backup.serializer(), root)
+            json.decodeFromJsonElement<Backup>(root)
         } catch (e: SerializationException) {
             throw BackupException(BackupError.Unreadable, e)
         } catch (e: IllegalArgumentException) {
