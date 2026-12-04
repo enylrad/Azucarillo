@@ -7,9 +7,12 @@ The essentials:
 
 - Start every change on a new `feature/<name>` branch from `develop`; it reaches `develop` through
   a pull request. Never commit to `develop` or `master` directly.
-- English for code, comments and commits (Conventional Commits). No `Co-Authored-By` or any AI
-  attribution in commits or pull requests.
-- User-visible text goes to string resources in English (`values`) and Spanish (`values-es`).
+- Everything about code is in English: code, comments, commits (Conventional Commits), branches,
+  pull requests and docs. No `Co-Authored-By` or any AI attribution in commits or pull requests.
+- Pull requests are reviewable in one sitting (one topic, about 400 hand-written lines) and fill in
+  the template. The owner approves and merges every pull request; AI assistants never do.
+- User-visible text goes to string resources in English (`values`), Spanish (`values-es`) and
+  Valencian (`values-ca`).
 - The rotation rules live in `core:rotation/model` and the template geometry in
   `core:bodymap/TemplateGeometry`; never duplicate them in a screen.
 - Ask the owner before publishing a release. Releases come from `master` through
