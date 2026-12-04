@@ -200,7 +200,7 @@ private fun BackupStatus(message: BackupMessage?) {
 @Composable
 private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val count = backup.injections.size
-    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_auto_folder_unknown)
+    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_restore_date_unknown)
     ProvideAccent(AzAccent.Danger) {
         AzDialog(
             onDismissRequest = onDismiss,

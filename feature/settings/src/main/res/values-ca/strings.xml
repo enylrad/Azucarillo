@@ -46,6 +46,7 @@
     <string name="backup_auto_failed">L\'última còpia no s\'ha pogut guardar en eixa carpeta.</string>
     <string name="backup_auto_choose">Triar una altra carpeta</string>
     <string name="backup_restore_title">Restaurar esta còpia?</string>
+    <string name="backup_restore_date_unknown">en data desconeguda</string>
     <plurals name="backup_restore_text">
         <item quantity="one">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxada). No es pot desfer.</item>
         <item quantity="other">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>

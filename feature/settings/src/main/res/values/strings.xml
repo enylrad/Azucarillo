@@ -45,6 +45,7 @@
     <string name="backup_auto_failed">The last copy couldn\'t be saved in that folder.</string>
     <string name="backup_auto_choose">Choose another folder</string>
     <string name="backup_restore_title">Restore this backup?</string>
+    <string name="backup_restore_date_unknown">on an unknown date</string>
     <plurals name="backup_restore_text">
         <item quantity="one">Every injection and setting will be replaced by the backup made %1$s (%2$d injection). This can\'t be undone.</item>
         <item quantity="other">Every injection and setting will be replaced by the backup made %1$s (%2$d injections). This can\'t be undone.</item>

@@ -46,6 +46,7 @@
     <string name="backup_auto_failed">La última copia no se pudo guardar en esa carpeta.</string>
     <string name="backup_auto_choose">Elegir otra carpeta</string>
     <string name="backup_restore_title">¿Restaurar esta copia?</string>
+    <string name="backup_restore_date_unknown">en fecha desconocida</string>
     <plurals name="backup_restore_text">
         <item quantity="one">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazo). No se puede deshacer.</item>
         <item quantity="other">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
