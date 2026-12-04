@@ -9,6 +9,7 @@
     <plurals name="sites_enabled_count">
         <item quantity="one">%1$d de %2$d punts actius</item>
         <item quantity="other">%1$d de %2$d punts actius</item>
+        <item quantity="many">%1$d de %2$d punts actius</item>
     </plurals>
     <string name="sites_enable_all">Tots</string>
     <string name="sites_reset">Començar</string>

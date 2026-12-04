@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -33,7 +34,8 @@ import kotlin.random.Random
 fun Confetti(trigger: Int?, modifier: Modifier = Modifier) {
     val dark = AzucarilloTheme.colors.isDark
     val palette = remember(dark) {
-        listOf(AzAccent.Abdomen, AzAccent.Arms, AzAccent.Legs, AzAccent.Gold, AzAccent.Brand).map { accentColors(it, dark).main }
+        listOf(AzAccent.Abdomen, AzAccent.Arms, AzAccent.Legs, AzAccent.Gold, AzAccent.Brand)
+            .map { accentColors(it, dark).main }
     }
     val progress = remember { Animatable(1f) }
     val pieces = remember(trigger) { if (trigger == null) emptyList() else List(PIECES) { Piece.random(palette) } }
@@ -45,17 +47,19 @@ fun Confetti(trigger: Int?, modifier: Modifier = Modifier) {
         progress.animateTo(1f, tween(DURATION_MILLIS, easing = LinearEasing))
     }
     Canvas(modifier.fillMaxSize()) {
-        val t = progress.value
-        if (t >= 1f || pieces.isEmpty()) return@Canvas
-        val origin = Offset(size.width / 2, size.height * 0.35f)
+        val time = progress.value
+        if (time >= 1f || pieces.isEmpty()) return@Canvas
+        val origin = Offset(size.width / 2, size.height * ORIGIN_HEIGHT)
         val unit = size.minDimension
-        pieces.forEach { p ->
-            val x = origin.x + cos(p.angle) * p.speed * unit * t
-            val y = origin.y + sin(p.angle) * p.speed * unit * t + GRAVITY * unit * t * t
-            val alpha = (1f - t).coerceIn(0f, 1f)
-            rotate(p.spin * t * 720f, Offset(x, y)) {
-                val w = unit * p.size
-                drawRect(p.color.copy(alpha = alpha), Offset(x - w / 2, y - w / 4), Size(w, w / 2))
+        val alpha = (1f - time).coerceIn(0f, 1f)
+        pieces.forEach { piece ->
+            val travel = piece.speed * unit * time
+            val x = origin.x + cos(piece.angle) * travel
+            val y = origin.y + sin(piece.angle) * travel + GRAVITY * unit * time * time
+            rotate(piece.spin * time * MAX_SPIN_DEGREES, Offset(x, y)) {
+                val width = unit * piece.size
+                val height = width / 2
+                drawRect(piece.color.copy(alpha = alpha), Offset(x - width / 2, y - height / 2), Size(width, height))
             }
         }
     }
@@ -65,10 +69,10 @@ private data class Piece(val angle: Float, val speed: Float, val size: Float, va
     companion object {
         fun random(palette: List<Color>) = Piece(
             // Mostly upwards, fanning out to both sides.
-            angle = (-Math.PI / 2 + (Random.nextFloat() - 0.5f) * Math.PI * 1.1).toFloat(),
-            speed = 0.35f + Random.nextFloat() * 0.6f,
-            size = 0.02f + Random.nextFloat() * 0.02f,
-            spin = Random.nextFloat() * 2f - 1f,
+            angle = (-PI / 2 + Random.nextDouble(-FAN_SPREAD / 2, FAN_SPREAD / 2)).toFloat(),
+            speed = Random.nextDouble(MIN_SPEED, MAX_SPEED).toFloat(),
+            size = Random.nextDouble(MIN_SIZE, MAX_SIZE).toFloat(),
+            spin = Random.nextDouble(-1.0, 1.0).toFloat(),
             color = palette.random(),
         )
     }
@@ -77,3 +81,18 @@ private data class Piece(val angle: Float, val speed: Float, val size: Float, va
 private const val PIECES = 70
 private const val DURATION_MILLIS = 1800
 private const val GRAVITY = 1.1f
+
+/** Where the burst starts, as a share of the screen's height. */
+private const val ORIGIN_HEIGHT = 0.35f
+
+/** The widest fan of the burst, in radians around straight up (a little over half a turn). */
+private const val FAN_SPREAD = PI * 1.1
+
+/** Speed and size of a piece, as shares of the screen's shorter side. */
+private const val MIN_SPEED = 0.35
+private const val MAX_SPEED = 0.95
+private const val MIN_SIZE = 0.02
+private const val MAX_SIZE = 0.04
+
+/** The fastest piece turns twice over the burst; [Piece.spin] scales it and picks the direction. */
+private const val MAX_SPIN_DEGREES = 720f

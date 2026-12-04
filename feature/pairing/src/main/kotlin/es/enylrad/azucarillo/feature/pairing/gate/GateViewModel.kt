@@ -8,8 +8,8 @@ import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.sync.data.Family
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -43,7 +43,7 @@ internal class GateViewModel @Inject constructor(
     private val resolved = MutableStateFlow(false)
 
     val gate: StateFlow<Gate> = combine(resolved, preferences.role, sync.family, Gate::of)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Gate.Loading)
+        .stateIn(viewModelScope, WhileUiSubscribed, Gate.Loading)
 
     init {
         viewModelScope.launch {

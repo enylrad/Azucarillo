@@ -25,11 +25,11 @@ android {
 }
 
 dependencies {
-    api(project(":core:backup"))
-    api(project(":core:rotation"))
-    implementation(project(":core:crypto"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:preferences"))
+    api(projects.core.backup)
+    api(projects.core.rotation)
+    implementation(projects.core.crypto)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.preferences)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)

@@ -36,6 +36,7 @@
     <plurals name="backup_restored">
         <item quantity="one">Còpia restaurada: %1$d punxada.</item>
         <item quantity="other">Còpia restaurada: %1$d punxades.</item>
+        <item quantity="many">Còpia restaurada: %1$d punxades.</item>
     </plurals>
     <string name="backup_auto">Còpia automàtica</string>
     <string name="backup_auto_off">Una còpia cada dia en una carpeta que tries</string>
@@ -45,9 +46,11 @@
     <string name="backup_auto_failed">L\'última còpia no s\'ha pogut guardar en eixa carpeta.</string>
     <string name="backup_auto_choose">Triar una altra carpeta</string>
     <string name="backup_restore_title">Restaurar esta còpia?</string>
+    <string name="backup_restore_date_unknown">en data desconeguda</string>
     <plurals name="backup_restore_text">
         <item quantity="one">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxada). No es pot desfer.</item>
         <item quantity="other">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>
+        <item quantity="many">Totes les punxades i ajustos es canviaran pels de la còpia feta %1$s (%2$d punxades). No es pot desfer.</item>
     </plurals>
     <string name="backup_restore_cancel">Cancel·lar</string>
     <string name="backup_restore_confirm">Restaurar</string>
@@ -58,7 +61,7 @@
     <string name="settings_parent_alerts_summary">Si passa un menjar i el seu mòbil no l\'ha marcada.</string>
     <string name="settings_parent_alerts_margin">Quant esperar</string>
     <string name="settings_parent_alerts_margin_summary">Després de l\'hora del menjar, abans d\'avisar-te.</string>
-    <string name="settings_parent_alerts_30">30 min</string>
-    <string name="settings_parent_alerts_60">1 h</string>
-    <string name="settings_parent_alerts_90">1 h 30</string>
+    <string name="settings_parent_alerts_minutes">%1$d min</string>
+    <string name="settings_parent_alerts_hours">%1$d h</string>
+    <string name="settings_parent_alerts_hours_minutes">%1$d h %2$d</string>
 </resources>

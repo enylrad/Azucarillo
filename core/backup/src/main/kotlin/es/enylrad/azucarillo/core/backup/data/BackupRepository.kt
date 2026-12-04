@@ -45,12 +45,12 @@ class BackupRepository @Inject constructor(
         val bytes = BackupCodec.encode(backup).toByteArray(Charsets.UTF_8)
         // "wt" truncates an existing file; some providers only know "w", which is fine for a new one.
         val stream = try {
-            context.contentResolver.openOutputStream(uri, "wt")
+            context.contentResolver.openOutputStream(uri, MODE_TRUNCATE)
         } catch (_: FileNotFoundException) {
             null
         } catch (_: IllegalArgumentException) {
             null
-        } ?: context.contentResolver.openOutputStream(uri, "w") ?: throw IOException("Can't open $uri")
+        } ?: context.contentResolver.openOutputStream(uri, MODE_WRITE) ?: throw IOException("Can't open $uri")
         stream.use { it.write(bytes) }
     }
 
@@ -85,7 +85,7 @@ class BackupRepository @Inject constructor(
 /** `InputStream.readNBytes` is Android 13+; this reads up to [limit] bytes on every version. */
 private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
     val out = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(16 * 1024)
+    val buffer = ByteArray(READ_BUFFER_BYTES)
     while (out.size() < limit) {
         val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
         if (read < 0) break
@@ -93,3 +93,9 @@ private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
     }
     return out.toByteArray()
 }
+
+private const val READ_BUFFER_BYTES = 16 * 1024
+
+/** [android.content.ContentResolver.openOutputStream] modes: write over the file, or just write. */
+private const val MODE_TRUNCATE = "wt"
+private const val MODE_WRITE = "w"

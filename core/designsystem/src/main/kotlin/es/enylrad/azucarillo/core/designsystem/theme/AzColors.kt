@@ -1,6 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /** Base palette of a theme. Accents live in [AzAccent], since they follow the chosen body zone. */
@@ -10,6 +11,8 @@ data class AzColors(
     /** Two ends of the screen background gradient. */
     val backgroundTop: Color,
     val backgroundBottom: Color,
+    /** The brand-tinted light blob drifting over the background, next to the accent ones. */
+    val backgroundGlow: Color,
     /** Fill of cards: translucent so the background glow shows through. */
     val glass: Color,
     /** Fill of controls on cards (text fields, segmented tracks, chips). */
@@ -28,42 +31,79 @@ data class AzColors(
     /** The sugar-cube mascot. */
     val mascot: Color,
     val mascotShade: Color,
+    /** The mascot's eyes and mouth. Its body is white in both themes, so this ink is too. */
+    val mascotInk: Color,
+    /** The glint in the mascot's eyes. */
+    val mascotShine: Color,
+    /** The mascot's shadow on the floor. */
+    val mascotShadow: Color,
+    /** A plain card's soft shadow, darker on the dark theme where it has to show at all. */
+    val cardShadow: Color,
+    /** Light catching the top of a card's glass. */
+    val cardSheen: Color,
+    /** The halo that sets the highlighted point apart from its zone on the body. */
+    val siteHalo: Color,
+    /** The faint light rim around every point of a template. */
+    val siteRim: Color,
+    /** A QR code's light and dark modules: black on white in both themes, so any camera reads it. */
+    val qrLight: Color,
+    val qrDark: Color,
 )
 
 internal val DarkColors = AzColors(
     isDark = true,
-    backgroundTop = Color(0xFF1C1446),
-    backgroundBottom = Color(0xFF0B0820),
-    glass = Color(0x1AFFFFFF),
-    glassStrong = Color(0x26FFFFFF),
-    glassBorder = Color(0x33FFFFFF),
-    textPrimary = Color(0xFFFFFFFF),
-    textSecondary = Color(0xFFC9C2EE),
-    textMuted = Color(0xFF8A82B8),
-    onAccent = Color(0xFF140E33),
-    scrim = Color(0xB3000000),
-    body = Color(0xFF3A2F72),
-    bodyOutline = Color(0xFF6E62B8),
-    mascot = Color(0xFFFFFFFF),
-    mascotShade = Color(0xFFD9D3FF),
+    backgroundTop = AzPalette.Night850,
+    backgroundBottom = AzPalette.Night950,
+    backgroundGlow = AzPalette.Violet700,
+    glass = AzPalette.White.copy(alpha = 0.10f),
+    glassStrong = AzPalette.White.copy(alpha = 0.15f),
+    glassBorder = AzPalette.White.copy(alpha = 0.20f),
+    textPrimary = AzPalette.White,
+    textSecondary = AzPalette.Night200,
+    textMuted = AzPalette.Night400,
+    onAccent = AzPalette.Night900,
+    scrim = AzPalette.Black.copy(alpha = 0.70f),
+    body = AzPalette.Night700,
+    bodyOutline = AzPalette.Night500,
+    mascot = AzPalette.White,
+    mascotShade = AzPalette.Night100,
+    mascotInk = AzPalette.Plum900,
+    mascotShine = AzPalette.White,
+    mascotShadow = AzPalette.Black.copy(alpha = 0.35f),
+    cardShadow = AzPalette.Black.copy(alpha = 0.3f),
+    cardSheen = AzPalette.White.copy(alpha = 0.05f),
+    siteHalo = AzPalette.White,
+    siteRim = AzPalette.White.copy(alpha = 0.35f),
+    qrLight = AzPalette.White,
+    qrDark = AzPalette.Black,
 )
 
 internal val LightColors = AzColors(
     isDark = false,
-    backgroundTop = Color(0xFFFFF4E6),
-    backgroundBottom = Color(0xFFFFE0F0),
-    glass = Color(0xB3FFFFFF),
-    glassStrong = Color(0xE6FFFFFF),
-    glassBorder = Color(0x80FFFFFF),
-    textPrimary = Color(0xFF2A1A55),
-    textSecondary = Color(0xFF5E4E8C),
-    textMuted = Color(0xFF9A8EBF),
-    onAccent = Color(0xFFFFFFFF),
-    scrim = Color(0x662A1A55),
-    body = Color(0xFFFFE3CC),
-    bodyOutline = Color(0xFFE2B48F),
-    mascot = Color(0xFFFFFFFF),
-    mascotShade = Color(0xFFEDE6FF),
+    backgroundTop = AzPalette.Cream,
+    backgroundBottom = AzPalette.Blush,
+    backgroundGlow = AzPalette.Peach,
+    glass = AzPalette.White.copy(alpha = 0.70f),
+    glassStrong = AzPalette.White.copy(alpha = 0.90f),
+    glassBorder = AzPalette.White.copy(alpha = 0.50f),
+    textPrimary = AzPalette.Plum900,
+    textSecondary = AzPalette.Plum600,
+    textMuted = AzPalette.Plum400,
+    onAccent = AzPalette.White,
+    scrim = AzPalette.Plum900.copy(alpha = 0.40f),
+    body = AzPalette.Skin,
+    bodyOutline = AzPalette.SkinShade,
+    mascot = AzPalette.White,
+    mascotShade = AzPalette.Night50,
+    mascotInk = AzPalette.Plum900,
+    mascotShine = AzPalette.White,
+    mascotShadow = AzPalette.Black.copy(alpha = 0.12f),
+    cardShadow = AzPalette.Black.copy(alpha = 0.06f),
+    cardSheen = AzPalette.White.copy(alpha = 0.25f),
+    siteHalo = AzPalette.White,
+    siteRim = AzPalette.White.copy(alpha = 0.35f),
+    qrLight = AzPalette.White,
+    qrDark = AzPalette.Black,
 )
 
 /**
@@ -74,15 +114,20 @@ enum class AzAccent { Brand, Abdomen, Arms, Legs, Gold, Danger }
 
 /** One accent resolved for the current theme: [main] for fills and text, [glow] for halos. */
 @Immutable
-data class AccentColors(val main: Color, val glow: Color)
+data class AccentColors(val main: Color, val glow: Color) {
+    /** The accent's fill, from [main] on the left to [glow] on the right, as on primary buttons. */
+    val gradient: Brush get() = Brush.horizontalGradient(listOf(main, glow))
+}
 
-internal fun AzAccent.colors(dark: Boolean): AccentColors = when (this) {
-    AzAccent.Brand -> if (dark) AccentColors(Color(0xFFB28CFF), Color(0xFF8A5CFF)) else AccentColors(Color(0xFF7B4DFF), Color(0xFFA77DFF))
-    AzAccent.Abdomen -> if (dark) AccentColors(Color(0xFFFF6FB0), Color(0xFFFF3D94)) else AccentColors(Color(0xFFF0358A), Color(0xFFFF7DB8))
-    AzAccent.Arms -> if (dark) AccentColors(Color(0xFF5CD2FF), Color(0xFF1FB2FF)) else AccentColors(Color(0xFF0B97E0), Color(0xFF5CCBFF))
-    AzAccent.Legs -> if (dark) AccentColors(Color(0xFF8CF06A), Color(0xFF4FD834)) else AccentColors(Color(0xFF2FA81E), Color(0xFF7FE05E))
-    AzAccent.Gold -> if (dark) AccentColors(Color(0xFFFFD45C), Color(0xFFFFB31F)) else AccentColors(Color(0xFFE59A00), Color(0xFFFFC94A))
-    AzAccent.Danger -> if (dark) AccentColors(Color(0xFFFF6B86), Color(0xFFFF3D63)) else AccentColors(Color(0xFFD8264B), Color(0xFFFF6B86))
+internal fun AzAccent.colors(dark: Boolean): AccentColors = with(AzPalette) {
+    when (this@colors) {
+        AzAccent.Brand -> if (dark) AccentColors(Violet300, Violet500) else AccentColors(Violet600, Violet400)
+        AzAccent.Abdomen -> if (dark) AccentColors(Pink400, Pink500) else AccentColors(Pink600, Pink300)
+        AzAccent.Arms -> if (dark) AccentColors(Sky300, Sky500) else AccentColors(Sky600, Sky400)
+        AzAccent.Legs -> if (dark) AccentColors(Green300, Green500) else AccentColors(Green600, Green400)
+        AzAccent.Gold -> if (dark) AccentColors(Gold300, Gold500) else AccentColors(Gold600, Gold400)
+        AzAccent.Danger -> if (dark) AccentColors(Red400, Red500) else AccentColors(Red600, Red400)
+    }
 }
 
 /** Resolves any accent for the current theme, for drawings that show several zones at once. */

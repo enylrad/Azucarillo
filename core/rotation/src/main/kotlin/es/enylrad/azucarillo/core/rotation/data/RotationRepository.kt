@@ -9,9 +9,12 @@ import es.enylrad.azucarillo.core.rotation.model.Rotation
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.cursorsAfterChange
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,8 +23,10 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The single entry point to the rotation: where each zone goes next, marking and undoing
@@ -45,14 +50,27 @@ class RotationRepository @Inject internal constructor(
 
     fun now(): LocalTime = LocalTime.now(clock)
 
+    /**
+     * The date and the time to the minute, now and again each time the minute changes, so screens
+     * left open roll over at midnight and follow the time of day.
+     */
+    val clockByMinute: Flow<Pair<LocalDate, LocalTime>> = flow {
+        while (true) {
+            emit(today() to now().truncatedTo(ChronoUnit.MINUTES))
+            delay(CLOCK_TICK)
+        }
+    }.distinctUntilChanged()
+
     /** Injections from [from] (inclusive) until now, newest first. */
     fun injectionsSince(from: LocalDate): Flow<List<Injection>> =
         dao.since(from.toEpochDay()).map { rows -> rows.mapNotNull { it.toModel() } }
 
     /** Injections in [month], newest first. */
-    fun injectionsIn(month: YearMonth): Flow<List<Injection>> =
-        dao.between(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
-            .map { rows -> rows.mapNotNull { it.toModel() } }
+    fun injectionsIn(month: YearMonth): Flow<List<Injection>> {
+        val firstDay = month.atDay(1).toEpochDay()
+        val nextMonth = month.plusMonths(1).atDay(1).toEpochDay()
+        return dao.between(firstDay, nextMonth).map { rows -> rows.mapNotNull { it.toModel() } }
+    }
 
     /** The day of the oldest recorded injection, or null when there are none. */
     fun firstInjectionDay(): Flow<LocalDate?> = dao.firstDay().map { it?.let(LocalDate::ofEpochDay) }
@@ -141,3 +159,6 @@ class RotationRepository @Inject internal constructor(
 
     suspend fun setRemindersOn(enabled: Boolean) = store.setRemindersOn(enabled)
 }
+
+/** How often [RotationRepository.clockByMinute] looks at the clock: a new minute shows within this. */
+private val CLOCK_TICK = 30.seconds

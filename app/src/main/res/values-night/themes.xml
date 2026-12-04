@@ -4,5 +4,6 @@
         <item name="android:windowBackground">@color/az_window</item>
     </style>
 
+    <!-- DarkColors.backgroundTop in core:designsystem AzColors.kt: keep both equal. -->
     <color name="az_window">#FF1C1446</color>
 </resources>

@@ -26,10 +26,11 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
-import es.enylrad.azucarillo.core.sync.data.SyncError
 import es.enylrad.azucarillo.core.sync.data.LinkedPhone
+import es.enylrad.azucarillo.core.sync.data.SyncError
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
 import es.enylrad.azucarillo.feature.pairing.R
 import es.enylrad.azucarillo.feature.pairing.join.PrivacyNote
@@ -45,13 +46,17 @@ fun SharingSettingsSection(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status = state.status
     if (status == SyncStatus.Unavailable) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionHeader(stringResource(if (status is SyncStatus.Following) R.string.following_title else R.string.sharing_title))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
+        SectionHeader(
+            stringResource(if (status is SyncStatus.Following) R.string.following_title else R.string.sharing_title),
+        )
         AzCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 when (status) {
                     SyncStatus.Unavailable -> Unit
+
                     SyncStatus.Off -> SharingOff(state, onStart = viewModel::onStart)
+
                     is SyncStatus.Sharing -> SharingOn(
                         status = status,
                         state = state,
@@ -59,6 +64,7 @@ fun SharingSettingsSection(modifier: Modifier = Modifier) {
                         onNewCode = { viewModel.onAsk(SharingConfirm.NewCode) },
                         onStop = { viewModel.onAsk(SharingConfirm.Stop) },
                     )
+
                     is SyncStatus.Following -> Following(status, onUnlink = { viewModel.onAsk(SharingConfirm.Unlink) })
                 }
                 PrivacyNote()
@@ -92,8 +98,11 @@ private fun SharingOn(
     onStop: () -> Unit,
 ) {
     AzText(
-        if (status.viewers.isEmpty()) stringResource(R.string.sharing_viewers_none)
-        else stringResource(R.string.sharing_viewers, viewerNames(status.viewers)),
+        if (status.viewers.isEmpty()) {
+            stringResource(R.string.sharing_viewers_none)
+        } else {
+            stringResource(R.string.sharing_viewers, viewerNames(status.viewers))
+        },
         style = AzucarilloTheme.typography.title,
     )
     Secondary(
@@ -112,12 +121,12 @@ private fun SharingOn(
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
         ) {
             QrCode(
                 text = status.code.toUri(),
                 contentDescription = stringResource(R.string.sharing_code_description),
-                modifier = Modifier.fillMaxWidth().widthIn(max = 320.dp),
+                modifier = Modifier.fillMaxWidth().widthIn(max = QrMaxWidth),
             )
             Secondary(stringResource(R.string.sharing_code_hint), textAlign = TextAlign.Center)
         }
@@ -152,7 +161,7 @@ private fun viewerNames(viewers: List<LinkedPhone>): String = viewers.map { phon
         phone.thisPhone -> stringResource(R.string.viewer_this_phone_unnamed)
         else -> name ?: stringResource(R.string.sharing_viewer_unnamed)
     }
-}.joinToString(", ")
+}.joinToString(NAME_SEPARATOR)
 
 @Composable
 private fun Following(status: SyncStatus.Following, onUnlink: () -> Unit) {
@@ -163,7 +172,10 @@ private fun Following(status: SyncStatus.Following, onUnlink: () -> Unit) {
     )
     status.problem?.let { Problem(stringResource(it.followingText())) }
     if (status.viewers.isNotEmpty()) {
-        AzText(stringResource(R.string.sharing_viewers, viewerNames(status.viewers)), style = AzucarilloTheme.typography.body)
+        AzText(
+            stringResource(R.string.sharing_viewers, viewerNames(status.viewers)),
+            style = AzucarilloTheme.typography.body,
+        )
         Secondary(stringResource(R.string.following_viewers_hint))
     }
     AzButton(
@@ -178,9 +190,23 @@ private fun Following(status: SyncStatus.Following, onUnlink: () -> Unit) {
 @Composable
 private fun ConfirmDialog(confirm: SharingConfirm, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val (title, text, action) = when (confirm) {
-        SharingConfirm.NewCode -> Triple(R.string.sharing_new_code_title, R.string.sharing_new_code_text, R.string.sharing_new_code_confirm)
-        SharingConfirm.Stop -> Triple(R.string.sharing_stop_title, R.string.sharing_stop_text, R.string.sharing_stop_confirm)
-        SharingConfirm.Unlink -> Triple(R.string.following_unlink_title, R.string.following_unlink_text, R.string.following_unlink)
+        SharingConfirm.NewCode -> Triple(
+            R.string.sharing_new_code_title,
+            R.string.sharing_new_code_text,
+            R.string.sharing_new_code_confirm,
+        )
+
+        SharingConfirm.Stop -> Triple(
+            R.string.sharing_stop_title,
+            R.string.sharing_stop_text,
+            R.string.sharing_stop_confirm,
+        )
+
+        SharingConfirm.Unlink -> Triple(
+            R.string.following_unlink_title,
+            R.string.following_unlink_text,
+            R.string.following_unlink,
+        )
     }
     ProvideAccent(AzAccent.Danger) {
         AzDialog(
@@ -198,7 +224,12 @@ private fun ConfirmDialog(confirm: SharingConfirm, onConfirm: () -> Unit, onDism
 
 @Composable
 private fun Secondary(text: String, textAlign: TextAlign? = null) {
-    AzText(text, style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary, textAlign = textAlign)
+    AzText(
+        text,
+        style = AzucarilloTheme.typography.bodySmall,
+        color = AzucarilloTheme.colors.textSecondary,
+        textAlign = textAlign,
+    )
 }
 
 @Composable
@@ -210,3 +241,8 @@ private fun SyncError.sharingText(): Int = when (this) {
     SyncError.Offline -> R.string.sharing_problem_offline
     else -> R.string.sharing_problem_failed
 }
+
+/** The QR code stays scannable without filling a tablet's screen. */
+private val QrMaxWidth = 320.dp
+
+private const val NAME_SEPARATOR = ", "

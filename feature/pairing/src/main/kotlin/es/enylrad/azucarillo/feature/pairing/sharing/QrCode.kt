@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -18,13 +17,17 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import es.enylrad.azucarillo.core.designsystem.theme.AzColors
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /**
  * [text] as a QR code. Always black on white whatever the theme: scanners need the contrast and
- * the light quiet zone, so these colors are functional and not taken from the theme.
+ * the light quiet zone, so [AzColors.qrLight] and [AzColors.qrDark] are the same in both themes.
  */
 @Composable
 internal fun QrCode(text: String, contentDescription: String, modifier: Modifier = Modifier) {
+    val colors = AzucarilloTheme.colors
     val matrix = remember(text) {
         QRCodeWriter().encode(
             text,
@@ -37,8 +40,8 @@ internal fun QrCode(text: String, contentDescription: String, modifier: Modifier
     Canvas(
         modifier
             .aspectRatio(1f)
-            .background(Color.White, RoundedCornerShape(20.dp))
-            .padding(20.dp)
+            .background(colors.qrLight, RoundedCornerShape(CardCorner))
+            .padding(AzSpacing.xLarge)
             .semantics { this.contentDescription = contentDescription },
     ) {
         val cell = size.minDimension / matrix.width
@@ -46,9 +49,14 @@ internal fun QrCode(text: String, contentDescription: String, modifier: Modifier
             for (x in 0 until matrix.width) {
                 if (matrix[x, y]) {
                     // A hair bigger than the cell so neighbours join without seams.
-                    drawRect(Color.Black, Offset(x * cell, y * cell), Size(cell + 0.6f, cell + 0.6f))
+                    drawRect(colors.qrDark, Offset(x * cell, y * cell), Size(cell + SEAM_OVERLAP, cell + SEAM_OVERLAP))
                 }
             }
         }
     }
 }
+
+private val CardCorner = 20.dp
+
+/** How much bigger than its cell each dark module is drawn, in pixels, to hide seams. */
+private const val SEAM_OVERLAP = 0.6f

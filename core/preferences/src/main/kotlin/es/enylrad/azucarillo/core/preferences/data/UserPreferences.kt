@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration
 
 private val Context.userPreferences: DataStore<Preferences> by preferencesDataStore(name = "preferences")
 
@@ -45,15 +46,20 @@ class UserPreferences @Inject constructor(@ApplicationContext context: Context) 
 
     /** On a parent's phone: whether and when to warn about a meal with no injection recorded. */
     val parentAlerts: Flow<ParentAlerts> = dataStore.data
-        .map { ParentAlerts(on = it[PARENT_ALERTS] ?: true, marginMinutes = ParentAlerts.marginFromStored(it[PARENT_ALERT_MARGIN])) }
+        .map { stored ->
+            ParentAlerts(
+                on = stored[PARENT_ALERTS] ?: ParentAlerts.DEFAULT_ON,
+                margin = ParentAlerts.marginFromStored(stored[PARENT_ALERT_MARGIN]),
+            )
+        }
         .distinctUntilChanged()
 
     suspend fun setParentAlertsOn(on: Boolean) {
         dataStore.edit { it[PARENT_ALERTS] = on }
     }
 
-    suspend fun setParentAlertMargin(minutes: Int) {
-        dataStore.edit { it[PARENT_ALERT_MARGIN] = ParentAlerts.marginFromStored(minutes) }
+    suspend fun setParentAlertMargin(margin: Duration) {
+        dataStore.edit { it[PARENT_ALERT_MARGIN] = ParentAlerts.marginToStored(margin) }
     }
 
     private companion object {

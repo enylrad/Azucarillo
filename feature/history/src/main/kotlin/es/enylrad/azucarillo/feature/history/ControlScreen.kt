@@ -1,49 +1,41 @@
 package es.enylrad.azucarillo.feature.history
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextAlign
-import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
-import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.Role
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
-import es.enylrad.azucarillo.feature.editor.InjectionEditor
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,12 +50,19 @@ import es.enylrad.azucarillo.core.bodymap.recencyColor
 import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzIcon
+import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Injection
@@ -73,9 +72,11 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import es.enylrad.azucarillo.core.ui.text.dayLabel
+import es.enylrad.azucarillo.core.ui.text.timeLabel
+import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
@@ -121,10 +122,10 @@ private fun ControlContent(
         )
         AnimatedContent(
             targetState = state.tab,
-            transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+            transitionSpec = { azCrossfade() },
             label = "controlTab",
         ) { tab ->
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
                 when (tab) {
                     ControlTab.Map -> MapTab(state, onPeriodSelected, onSiteClick, onEdit)
                     ControlTab.History -> HistoryTab(state, onPreviousMonth, onNextMonth, onEdit)
@@ -132,12 +133,19 @@ private fun ControlContent(
             }
         }
     }
-    editing?.takeUnless { state.readOnly }?.let { id -> InjectionEditor(injectionId = id, onDismiss = { editing = null }) }
+    editing?.takeUnless { state.readOnly }?.let { id ->
+        InjectionEditor(injectionId = id, onDismiss = { editing = null })
+    }
 }
 
 /** The body map and templates of the chosen period, colored by recency. */
 @Composable
-private fun MapTab(state: ControlUiState, onPeriodSelected: (Period) -> Unit, onSiteClick: (Site) -> Unit, onEdit: ((Injection) -> Unit)?) {
+private fun MapTab(
+    state: ControlUiState,
+    onPeriodSelected: (Period) -> Unit,
+    onSiteClick: (Site) -> Unit,
+    onEdit: ((Injection) -> Unit)?,
+) {
     AzSegmented(
         options = Period.entries,
         selected = state.period,
@@ -147,16 +155,19 @@ private fun MapTab(state: ControlUiState, onPeriodSelected: (Period) -> Unit, on
     )
     val marks = recencyMarks(state)
     AzCard(Modifier.fillMaxWidth().azEntrance(2), glow = true) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
+        ) {
             BodyMap(
-                modifier = Modifier.width(150.dp),
+                modifier = Modifier.width(BodyMapWidth),
                 highlight = state.selected,
                 dots = Site.ALL.associateWith { marks(it).fill },
-                dotRadius = 0.22f,
+                dotRadius = SITE_DOT_RADIUS,
                 onSiteClick = onSiteClick,
                 contentDescription = stringResource(R.string.control_body_description),
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                 AzText(
                     pluralStringResource(R.plurals.control_total, state.injections.size, state.injections.size),
                     style = AzucarilloTheme.typography.headline,
@@ -168,21 +179,26 @@ private fun MapTab(state: ControlUiState, onPeriodSelected: (Period) -> Unit, on
     }
     SelectedSite(state, onEdit, Modifier.azEntrance(3))
     Zone.entries.forEachIndexed { index, zone ->
-        ZoneTemplates(zone, state, marks, onSiteClick, Modifier.azEntrance(4 + index))
+        ZoneTemplates(zone, marks, onSiteClick, Modifier.azEntrance(4 + index))
     }
 }
 
 /** One month of injections, day by day, with arrows to move between months. */
 @Composable
-private fun HistoryTab(state: ControlUiState, onPreviousMonth: () -> Unit, onNextMonth: () -> Unit, onEdit: ((Injection) -> Unit)?) {
+private fun HistoryTab(
+    state: ControlUiState,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onEdit: ((Injection) -> Unit)?,
+) {
     MonthPicker(state, onPreviousMonth, onNextMonth, Modifier.azEntrance(1))
     AnimatedContent(
         targetState = state.month to state.byDay,
-        transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+        transitionSpec = { azCrossfade() },
         contentKey = { it.first },
         label = "historyMonth",
     ) { (_, days) ->
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
             if (days.isEmpty()) {
                 AzText(stringResource(R.string.control_month_empty), color = AzucarilloTheme.colors.textSecondary)
             }
@@ -192,22 +208,41 @@ private fun HistoryTab(state: ControlUiState, onPreviousMonth: () -> Unit, onNex
 }
 
 @Composable
-private fun MonthPicker(state: ControlUiState, onPrevious: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
+private fun MonthPicker(
+    state: ControlUiState,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = LocalConfiguration.current.locales[0]
     val name = state.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
         .replaceFirstChar { it.titlecase(locale) }
     AzCard(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AzIconButton(Icons.Rounded.ChevronLeft, stringResource(R.string.control_month_previous), onPrevious, enabled = state.canGoBack)
+            AzIconButton(
+                Icons.Rounded.ChevronLeft,
+                stringResource(R.string.control_month_previous),
+                onPrevious,
+                enabled = state.canGoBack,
+            )
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 AzText(name, style = AzucarilloTheme.typography.title, textAlign = TextAlign.Center)
                 AzText(
-                    pluralStringResource(R.plurals.control_total, state.monthInjections.size, state.monthInjections.size),
+                    pluralStringResource(
+                        R.plurals.control_total,
+                        state.monthInjections.size,
+                        state.monthInjections.size,
+                    ),
                     style = AzucarilloTheme.typography.bodySmall,
                     color = AzucarilloTheme.colors.textSecondary,
                 )
             }
-            AzIconButton(Icons.Rounded.ChevronRight, stringResource(R.string.control_month_next), onNext, enabled = state.canGoForward)
+            AzIconButton(
+                Icons.Rounded.ChevronRight,
+                stringResource(R.string.control_month_next),
+                onNext,
+                enabled = state.canGoForward,
+            )
         }
     }
 }
@@ -230,26 +265,37 @@ private fun recencyMarks(state: ControlUiState): (Site) -> SiteMark {
 @Composable
 private fun ZoneCount(zone: Zone, count: Int) {
     val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = 22.dp)
-        AzText(stringResource(zone.nameRes), style = AzucarilloTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
+        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = AzIconSize.small)
+        AzText(
+            stringResource(zone.nameRes),
+            style = AzucarilloTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
         AzText(count.toString(), style = AzucarilloTheme.typography.numeric, color = accent.main)
     }
 }
 
 @Composable
 private fun Legend() {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
         Recency.entries.forEach { recency ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
+            ) {
                 Box(
                     Modifier
-                        .size(12.dp)
+                        .size(LegendDotSize)
                         .clip(CircleShape)
                         .background(recencyColor(recency))
-                        .border(1.dp, AzucarilloTheme.colors.bodyOutline, CircleShape),
+                        .border(AzStroke.thin, AzucarilloTheme.colors.bodyOutline, CircleShape),
                 )
-                AzText(stringResource(recency.labelRes), style = AzucarilloTheme.typography.caption, color = AzucarilloTheme.colors.textSecondary)
+                AzText(
+                    stringResource(recency.labelRes),
+                    style = AzucarilloTheme.typography.caption,
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
             }
         }
     }
@@ -271,7 +317,12 @@ private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, 
             list.take(MAX_SITE_ROWS).forEach { injection ->
                 EditableRow(onClick = onEdit?.let { { it(injection) } }) {
                     AzText(
-                        stringResource(R.string.control_site_row, dayLabel(injection.day, state.today), injection.at.format(TIME), stringResource(injection.meal.nameRes)),
+                        stringResource(
+                            R.string.control_site_row,
+                            dayLabel(injection.day, state.today),
+                            timeLabel(injection.at),
+                            stringResource(injection.meal.nameRes),
+                        ),
                         style = AzucarilloTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f),
                     )
@@ -283,20 +334,48 @@ private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, 
 
 /** One zone's template(s) colored by recency: easy to see which points rest and which repeat. */
 @Composable
-private fun ZoneTemplates(zone: Zone, state: ControlUiState, marks: (Site) -> SiteMark, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
+private fun ZoneTemplates(
+    zone: Zone,
+    marks: (Site) -> SiteMark,
+    onSiteClick: (Site) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
     AzCard(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.small),
+        ) {
             AzIcon(zone.icon, contentDescription = null, tint = accent.main)
             AzText(stringResource(zone.nameRes), style = AzucarilloTheme.typography.title)
         }
         when (zone.template) {
-            Template.ABDOMEN -> SiteTemplate(zone, Side.LEFT, marks, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteClick)
-            Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Template.ABDOMEN -> SiteTemplate(
+                zone,
+                Side.LEFT,
+                marks,
+                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+                onSiteClick = onSiteClick,
+            )
+
+            Template.LIMB -> Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
+            ) {
                 Side.entries.forEach { side ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label, color = AzucarilloTheme.colors.textSecondary)
-                        SiteTemplate(zone, side, marks, Modifier.fillMaxWidth().height(200.dp), onSiteClick = onSiteClick)
+                        AzText(
+                            stringResource(side.nameRes),
+                            style = AzucarilloTheme.typography.label,
+                            color = AzucarilloTheme.colors.textSecondary,
+                        )
+                        SiteTemplate(
+                            zone,
+                            side,
+                            marks,
+                            Modifier.fillMaxWidth().height(LimbTemplateHeight),
+                            onSiteClick = onSiteClick,
+                        )
                     }
                 }
             }
@@ -311,10 +390,14 @@ private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection
         injections.forEach { injection ->
             val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
             EditableRow(onClick = onEdit?.let { { it(injection) } }) {
-                AzText(injection.at.format(TIME), style = AzucarilloTheme.typography.numeric, color = accent.main)
+                AzText(timeLabel(injection.at), style = AzucarilloTheme.typography.numeric, color = accent.main)
                 Column(Modifier.weight(1f)) {
                     AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
-                    AzText(injection.site.describe(), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
+                    AzText(
+                        injection.site.describe(),
+                        style = AzucarilloTheme.typography.bodySmall,
+                        color = AzucarilloTheme.colors.textSecondary,
+                    )
                 }
             }
         }
@@ -329,30 +412,35 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
         Modifier
     } else {
         Modifier
-            .pressScale(interaction, 0.98f)
-            .clickable(interaction, indication = null, role = Role.Button, onClickLabel = stringResource(R.string.control_edit), onClick = onClick)
+            .pressScale(interaction, AzMotion.PRESS_SURFACE)
+            .clickable(
+                interaction,
+                indication = null,
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.control_edit),
+                onClick = onClick,
+            )
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(editable)
-            .padding(vertical = 4.dp),
+            .padding(vertical = AzSpacing.xxSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
     ) {
         content()
-        if (onClick != null) AzIcon(Icons.Rounded.Edit, contentDescription = null, tint = AzucarilloTheme.colors.textMuted, size = 18.dp)
+        if (onClick != null) {
+            AzIcon(
+                Icons.Rounded.Edit,
+                contentDescription = null,
+                tint = AzucarilloTheme.colors.textMuted,
+                size = AzIconSize.xxSmall,
+            )
+        }
     }
 }
 
-@Composable
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> stringResource(R.string.control_today)
-    today.minusDays(1) -> stringResource(R.string.control_yesterday)
-    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-}
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private const val MAX_SITE_ROWS = 8
 
 private val ControlTab.labelRes: Int
@@ -375,3 +463,10 @@ private val Recency.labelRes: Int
         Recency.OLDER -> R.string.control_recency_older
         Recency.NEVER -> R.string.control_recency_never
     }
+
+private val BodyMapWidth = 150.dp
+
+/** The recency dots, in body units: a little bigger than BodyMap's default, so their colors read. */
+private const val SITE_DOT_RADIUS = 0.22f
+private val LegendDotSize = 12.dp
+private val LimbTemplateHeight = 200.dp

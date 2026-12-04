@@ -66,8 +66,10 @@ object SyncDocuments {
 
     fun isDocumentId(id: String): Boolean = id == STATE || monthOf(id) != null
 
-    private fun monthOf(id: String): YearMonth? =
-        id.takeIf { it.startsWith(MONTH_PREFIX) }?.let { runCatching { YearMonth.parse(it.removePrefix(MONTH_PREFIX)) }.getOrNull() }
+    private fun monthOf(id: String): YearMonth? {
+        if (!id.startsWith(MONTH_PREFIX)) return null
+        return runCatching { YearMonth.parse(id.removePrefix(MONTH_PREFIX)) }.getOrNull()
+    }
 
     /** The documents for [snapshot], by id, compressed and not yet sealed. */
     fun split(snapshot: RotationSnapshot, now: LocalDateTime): Map<String, ByteArray> {
@@ -78,9 +80,9 @@ object SyncDocuments {
             MonthPayload(month = month.toString(), injections = injections.sortedBy { it.at }.map(BackupInjection::of))
         }
         return buildMap {
-            put(STATE, gzip(json.encodeToString(StatePayload.serializer(), state)))
+            put(STATE, gzip(json.encodeToString(state)))
             months.toSortedMap().forEach { (month, payload) ->
-                put(monthId(month), gzip(json.encodeToString(MonthPayload.serializer(), payload)))
+                put(monthId(month), gzip(json.encodeToString(payload)))
             }
         }
     }
@@ -91,10 +93,11 @@ object SyncDocuments {
      * injection is skipped, as when importing a backup.
      */
     fun merge(documents: Map<String, ByteArray>): SharedData {
-        val state = documents[STATE]?.let { decode(it, StatePayload.serializer()) }
+        val state = documents[STATE]?.let { decode<StatePayload>(it) }
             ?: throw SharedDataException(SharedDataError.Unreadable)
         if (state.format > FORMAT) throw SharedDataException(SharedDataError.NewerFormat)
-        val months = documents.filterKeys { monthOf(it) != null }.values.mapNotNull { decode(it, MonthPayload.serializer()) }
+        val months = documents.filterKeys { monthOf(it) != null }.values
+            .mapNotNull { decode<MonthPayload>(it) }
         if (months.any { it.format > FORMAT }) throw SharedDataException(SharedDataError.NewerFormat)
         val backup = Backup(
             appVersion = "",
@@ -105,8 +108,8 @@ object SyncDocuments {
         return SharedData(backup.toSnapshot(), backup.exportedAtTime)
     }
 
-    private fun <T> decode(bytes: ByteArray, serializer: kotlinx.serialization.KSerializer<T>): T? = try {
-        json.decodeFromString(serializer, gunzip(bytes))
+    private inline fun <reified T> decode(bytes: ByteArray): T? = try {
+        json.decodeFromString<T>(gunzip(bytes))
     } catch (_: SerializationException) {
         null
     } catch (_: IllegalArgumentException) {
@@ -122,7 +125,7 @@ object SyncDocuments {
     private fun gunzip(bytes: ByteArray): String = GZIPInputStream(bytes.inputStream()).use { input ->
         // A month of injections is a few KB; anything far bigger isn't ours.
         val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8 * 1024)
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (true) {
             val read = input.read(buffer)
             if (read < 0) break

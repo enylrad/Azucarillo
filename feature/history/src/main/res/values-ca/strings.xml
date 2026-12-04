@@ -9,6 +9,7 @@
     <plurals name="control_total">
         <item quantity="one">%1$d punxada</item>
         <item quantity="other">%1$d punxades</item>
+        <item quantity="many">%1$d punxades</item>
     </plurals>
     <string name="control_recency_today">Hui</string>
     <string name="control_recency_week">Esta setmana</string>
@@ -17,10 +18,9 @@
     <plurals name="control_site_count">
         <item quantity="one">Usat %1$d vegada en este període</item>
         <item quantity="other">Usat %1$d vegades en este període</item>
+        <item quantity="many">Usat %1$d vegades en este període</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
-    <string name="control_today">Hui</string>
-    <string name="control_yesterday">Ahir</string>
     <string name="control_body_description">Mapa del cos amb les punxades del període. Toca un punt per a veure quan es va usar.</string>
     <string name="control_edit">Corregir o esborrar</string>
     <string name="control_tab_map">Mapa</string>

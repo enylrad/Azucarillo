@@ -188,7 +188,8 @@ a reinstall.
   scanning it.
 - **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
   child's, so home, control and settings hide every action that changes it, and the child's meal
-  reminders don't ring there. Unlinking deletes the mirror.
+  reminders don't ring there. Unlinking deletes the mirror, and so does starting a parent's phone
+  that follows no family (restored from a backup, which never carries the family key).
 - **A parent's phone warns about a missed injection** (`MealReminders`, Settings → Alerts): an
   alarm at each of the child's meal times plus the parent's wait (30, 60 or 90 minutes) fetches
   the latest data, then notifies if that meal still has no injection. It runs on the parent's
@@ -285,7 +286,12 @@ here, ask the owner before inventing one.
   as the brand color, gold for achievements, red for destructive actions. A screen sets the
   app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
   does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
-  features.
+  features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
+  roles in `AzColors` and the accents pick from it, so a new color goes there first.
+- **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
+  (a 2 dp scale, `hairline` to `xxLarge`), border widths from `AzStroke`, and how much a pressed
+  element shrinks from `AzMotion.PRESS_*` (surfaces barely, small targets more). A screen never
+  writes `spacedBy(16.dp)` or `pressScale(interaction, 0.98f)`.
 - **Light and dark themes**, both first-class. The theme follows the system by default and can be
   forced to Light or Dark in Settings.
 - **Always animated.** Screens enter with staggered fade/slide (`Modifier.azEntrance`), state
@@ -308,6 +314,38 @@ here, ask the owner before inventing one.
 
 - **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. Code, identifiers and comments are
   in English. A comment explains *why*, not *what*; KDoc on public APIs.
+- **Names say what the value is:** `center`, `radius`, `size`, never `c`, `r`, `s`, also for
+  lambda and function parameters. Only `x`/`y` for coordinates, `i` for an index, `it` in a
+  short lambda and `e` in a `catch` are fine.
+- **Formatting is ktlint's call** (`intellij_idea` style, rules in `.editorconfig`): run
+  `./gradlew.bat ktlintFormat` and don't hand-format against it; `ktlintCheck` runs on `check`.
+  Lines are at most 120 characters. A call stays on one line while it fits; otherwise one
+  argument per line, never half-wrapped. Before breaking a line, pull a computed value into a
+  named `val`: it usually reads better than the break. Sibling definitions (the styles of a
+  type scale, the colors of a palette) all take the same shape, so they compare at a glance.
+  When ktlint would split a line badly (an `if` broken mid-condition, a body left dangling under
+  `=`), shorten it with a named `val` instead. Class and function signatures are kept as written
+  (`class-signature` and `function-signature` are off): one line if they fit, otherwise one
+  parameter per line, with the body opening beside the closing `)`.
+- **No magic numbers.** A number says what it is through a name: a design token, a private
+  constant at the bottom of the file (`UPPER_CASE` for `Float`/`Int`, `PascalCase` for `Dp`/`Sp`,
+  as `private val ThumbSize = 22.dp`), or a platform API that already means it
+  (`ChronoField.MINUTE_OF_DAY`, `minusWeeks(1)`, `DEFAULT_BUFFER_SIZE`). A constant gets a KDoc
+  when its name can't say why it has that value. Numbers that are data stay data: the
+  coordinates of a drawing, the default meal times, a parameter's default value, an entrance's
+  stagger index.
+- **One source of truth.** A value used twice is named once; repeated code becomes a helper
+  (`azSlideIn`/`azSlideOut` for the screen transitions).
+- **Modern, typed APIs:** `kotlin.time.Duration` instead of millisecond `Long` overloads, KTX
+  helpers (`toDrawable()`), lambda `Modifier.offset {}` for animated values, the SplashScreen API.
+- **Warnings are fixed, not silenced.** Lint, ktlint and compiler warnings get fixed; no unused
+  imports, parameters or code are left behind. ktlint's `no-unused-imports` (turned on in
+  `.editorconfig`) only matches names: an import whose name also appears elsewhere, such as a
+  named argument (`size = ...`), slips past it. Run Android Studio's Optimize Imports on the
+  changed files before committing. An error only the IDE shows (Android Studio's bundled Kotlin
+  older than the project's) is explained, not hidden with `@OptIn`.
+- **When something is fixed, sweep the whole project** for the same pattern before calling it
+  done.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:
   - `res/values/strings.xml` in English, the default;
   - `res/values-es/strings.xml` in Spanish;
@@ -341,11 +379,24 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 ```
 
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`.
 - **Release build:** `./gradlew.bat :app:assembleRelease` →
   `app/build/outputs/apk/release/app-release.apk`.
 - **Smoke test without publishing:** `scripts\publish-release.ps1 -SmokeTestOnly`.
 - A debug build can't be installed over a release build (different signatures): uninstall first.
+
+**Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
+when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck` and `assembleDebug`. Turn
+them on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+While the repository is private the hooks are the only gate. If it goes public, add a GitHub
+Actions workflow that runs the same checks on every pull request, plus a ruleset on `develop` and
+`master` that requires it and blocks direct pushes.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match

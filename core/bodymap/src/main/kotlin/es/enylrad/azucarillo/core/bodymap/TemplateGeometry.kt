@@ -58,15 +58,18 @@ internal object TemplateGeometry {
      * template holds one side only, so both sides share the same positions.
      */
     fun position(site: Site): Offset = when (site.zone.template) {
-        Template.ABDOMEN -> abdomenLeft.getValue(site.number).let { if (site.side == Side.LEFT) it else it.copy(x = -it.x) }
+        Template.ABDOMEN -> abdomenLeft.getValue(site.number).let { left ->
+            if (site.side == Side.LEFT) left else left.copy(x = -left.x)
+        }
+
         Template.LIMB -> limb.getValue(site.number)
     }
 
     /** Position of [site] as a fraction (0..1) of its template's bounds. */
     fun fraction(site: Site): Offset {
-        val b = bounds(site.zone.template)
-        val p = position(site)
-        return Offset((p.x - b.left) / b.width, (p.y - b.top) / b.height)
+        val area = bounds(site.zone.template)
+        val point = position(site)
+        return Offset((point.x - area.left) / area.width, (point.y - area.top) / area.height)
     }
 
     /**

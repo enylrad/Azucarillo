@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Recency
@@ -41,12 +42,18 @@ fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
     val colors = AzucarilloTheme.colors
     val dark = colors.isDark
     return { site ->
-        val accent = accentColors(site.zone.accent, dark)
         when {
-            site in disabled -> SiteMark(colors.glass, colors.textMuted, crossed = true)
-            site == next -> SiteMark(accent.main, colors.onAccent, pulse = true)
-            Rotation.isDoneThisRound(site, next) -> SiteMark(accent.main.copy(alpha = 0.35f), colors.textPrimary, check = true)
-            else -> SiteMark(colors.glassStrong, colors.textPrimary)
+            site in disabled -> colors.offMark()
+
+            site == next -> colors.chosenMark(site.zoneColor(dark))
+
+            Rotation.isDoneThisRound(site, next) -> SiteMark(
+                site.zoneColor(dark).copy(alpha = DONE_ALPHA),
+                colors.textPrimary,
+                check = true,
+            )
+
+            else -> colors.plainMark()
         }
     }
 }
@@ -57,11 +64,7 @@ fun enabledMarks(disabled: Set<Site>): (Site) -> SiteMark {
     val colors = AzucarilloTheme.colors
     val dark = colors.isDark
     return { site ->
-        if (site in disabled) {
-            SiteMark(colors.glass, colors.textMuted, crossed = true)
-        } else {
-            SiteMark(accentColors(site.zone.accent, dark).main, colors.onAccent)
-        }
+        if (site in disabled) colors.offMark() else SiteMark(site.zoneColor(dark), colors.onAccent)
     }
 }
 
@@ -71,11 +74,7 @@ fun selectionMarks(selected: Site?): (Site) -> SiteMark {
     val colors = AzucarilloTheme.colors
     val dark = colors.isDark
     return { site ->
-        if (site == selected) {
-            SiteMark(accentColors(site.zone.accent, dark).main, colors.onAccent, pulse = true)
-        } else {
-            SiteMark(colors.glassStrong, colors.textPrimary)
-        }
+        if (site == selected) colors.chosenMark(site.zoneColor(dark)) else colors.plainMark()
     }
 }
 
@@ -91,3 +90,17 @@ fun recencyColor(recency: Recency): Color {
         Recency.NEVER -> colors.glassStrong
     }
 }
+
+/** A turned-off site: crossed out on plain glass. */
+private fun AzColors.offMark() = SiteMark(glass, textMuted, crossed = true)
+
+/** A site that's neither chosen nor off: its number on glass. */
+private fun AzColors.plainMark() = SiteMark(glassStrong, textPrimary)
+
+/** The site that goes next, or the one picked: it beats in its zone's [color]. */
+private fun AzColors.chosenMark(color: Color) = SiteMark(color, onAccent, pulse = true)
+
+private fun Site.zoneColor(dark: Boolean): Color = accentColors(zone.accent, dark).main
+
+/** A site already used this round is a faded version of its zone's color. */
+private const val DONE_ALPHA = 0.35f

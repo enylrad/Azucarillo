@@ -28,9 +28,11 @@ private fun keystoreKey(): SecretKey = synchronized(keyLock) {
                 KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
+                    .setKeySize(KEY_SIZE_BITS)
                     .build(),
             )
         }
         .generateKey()
 }
+
+private const val KEY_SIZE_BITS = 256

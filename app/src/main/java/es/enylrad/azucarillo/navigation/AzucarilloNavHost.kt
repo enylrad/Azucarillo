@@ -1,12 +1,15 @@
 package es.enylrad.azucarillo.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.IntOffset
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
@@ -27,15 +30,14 @@ import es.enylrad.azucarillo.feature.sites.sitesScreen
 @Composable
 fun AzucarilloNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    val spec = tween<IntOffset>(AzMotion.SLOW)
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
         modifier = modifier,
-        enterTransition = { slideIntoContainer(SlideDirection.Start, spec) { it / 4 } + fadeIn(tween(AzMotion.MEDIUM)) },
-        exitTransition = { slideOutOfContainer(SlideDirection.Start, spec) { it / 4 } + fadeOut(tween(AzMotion.MEDIUM)) },
-        popEnterTransition = { slideIntoContainer(SlideDirection.End, spec) { it / 4 } + fadeIn(tween(AzMotion.MEDIUM)) },
-        popExitTransition = { slideOutOfContainer(SlideDirection.End, spec) { it / 4 } + fadeOut(tween(AzMotion.MEDIUM)) },
+        enterTransition = { azSlideIn(SlideDirection.Start) },
+        exitTransition = { azSlideOut(SlideDirection.Start) },
+        popEnterTransition = { azSlideIn(SlideDirection.End) },
+        popExitTransition = { azSlideOut(SlideDirection.End) },
     ) {
         homeScreen(
             onOpenSettings = navController::navigateToSettings,
@@ -50,3 +52,18 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
         )
     }
 }
+
+private fun slideOffset(fullWidth: Int) = (fullWidth * SLIDE_SHARE).toInt()
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideIn(
+    direction: SlideDirection,
+): EnterTransition = slideIntoContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
+    fadeIn(tween(AzMotion.MEDIUM))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideOut(
+    direction: SlideDirection,
+): ExitTransition = slideOutOfContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
+    fadeOut(tween(AzMotion.MEDIUM))
+
+/** Screens travel only a quarter of the width, so the slide hints at direction without dragging. */
+private const val SLIDE_SHARE = 0.25f

@@ -1,53 +1,40 @@
 package es.enylrad.azucarillo.feature.editor
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.bodymap.MealChip
+import es.enylrad.azucarillo.core.bodymap.MealChipSize
 import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
-import es.enylrad.azucarillo.core.bodymap.icon
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.selectionMarks
 import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
-import es.enylrad.azucarillo.core.designsystem.component.AzIcon
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -56,10 +43,9 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
-import java.time.LocalDate
+import es.enylrad.azucarillo.core.ui.text.dayLabel
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * Dialog to correct a recorded injection, for when the child marked the wrong point, zone, meal or
@@ -114,7 +100,12 @@ private fun EditorDialog(
             },
         ) {
             AzText(
-                stringResource(R.string.editor_recorded, dayLabel(original.day, state.today), original.at.format(TIME), original.site.describe()),
+                stringResource(
+                    R.string.editor_recorded,
+                    dayLabel(original.day, state.today),
+                    timeLabel(original.at),
+                    original.site.describe(),
+                ),
                 style = AzucarilloTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
@@ -140,7 +131,7 @@ private fun EditorDialog(
                     minutePlus = stringResource(R.string.editor_minute_plus),
                 ),
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(AzSpacing.xxSmall))
             ProvideAccent(AzAccent.Danger) {
                 AzButton(
                     text = stringResource(R.string.editor_delete),
@@ -168,13 +159,33 @@ private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Uni
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Side.entries.forEach { AzText(stringResource(it.nameRes), style = AzucarilloTheme.typography.label) }
             }
-            SiteTemplate(zone, Side.LEFT, marks, Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio), onSiteClick = onSiteSelected)
+            SiteTemplate(
+                zone,
+                Side.LEFT,
+                marks,
+                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+                onSiteClick = onSiteSelected,
+            )
         }
-        Template.LIMB -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+
+        Template.LIMB -> Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
+        ) {
             Side.entries.forEach { side ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
+                ) {
                     AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label)
-                    SiteTemplate(zone, side, marks, Modifier.fillMaxWidth().height(170.dp), onSiteClick = onSiteSelected)
+                    SiteTemplate(
+                        zone,
+                        side,
+                        marks,
+                        Modifier.fillMaxWidth().height(TemplateHeight),
+                        onSiteClick = onSiteSelected,
+                    )
                 }
             }
         }
@@ -184,37 +195,9 @@ private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Uni
 /** The five meals as small round buttons; the chosen one is filled. */
 @Composable
 private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
-    val colors = AzucarilloTheme.colors
-    val accent = AzucarilloTheme.accent
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Meal.entries.forEach { meal ->
-            val isSelected = meal == selected
-            val interaction = remember { MutableInteractionSource() }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(52.dp)
-                    .pressScale(interaction, 0.9f)
-                    .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) },
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(if (isSelected) accent.main else colors.glassStrong)
-                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) accent.main else colors.glassBorder, CircleShape),
-                ) {
-                    AzIcon(meal.icon, contentDescription = null, tint = if (isSelected) colors.onAccent else colors.textPrimary, size = 22.dp)
-                }
-                AzText(
-                    stringResource(meal.nameRes),
-                    style = AzucarilloTheme.typography.caption.copy(fontSize = 10.sp, letterSpacing = 0.sp),
-                    color = if (isSelected) accent.main else colors.textSecondary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
-            }
+            MealChip(meal, selected = meal == selected, onClick = { onSelect(meal) }, size = MealChipSize.Compact)
         }
     }
 }
@@ -235,7 +218,7 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
                 stringResource(
                     R.string.editor_delete_text,
                     dayLabel(original.day, state.today),
-                    original.at.format(TIME),
+                    timeLabel(original.at),
                     stringResource(original.meal.nameRes),
                     original.site.describe(),
                 ),
@@ -245,11 +228,4 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
     }
 }
 
-@Composable
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> stringResource(R.string.editor_today)
-    today.minusDays(1) -> stringResource(R.string.editor_yesterday)
-    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-}
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
+private val TemplateHeight = 170.dp

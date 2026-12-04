@@ -1,5 +1,8 @@
 package es.enylrad.azucarillo.core.update.model
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+
 /**
  * Updates are distributed without Google Play: each version is a GitHub Release of the private
  * repository with its signed APK (see scripts/publish-release.ps1), read with a fine-grained,
@@ -7,8 +10,14 @@ package es.enylrad.azucarillo.core.update.model
  */
 const val UPDATE_REPOSITORY = "enylrad/Azucarillo"
 
+/** GitHub's API endpoint for the newest published release of [UPDATE_REPOSITORY]. */
+internal const val LATEST_RELEASE_URL = "https://api.github.com/repos/$UPDATE_REPOSITORY/releases/latest"
+
+/** How the release's APK asset, and the copy downloaded from it, end. */
+internal const val APK_EXTENSION = ".apk"
+
 /** Minimum time between automatic checks; a manual check from Settings always runs. */
-const val UPDATE_CHECK_INTERVAL_MILLIS = 6 * 60 * 60 * 1000L
+val UPDATE_CHECK_INTERVAL: Duration = 6.hours
 
 /** The newest published release: its version, its notes and where its APK lives. */
 data class AppRelease(

@@ -14,7 +14,7 @@ room {
 }
 
 dependencies {
-    api(project(":core:common"))
+    api(projects.core.common)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.room.runtime)

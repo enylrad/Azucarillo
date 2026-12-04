@@ -50,11 +50,13 @@ internal class UpdateSettingsViewModel @Inject constructor(
                 token = event.token
                 viewModelScope.launch { store.setToken(event.token) }
             }
+
             UpdateSettingsEvent.CheckForUpdate -> viewModelScope.launch {
                 // Save the latest keystroke first so the check uses the token as typed.
                 store.setToken(token)
                 updates.check(manual = true)
             }
+
             UpdateSettingsEvent.ShowUpdate -> updates.showDialog()
         }
     }

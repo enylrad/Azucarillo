@@ -6,8 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -40,7 +40,11 @@ internal class SitesViewModel @Inject constructor(
     private val repository: RotationRepository,
 ) : ViewModel() {
 
-    private data class Local(val zone: Zone? = null, val mode: SitesMode = SitesMode.Toggle, val confirmReset: Boolean = false)
+    private data class Local(
+        val zone: Zone? = null,
+        val mode: SitesMode = SitesMode.Toggle,
+        val confirmReset: Boolean = false,
+    )
 
     private val local = MutableStateFlow(Local())
 
@@ -55,7 +59,7 @@ internal class SitesViewModel @Inject constructor(
             next = rotation.nextSite(zone),
             confirmReset = local.confirmReset,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SitesUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, SitesUiState())
 
     fun onZoneSelected(zone: Zone) = local.update { it.copy(zone = zone) }
 

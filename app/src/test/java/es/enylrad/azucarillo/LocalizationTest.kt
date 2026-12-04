@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * Guards the languages rule across every module: each string key exists in English (res/values),
+ * Checks the strings of every module: each key exists in English (res/values),
  * Spanish (res/values-es) and Valencian (res/values-ca), and no user-facing Spanish or Valencian
  * text is hardcoded in Kotlin.
  */
@@ -29,7 +29,8 @@ class LocalizationTest {
         val problems = mutableListOf<String>()
         for (main in sourceRoots) {
             val english = keys(File(main, "res/values"))
-            val module = main.parentFile.parentFile.relativeTo(root).invariantSeparatorsPath
+            val moduleDir = checkNotNull(main.parentFile?.parentFile) { "$main isn't inside a module" }
+            val module = moduleDir.relativeTo(root).invariantSeparatorsPath
             for (folder in TRANSLATIONS) {
                 val translated = keys(File(main, "res/$folder"))
                 (english - translated).forEach { problems += "$module: '$it' missing in $folder" }

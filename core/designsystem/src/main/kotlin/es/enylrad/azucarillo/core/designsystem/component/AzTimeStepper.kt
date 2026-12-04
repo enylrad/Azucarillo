@@ -14,8 +14,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /** What the four stepper buttons say to TalkBack. */
 data class TimeStepperDescriptions(
@@ -37,15 +39,17 @@ fun AzTimeStepper(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val minutes = time.hour * 60 + time.minute
-    fun set(value: Int) = onTimeChange(LocalTime.of(value / 60, value % 60))
     val style = if (compact) AzucarilloTheme.typography.headline else AzucarilloTheme.typography.display
-    val button = if (compact) 38.dp else 46.dp
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+    val button = if (compact) CompactButtonSize else AzIconButtonDefaults.Size
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
         Stepper(
-            value = "%02d".format(time.hour),
-            onMinus = { set((minutes - 60 + DAY) % DAY) },
-            onPlus = { set((minutes + 60) % DAY) },
+            value = time.format(HOUR),
+            onMinus = { onTimeChange(time.minusHours(HOUR_STEP)) },
+            onPlus = { onTimeChange(time.plusHours(HOUR_STEP)) },
             minusDescription = descriptions.hourMinus,
             plusDescription = descriptions.hourPlus,
             style = style,
@@ -53,9 +57,10 @@ fun AzTimeStepper(
         )
         AzText(":", style = style)
         Stepper(
-            value = "%02d".format(time.minute),
-            onMinus = { set((minutes / 60) * 60 + (minutes % 60 - STEP + 60) % 60) },
-            onPlus = { set((minutes / 60) * 60 + (minutes % 60 + STEP) % 60) },
+            value = time.format(MINUTE),
+            // The minutes wrap within the hour: the hour has its own stepper.
+            onMinus = { onTimeChange(time.withMinute(time.minusMinutes(MINUTE_STEP).minute)) },
+            onPlus = { onTimeChange(time.withMinute(time.plusMinutes(MINUTE_STEP).minute)) },
             minusDescription = descriptions.minuteMinus,
             plusDescription = descriptions.minutePlus,
             style = style,
@@ -74,12 +79,18 @@ private fun Stepper(
     style: TextStyle,
     button: Dp,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
+    ) {
         AzIconButton(Icons.Rounded.Add, plusDescription, onPlus, size = button)
         AzText(value, style = style, textAlign = TextAlign.Center)
         AzIconButton(Icons.Rounded.Remove, minusDescription, onMinus, size = button)
     }
 }
 
-private const val DAY = 24 * 60
-private const val STEP = 5
+private const val HOUR_STEP = 1L
+private const val MINUTE_STEP = 5L
+private val HOUR = DateTimeFormatter.ofPattern("HH")
+private val MINUTE = DateTimeFormatter.ofPattern("mm")
+private val CompactButtonSize = 38.dp

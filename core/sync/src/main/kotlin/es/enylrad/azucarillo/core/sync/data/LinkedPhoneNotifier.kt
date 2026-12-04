@@ -1,15 +1,10 @@
 package es.enylrad.azucarillo.core.sync.data
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
-import es.enylrad.azucarillo.core.designsystem.R as DesignR
+import es.enylrad.azucarillo.core.designsystem.notification.AzNotificationChannel
+import es.enylrad.azucarillo.core.designsystem.notification.showAzNotification
 import es.enylrad.azucarillo.core.sync.R
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,40 +17,26 @@ import javax.inject.Singleton
 class LinkedPhoneNotifier @Inject constructor(@ApplicationContext private val context: Context) {
 
     fun newPhone(phone: LinkedPhone) {
-        val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return
-        ensureChannel()
         val title = phone.name?.let { context.getString(R.string.linked_new_title, it) }
             ?: context.getString(R.string.linked_new_title_unnamed)
-        val text = context.getString(R.string.linked_new_text)
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(open?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE) })
-            .setAutoCancel(true)
-            .build()
-        // Checked above: the permission may still be revoked between the check and here.
-        try {
-            manager.notify(NOTIFICATION_ID_BASE + (phone.id.hashCode() and 0xFFF), notification)
-        } catch (_: SecurityException) {
-        }
-    }
-
-    private fun ensureChannel() {
-        val manager = context.getSystemService<NotificationManager>() ?: return
-        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.linked_channel), NotificationManager.IMPORTANCE_HIGH)
-            .apply { description = context.getString(R.string.linked_channel_description) }
-        manager.createNotificationChannel(channel)
+        context.showAzNotification(
+            channel = CHANNEL,
+            id = NOTIFICATION_ID_BASE + (phone.id.hashCode() and PHONE_ID_MASK),
+            title = title,
+            text = context.getString(R.string.linked_new_text),
+            category = NotificationCompat.CATEGORY_STATUS,
+        )
     }
 
     private companion object {
-        const val CHANNEL_ID = "linked_phones"
+        val CHANNEL =
+            AzNotificationChannel("linked_phones", R.string.linked_channel, R.string.linked_channel_description)
         const val NOTIFICATION_ID_BASE = 1000
+
+        /**
+         * One notification per phone: its id's hash, cut to 12 bits so the ids stay in a range of their
+         * own above [NOTIFICATION_ID_BASE]. Two phones would share one only if their hashes matched there.
+         */
+        const val PHONE_ID_MASK = 0xFFF
     }
 }

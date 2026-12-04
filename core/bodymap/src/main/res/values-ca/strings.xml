@@ -15,6 +15,4 @@
     <string name="meal_afternoon_snack">Berenar</string>
     <string name="meal_dinner">Sopar</string>
     <string name="site_description">%1$s, %2$s, punt %3$d</string>
-    <string name="template_description">Plantilla de %1$s</string>
-    <string name="body_description">Mapa del cos</string>
 </resources>

@@ -17,6 +17,4 @@
     <!-- Day, time, meal and site, e.g. "Today, 14:05 · Lunch · Tummy, left side, point 2". -->
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. It can\'t be undone.</string>
     <string name="editor_delete_confirm">Delete</string>
-    <string name="editor_today">Today</string>
-    <string name="editor_yesterday">Yesterday</string>
 </resources>

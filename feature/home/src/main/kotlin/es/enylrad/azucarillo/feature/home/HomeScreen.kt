@@ -1,8 +1,6 @@
 package es.enylrad.azucarillo.feature.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Settings
@@ -54,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.BodyMap
+import es.enylrad.azucarillo.core.bodymap.MealChip
 import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
@@ -71,11 +69,15 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.Confetti
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
@@ -140,13 +142,20 @@ private fun HomeContent(
         ) {
             if (state.loading) return@AzScreen
             Header(state, onOpenControl, onOpenSettings, Modifier.azEntrance(0))
-            MealPicker(state.meal, state.mealsDoneToday, onMealSelected.takeUnless { state.readOnly }, Modifier.azEntrance(1))
+            MealPicker(
+                state.meal,
+                state.mealsDoneToday,
+                onMealSelected.takeUnless { state.readOnly },
+                Modifier.azEntrance(1),
+            )
             ZonePicker(state.zone, state.readOnly, onZoneSelected, Modifier.azEntrance(2))
             NextInjectionCard(state, onOpenSites, Modifier.azEntrance(3))
         }
         Confetti(trigger = state.celebration.takeIf { it > 0 })
     }
-    state.editing?.takeUnless { state.readOnly }?.let { id -> InjectionEditor(injectionId = id, onDismiss = onEditorClosed) }
+    state.editing?.takeUnless { state.readOnly }?.let { id ->
+        InjectionEditor(injectionId = id, onDismiss = onEditorClosed)
+    }
 }
 
 /**
@@ -154,19 +163,28 @@ private fun HomeContent(
  * streak) and the buttons to the control screen and settings, one above the other.
  */
 @Composable
-private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+private fun Header(
+    state: HomeUiState,
+    onOpenControl: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val mood = when {
         state.justMarked != null -> MascotMood.Celebrating
         state.allDoneToday -> MascotMood.Happy
         else -> MascotMood.Cheering
     }
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Mascot(mood = mood, size = 52.dp, celebrateKey = state.celebration.takeIf { it > 0 })
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
+    ) {
+        Mascot(mood = mood, size = HeaderMascotSize, celebrateKey = state.celebration.takeIf { it > 0 })
         AzCard(
             Modifier
                 .weight(1f)
                 .semantics(mergeDescendants = true) { heading() },
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = AzSpacing.medium, vertical = AzSpacing.small),
         ) {
             val left = Meal.entries.size - state.mealsDoneToday.size
             AzText(
@@ -180,10 +198,18 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
                 style = AzucarilloTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             )
             if (state.streak > 0) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(AzSpacing.xxSmall))
                 ProvideAccent(AzAccent.Gold) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        AzIcon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AzucarilloTheme.accent.main, size = 20.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
+                    ) {
+                        AzIcon(
+                            Icons.Rounded.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = AzucarilloTheme.accent.main,
+                            size = AzIconSize.xSmall,
+                        )
                         AzText(
                             pluralStringResource(R.plurals.home_streak, state.streak, state.streak),
                             style = AzucarilloTheme.typography.label,
@@ -194,18 +220,23 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
             }
             // A parent's phone says how fresh the child's data is.
             if (state.readOnly) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(AzSpacing.xxSmall))
                 FollowingNote()
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
             AzIconButton(
                 Icons.Rounded.Insights,
                 stringResource(if (state.readOnly) R.string.home_open_control_parent else R.string.home_open_control),
                 onOpenControl,
-                size = 32.dp,
+                size = TopButtonSize,
             )
-            AzIconButton(Icons.Rounded.Settings, stringResource(R.string.home_open_settings), onOpenSettings, size = 32.dp)
+            AzIconButton(
+                Icons.Rounded.Settings,
+                stringResource(R.string.home_open_settings),
+                onOpenSettings,
+                size = TopButtonSize,
+            )
         }
     }
 }
@@ -216,60 +247,20 @@ private fun Header(state: HomeUiState, onOpenControl: () -> Unit, onOpenSettings
  */
 @Composable
 private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Unit)?, modifier: Modifier = Modifier) {
-    val colors = AzucarilloTheme.colors
-    val accent = AzucarilloTheme.accent
-    val gold = accentColors(AzAccent.Gold, colors.isDark)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        AzText(stringResource(R.string.home_today), style = AzucarilloTheme.typography.caption, color = colors.textMuted)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall)) {
+        AzText(
+            stringResource(R.string.home_today),
+            style = AzucarilloTheme.typography.caption,
+            color = AzucarilloTheme.colors.textMuted,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Meal.entries.forEach { meal ->
-                val isSelected = meal == selected
-                val isDone = meal in done
-                val interaction = remember { MutableInteractionSource() }
-                val selectable = if (onSelect == null) {
-                    Modifier
-                } else {
-                    Modifier
-                        .pressScale(interaction, 0.9f)
-                        .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) }
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .width(62.dp)
-                        .then(selectable),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(46.dp)
-                            .glow(CircleShape, accent.glow.copy(alpha = 0.5f), if (isSelected) 14.dp else 0.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    isDone -> gold.main
-                                    isSelected -> accent.main
-                                    else -> colors.glassStrong
-                                },
-                            )
-                            .border(if (isSelected) 3.dp else 1.dp, if (isSelected) accent.main else colors.glassBorder, CircleShape),
-                    ) {
-                        AzIcon(
-                            imageVector = if (isDone) Icons.Rounded.Check else meal.icon,
-                            contentDescription = null,
-                            tint = if (isDone || isSelected) colors.onAccent else colors.textPrimary,
-                            size = 24.dp,
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    AzText(
-                        stringResource(meal.nameRes),
-                        style = AzucarilloTheme.typography.caption.copy(fontSize = 11.sp, letterSpacing = 0.sp),
-                        color = if (isSelected) accent.main else colors.textSecondary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                }
+                MealChip(
+                    meal,
+                    selected = meal == selected,
+                    onClick = onSelect?.let { { it(meal) } },
+                    done = meal in done,
+                )
             }
         }
     }
@@ -279,25 +270,27 @@ private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Uni
 @Composable
 private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Unit, modifier: Modifier = Modifier) {
     val colors = AzucarilloTheme.colors
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall)) {
         AzText(
             stringResource(if (readOnly) R.string.home_where_parent else R.string.home_where),
             style = AzucarilloTheme.typography.caption,
             color = colors.textMuted,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
             Zone.entries.forEach { zone ->
                 val accent = accentColors(zone.accent, colors.isDark)
                 val isSelected = zone == selected
                 val interaction = remember { MutableInteractionSource() }
                 val shape = AzucarilloTheme.shapes.control
+                val glowRadius = if (isSelected) ZoneGlowRadius else 0.dp
+                val edge = if (isSelected) accent.main else accent.main.copy(alpha = ZONE_EDGE_ALPHA)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall),
                     modifier = Modifier
                         .weight(1f)
-                        .pressScale(interaction, 0.92f)
-                        .glow(shape, accent.glow.copy(alpha = 0.55f), if (isSelected) 20.dp else 0.dp)
+                        .pressScale(interaction, AzMotion.PRESS_TILE)
+                        .glow(shape, accent.glow.copy(alpha = ZONE_GLOW_ALPHA), glowRadius)
                         .clip(shape)
                         .background(
                             if (isSelected) {
@@ -306,11 +299,16 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
                                 Brush.verticalGradient(listOf(colors.glassStrong, colors.glass))
                             },
                         )
-                        .border(2.dp, if (isSelected) accent.main else accent.main.copy(alpha = 0.35f), shape)
+                        .border(AzStroke.thick, edge, shape)
                         .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(zone) }
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = AzSpacing.smallPlus),
                 ) {
-                    AzIcon(zone.icon, contentDescription = null, tint = if (isSelected) colors.onAccent else accent.main, size = 28.dp)
+                    AzIcon(
+                        zone.icon,
+                        contentDescription = null,
+                        tint = if (isSelected) colors.onAccent else accent.main,
+                        size = AzIconSize.large,
+                    )
                     AzText(
                         stringResource(zone.nameRes),
                         style = AzucarilloTheme.typography.label,
@@ -329,8 +327,9 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
         AnimatedContent(
             targetState = state.zone to state.nextSite,
             transitionSpec = {
-                (slideInHorizontally { it / 3 } + fadeIn() + scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)))
-                    .togetherWith(slideOutHorizontally { -it / 3 } + fadeOut())
+                val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = AzMotion.bouncy())
+                (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
+                    .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
             },
             label = "nextSite",
         ) { (zone, site) ->
@@ -347,28 +346,31 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
 private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
     val colors = AzucarilloTheme.colors
     val accent = accentColors(site.zone.accent, colors.isDark)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
         AzText(
             stringResource(if (readOnly) R.string.home_next_title_parent else R.string.home_next_title),
             style = AzucarilloTheme.typography.caption,
             color = colors.textMuted,
         )
         // Number, zone and side, with the body beside them showing where the template goes.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
+        ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(68.dp)
-                    .glow(CircleShape, accent.glow.copy(alpha = 0.6f), 18.dp)
+                    .size(NumberBadgeSize)
+                    .glow(CircleShape, accent.glow.copy(alpha = BADGE_GLOW_ALPHA), BadgeGlowRadius)
                     .clip(CircleShape)
                     .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
             ) {
                 AzText(site.number.toString(), style = AzucarilloTheme.typography.display, color = colors.onAccent)
             }
             // One line each, shrinking only if needed: a word like IZQUIERDA must never break.
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
                 val headline = AzucarilloTheme.typography.headline
-                val fit = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = headline.fontSize)
+                val fit = TextAutoSize.StepBased(minFontSize = HeadlineMinSize, maxFontSize = headline.fontSize)
                 AzText(stringResource(site.zone.nameRes), style = headline, maxLines = 1, autoSize = fit)
                 AzText(
                     stringResource(site.side.loudNameRes),
@@ -382,24 +384,26 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
                     style = AzucarilloTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize),
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = PointMinSize,
+                        maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize,
+                    ),
                 )
             }
             BodyMap(
-                modifier = Modifier.width(58.dp),
+                modifier = Modifier.width(BodyPreviewWidth),
                 highlight = site,
                 showLabels = false,
                 contentDescription = stringResource(R.string.home_body_description),
             )
         }
-        // The template, as wide as the card.
         SiteTemplate(
             zone = site.zone,
             side = site.side,
             mark = rotationMarks(site, disabled),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(190.dp),
+                .height(TemplateHeight),
             contentDescription = site.describe(),
         )
     }
@@ -408,15 +412,27 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
 /** Every point of [zone] is off; the child's phone can turn some on ([onOpenSites] is null on a parent's). */
 @Composable
 private fun NoSites(zone: Zone, onOpenSites: (() -> Unit)?) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Mascot(mood = MascotMood.Cheering, size = 72.dp)
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
+    ) {
+        Mascot(mood = MascotMood.Cheering, size = EmptyMascotSize)
         AzText(
-            stringResource(if (onOpenSites == null) R.string.home_no_sites_parent else R.string.home_no_sites, stringResource(zone.nameRes)),
+            stringResource(
+                if (onOpenSites == null) R.string.home_no_sites_parent else R.string.home_no_sites,
+                stringResource(zone.nameRes),
+            ),
             style = AzucarilloTheme.typography.title,
             textAlign = TextAlign.Center,
         )
         if (onOpenSites != null) {
-            AzButton(stringResource(R.string.home_choose_sites), onOpenSites, icon = Icons.Rounded.Tune, style = AzButtonStyle.Secondary)
+            AzButton(
+                stringResource(R.string.home_choose_sites),
+                onOpenSites,
+                icon = Icons.Rounded.Tune,
+                style = AzButtonStyle.Secondary,
+            )
         }
     }
 }
@@ -431,7 +447,32 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
         icon = Icons.Rounded.TouchApp,
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp)
+            .height(InjectedButtonHeight)
             .semantics { stateDescription = forMeal },
     )
 }
+
+private val HeaderMascotSize = 52.dp
+private val TopButtonSize = 32.dp
+
+/** The zone tiles' glow and edge, in each tile's accent. */
+private const val ZONE_GLOW_ALPHA = 0.55f
+private val ZoneGlowRadius = 20.dp
+private const val ZONE_EDGE_ALPHA = 0.35f
+
+/** The next site swaps in sideways, a third of the way, and pops a little as it lands. */
+private const val NEXT_SITE_SLIDE_SHARE = 1f / 3
+private const val NEXT_SITE_POP_SCALE = 0.92f
+private val NumberBadgeSize = 68.dp
+private const val BADGE_GLOW_ALPHA = 0.6f
+private val BadgeGlowRadius = 18.dp
+
+/** The smallest the site's name and number may shrink to fit one line. */
+private val HeadlineMinSize = 18.sp
+private val PointMinSize = 12.sp
+private val BodyPreviewWidth = 58.dp
+private val TemplateHeight = 190.dp
+private val EmptyMascotSize = 72.dp
+
+/** The main action: taller than a normal button, easy to hit. */
+private val InjectedButtonHeight = 60.dp

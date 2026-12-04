@@ -1,13 +1,6 @@
 package es.enylrad.azucarillo.core.bodymap
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,14 +16,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -61,36 +52,21 @@ fun SiteTemplate(
     val colors = AzucarilloTheme.colors
     val accent = accentColors(zone.accent, colors.isDark)
     val measurer = rememberTextMeasurer()
-    val pulse by rememberInfiniteTransition(label = "sitePulse").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(PULSE_MILLIS, easing = LinearEasing), RepeatMode.Restart),
-        label = "pulse",
-    )
-    val tapModifier = if (onSiteClick == null) {
-        Modifier
-    } else {
-        Modifier.pointerInput(zone, side) {
-            detectTapGestures { tap ->
-                val mapper = Mapper(bounds, Size(size.width.toFloat(), size.height.toFloat()))
-                sites.minByOrNull { (mapper.toPx(TemplateGeometry.position(it)) - tap).getDistance() }
-                    ?.takeIf { (mapper.toPx(TemplateGeometry.position(it)) - tap).getDistance() < mapper.scale * TemplateGeometry.SITE_RADIUS * 1.5f }
-                    ?.let(onSiteClick)
-            }
-        }
-    }
+    val pulse by rememberSitePulse()
     Canvas(
         modifier = modifier
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
-            .then(tapModifier),
+            .contentDescription(contentDescription)
+            .siteTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
     ) {
         val mapper = Mapper(bounds, size)
-        drawTemplateBody(template, sites, mapper, accent.main.copy(alpha = if (colors.isDark) 0.22f else 0.18f))
+        val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
+        drawTemplateBody(template, sites, mapper, accent.main.copy(alpha = bodyAlpha))
         if (template == Template.ABDOMEN) {
-            drawCircle(colors.bodyOutline, radius = mapper.scale * 0.22f, center = mapper.toPx(TemplateGeometry.navel))
+            val navel = mapper.toPx(TemplateGeometry.navel)
+            drawCircle(colors.bodyOutline, radius = mapper.scale * NAVEL_RADIUS, center = navel)
         }
         sites.forEach { site ->
-            drawSite(site, mark(site), mapper, measurer, pulse, accent.glow)
+            drawSite(site, mark(site), mapper, measurer, pulse, accent.glow, colors.siteRim)
         }
     }
 }
@@ -102,10 +78,13 @@ val Zone.templateAspectRatio: Float
 /** Maps template units to pixels, keeping the aspect ratio and centering the drawing. */
 internal class Mapper(private val bounds: Rect, size: Size) {
     val scale: Float = min(size.width / bounds.width, size.height / bounds.height)
-    private val dx = (size.width - bounds.width * scale) / 2
-    private val dy = (size.height - bounds.height * scale) / 2
+    private val offsetX = (size.width - bounds.width * scale) / 2
+    private val offsetY = (size.height - bounds.height * scale) / 2
 
-    fun toPx(p: Offset) = Offset((p.x - bounds.left) * scale + dx, (p.y - bounds.top) * scale + dy)
+    fun toPx(point: Offset) = Offset(
+        x = (point.x - bounds.left) * scale + offsetX,
+        y = (point.y - bounds.top) * scale + offsetY,
+    )
 }
 
 /**
@@ -126,34 +105,51 @@ private fun DrawScope.drawTemplateBody(template: Template, sites: List<Site>, ma
                         points.drop(1).forEach { lineTo(it.x, it.y) }
                         close()
                     }
-                    drawPath(path, opaque, style = Stroke(width = mapper.scale * 1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    val rounded = Stroke(width = mapper.scale * 1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    drawPath(path, opaque, style = rounded)
                     drawPath(path, opaque)
                 }
                 // The bridge over the navel that joins both lobes.
-                drawLine(opaque, mapper.toPx(Offset(-1.8f, 3.0f)), mapper.toPx(Offset(1.8f, 3.0f)), strokeWidth = mapper.scale * 1.2f, cap = StrokeCap.Round)
+                drawLine(
+                    color = opaque,
+                    start = mapper.toPx(Offset(-1.8f, 3.0f)),
+                    end = mapper.toPx(Offset(1.8f, 3.0f)),
+                    strokeWidth = mapper.scale * 1.2f,
+                    cap = StrokeCap.Round,
+                )
             }
+
             Template.LIMB -> {
                 val topLeft = mapper.toPx(Offset(-2.3f, -0.9f))
                 val bottomRight = mapper.toPx(Offset(2.3f, 7.7f))
-                drawRoundRect(opaque, topLeft, Size(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y), CornerRadius(mapper.scale * 1.1f))
+                val stripSize = Size(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y)
+                drawRoundRect(opaque, topLeft, stripSize, CornerRadius(mapper.scale * 1.1f))
             }
         }
         canvas.restore()
     }
 }
 
-private fun DrawScope.drawSite(site: Site, mark: SiteMark, mapper: Mapper, measurer: TextMeasurer, pulse: Float, glow: Color) {
+private fun DrawScope.drawSite(
+    site: Site,
+    mark: SiteMark,
+    mapper: Mapper,
+    measurer: TextMeasurer,
+    pulse: Float,
+    glow: Color,
+    rimColor: Color,
+) {
     val center = mapper.toPx(TemplateGeometry.position(site))
-    val radius = mapper.scale * TemplateGeometry.SITE_RADIUS * if (mark.pulse) 1.12f else 1f
+    val radius = mapper.scale * TemplateGeometry.SITE_RADIUS * if (mark.pulse) NEXT_SCALE else 1f
     if (mark.pulse) {
         // Two rings spreading out, so the next point is impossible to miss.
-        listOf(pulse, (pulse + 0.5f) % 1f).forEach { t ->
-            drawCircle(glow.copy(alpha = (1f - t) * 0.6f), radius = radius * (1f + t * 0.9f), center = center, style = Stroke(width = radius * 0.18f))
+        listOf(pulse, (pulse + SECOND_RING_LAG) % 1f).forEach { spread ->
+            drawPulseRing(NextRing, glow, radius, center, spread)
         }
-        drawCircle(glow.copy(alpha = 0.45f), radius = radius * 1.18f, center = center)
+        drawCircle(glow.copy(alpha = NEXT_HALO_ALPHA), radius = radius * NEXT_HALO, center = center)
     }
-    drawCircle(mark.fill, radius = radius, center = center)
-    drawCircle(Color.White.copy(alpha = 0.35f), radius = radius, center = center, style = Stroke(width = radius * 0.08f))
+    val rim = Stroke(width = radius * RIM_WIDTH)
+    drawOutlinedCircle(mark.fill, rimColor, radius, center, rim)
     if (mark.check) {
         val path = Path().apply {
             moveTo(center.x - radius * 0.42f, center.y + radius * 0.02f)
@@ -162,14 +158,44 @@ private fun DrawScope.drawSite(site: Site, mark: SiteMark, mapper: Mapper, measu
         }
         drawPath(path, mark.content, style = Stroke(width = radius * 0.2f, cap = StrokeCap.Round))
     } else {
-        val style = TextStyle(color = mark.content, fontSize = (radius * 1.05f).toSp(), fontWeight = FontWeight.Black)
-        val layout = measurer.measure(site.number.toString(), style)
+        val numberStyle = TextStyle(
+            color = mark.content,
+            fontSize = (radius * 1.05f).toSp(),
+            fontWeight = FontWeight.Black,
+        )
+        val layout = measurer.measure(site.number.toString(), numberStyle)
         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
     }
     if (mark.crossed) {
-        val d = radius * 0.62f
-        drawLine(mark.content, Offset(center.x - d, center.y - d), Offset(center.x + d, center.y + d), strokeWidth = radius * 0.14f, cap = StrokeCap.Round)
+        val arm = radius * 0.62f
+        drawLine(
+            color = mark.content,
+            start = Offset(center.x - arm, center.y - arm),
+            end = Offset(center.x + arm, center.y + arm),
+            strokeWidth = radius * 0.14f,
+            cap = StrokeCap.Round,
+        )
     }
 }
 
-private const val PULSE_MILLIS = 1600
+/** The template's tint: a little stronger in the dark theme, where the same tint looks dimmer. */
+private const val BODY_ALPHA_DARK = 0.22f
+private const val BODY_ALPHA_LIGHT = 0.18f
+
+/** The navel on the abdomen template, in template units. */
+private const val NAVEL_RADIUS = 0.22f
+
+/** How far from a point, in template units, a tap still counts as touching it: half a radius past its edge. */
+private const val TAP_REACH = TemplateGeometry.SITE_RADIUS * 1.5f
+
+/** The next point is drawn a bit bigger, inside a soft glow of this size and opacity. */
+private const val NEXT_SCALE = 1.12f
+private const val NEXT_HALO = 1.18f
+private const val NEXT_HALO_ALPHA = 0.45f
+
+/** Two rings half a beat apart, so one is always on its way out. */
+private val NextRing = PulseRing(startAlpha = 0.6f, growth = 0.9f, width = 0.18f)
+private const val SECOND_RING_LAG = 0.5f
+
+/** The faint light rim around every point, as a fraction of its radius. */
+private const val RIM_WIDTH = 0.08f

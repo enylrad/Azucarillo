@@ -8,6 +8,6 @@ android {
 }
 
 dependencies {
-    api(project(":core:rotation"))
-    implementation(project(":core:designsystem"))
+    api(projects.core.rotation)
+    implementation(projects.core.designsystem)
 }

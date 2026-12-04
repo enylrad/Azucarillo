@@ -2,9 +2,9 @@ package es.enylrad.azucarillo.core.bodymap
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.BakeryDining
 import androidx.compose.material.icons.rounded.Cookie
-import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DinnerDining
 import androidx.compose.material.icons.rounded.EmojiFoodBeverage
 import androidx.compose.material.icons.rounded.FrontHand
@@ -69,6 +69,9 @@ val Meal.icon: ImageVector
 
 /** "Tummy, left side, point 3", for screen readers and history rows. */
 @Composable
-fun Site.describe(): String =
-    stringResource(R.string.site_description, stringResource(zone.nameRes), stringResource(side.nameRes).lowercase(), number)
-
+fun Site.describe(): String = stringResource(
+    R.string.site_description,
+    stringResource(zone.nameRes),
+    stringResource(side.nameRes).lowercase(),
+    number,
+)

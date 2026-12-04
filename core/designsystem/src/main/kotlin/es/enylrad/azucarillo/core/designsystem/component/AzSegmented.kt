@@ -1,9 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,12 +21,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
+import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /** Choice between a few options with a glowing thumb that springs to the selected one. */
@@ -46,32 +47,35 @@ fun <T> AzSegmented(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(Height)
             .clip(shape)
             .background(colors.glassStrong)
-            .border(1.dp, colors.glassBorder, shape)
-            .padding(4.dp),
+            .border(AzStroke.thin, colors.glassBorder, shape)
+            .padding(AzSpacing.xxSmall),
     ) {
         val itemWidth = maxWidth / options.size
         val index = options.indexOf(selected).coerceAtLeast(0)
         val thumbOffset by animateDpAsState(
             itemWidth * index,
-            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+            AzMotion.bouncy(),
             label = "segmentThumb",
         )
         Box(
             Modifier
-                .offset(x = thumbOffset)
+                .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .width(itemWidth)
                 .fillMaxHeight()
-                .glow(shape, accent.glow.copy(alpha = 0.5f), 12.dp, offsetY = 2.dp)
+                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), GlowRadius, offsetY = GlowOffset)
                 .clip(shape)
-                .background(Brush.horizontalGradient(listOf(accent.main, accent.glow))),
+                .background(accent.gradient),
         )
         Row(Modifier.fillMaxWidth()) {
             options.forEach { option ->
                 val isSelected = option == selected
-                val textColor by animateColorAsState(if (isSelected) colors.onAccent else colors.textSecondary, label = "segmentText")
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) colors.onAccent else colors.textSecondary,
+                    label = "segmentText",
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -90,3 +94,8 @@ fun <T> AzSegmented(
         }
     }
 }
+
+private val Height = 48.dp
+private const val GLOW_ALPHA = 0.5f
+private val GlowRadius = 12.dp
+private val GlowOffset = 2.dp

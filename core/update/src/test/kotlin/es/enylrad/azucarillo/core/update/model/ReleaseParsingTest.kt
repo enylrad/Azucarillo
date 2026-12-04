@@ -28,13 +28,6 @@ class ReleaseParsingTest {
     }
 
     @Test
-    fun `lists every asset of a release`() {
-        val assets = parseReleaseAssets(latest)
-        assertEquals(listOf("notes.txt", "Azucarillo-0.3.0.apk"), assets.map { it.name })
-        assertEquals(4096L, assets.last().size)
-    }
-
-    @Test
     fun `a release without apk is ignored`() {
         assertNull(parseLatestRelease("""{ "tag_name": "v1.0.0", "assets": [] }"""))
     }

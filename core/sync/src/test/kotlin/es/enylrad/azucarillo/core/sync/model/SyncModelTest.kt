@@ -32,11 +32,11 @@ class FamilyCryptoTest {
 
     @Test
     fun `the server only sees ciphertext and a fresh nonce each time`() {
-        val a = FamilyCrypto.seal(key, plain, "fam/state")
-        val b = FamilyCrypto.seal(key, plain, "fam/state")
-        assertNotEquals(a.nonce.toList(), b.nonce.toList())
-        assertNotEquals(a.data.toList(), b.data.toList())
-        assertTrue(String(a.data, Charsets.ISO_8859_1).indexOf("Barriga") < 0)
+        val first = FamilyCrypto.seal(key, plain, "fam/state")
+        val second = FamilyCrypto.seal(key, plain, "fam/state")
+        assertNotEquals(first.nonce.toList(), second.nonce.toList())
+        assertNotEquals(first.data.toList(), second.data.toList())
+        assertTrue(String(first.data, Charsets.ISO_8859_1).indexOf("Barriga") < 0)
     }
 
     @Test
@@ -64,10 +64,10 @@ class PairingCodeTest {
 
     @Test
     fun `codes are random`() {
-        val a = PairingCode.create()
-        val b = PairingCode.create()
-        assertNotEquals(a.familyId, b.familyId)
-        assertNotEquals(a.joinSecret, b.joinSecret)
+        val first = PairingCode.create()
+        val second = PairingCode.create()
+        assertNotEquals(first.familyId, second.familyId)
+        assertNotEquals(first.joinSecret, second.joinSecret)
     }
 
     @Test
@@ -137,9 +137,9 @@ class SyncDocumentsTest {
 
     @Test
     fun `the same data gives the same month documents`() {
-        val a = SyncDocuments.split(snapshot, now)
-        val b = SyncDocuments.split(snapshot, now.plusMinutes(5))
-        assertContentEquals(a.getValue("m-2026-11"), b.getValue("m-2026-11"))
+        val first = SyncDocuments.split(snapshot, now)
+        val later = SyncDocuments.split(snapshot, now.plusMinutes(5))
+        assertContentEquals(first.getValue("m-2026-11"), later.getValue("m-2026-11"))
     }
 
     @Test
@@ -148,14 +148,16 @@ class SyncDocumentsTest {
         docs["m-2026-11"] = byteArrayOf(1, 2, 3)
         assertEquals(2, SyncDocuments.merge(docs).snapshot.injections.size)
         docs.remove("state")
-        assertEquals(SharedDataError.Unreadable, assertFailsWith<SharedDataException> { SyncDocuments.merge(docs) }.error)
+        val failure = assertFailsWith<SharedDataException> { SyncDocuments.merge(docs) }
+        assertEquals(SharedDataError.Unreadable, failure.error)
     }
 
     @Test
     fun `a newer format asks to update`() {
         val docs = SyncDocuments.split(snapshot, now).toMutableMap()
         docs["state"] = gzip("""{"format":2,"updatedAt":"2026-12-02T09:15:30","rotation":{}}""")
-        assertEquals(SharedDataError.NewerFormat, assertFailsWith<SharedDataException> { SyncDocuments.merge(docs) }.error)
+        val failure = assertFailsWith<SharedDataException> { SyncDocuments.merge(docs) }
+        assertEquals(SharedDataError.NewerFormat, failure.error)
     }
 
     @Test
@@ -167,7 +169,8 @@ class SyncDocumentsTest {
                     """"mealReminders":{"DINNER":false},"remindersOn":true}}""",
             ),
             "m-2026-12" to gzip(
-                """{"format":1,"month":"2026-12","injections":[{"at":"2026-12-01T21:03:00","meal":"DINNER","site":"ABDOMEN_LEFT_2"}]}""",
+                """{"format":1,"month":"2026-12","injections":""" +
+                    """[{"at":"2026-12-01T21:03:00","meal":"DINNER","site":"ABDOMEN_LEFT_2"}]}""",
             ),
         )
         val shared = SyncDocuments.merge(docs).snapshot

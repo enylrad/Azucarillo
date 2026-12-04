@@ -11,12 +11,13 @@ import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
-import kotlinx.coroutines.flow.SharingStarted
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import javax.inject.Inject
+import kotlin.time.Duration
 
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
@@ -33,17 +34,17 @@ internal class SettingsViewModel @Inject constructor(
      * aren't shown. Null until known, so nothing flashes in and out.
      */
     val parentMode: StateFlow<Boolean?> = sync.parentMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, WhileUiSubscribed, null)
 
     val themeMode: StateFlow<ThemeMode> = preferences.themeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.System)
+        .stateIn(viewModelScope, WhileUiSubscribed, ThemeMode.System)
 
     val mealPlan: StateFlow<MealPlan> = repository.mealPlan
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MealPlan())
+        .stateIn(viewModelScope, WhileUiSubscribed, MealPlan())
 
     /** A parent's phone: whether, and how long after each meal, it warns about a missed injection. */
     val parentAlerts: StateFlow<ParentAlerts> = preferences.parentAlerts
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ParentAlerts())
+        .stateIn(viewModelScope, WhileUiSubscribed, ParentAlerts())
 
     fun onThemeModeChange(mode: ThemeMode) {
         viewModelScope.launch { preferences.setThemeMode(mode) }
@@ -61,8 +62,8 @@ internal class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferences.setParentAlertsOn(on) }
     }
 
-    fun onParentAlertMarginChange(minutes: Int) {
-        viewModelScope.launch { preferences.setParentAlertMargin(minutes) }
+    fun onParentAlertMarginChange(margin: Duration) {
+        viewModelScope.launch { preferences.setParentAlertMargin(margin) }
     }
 
     fun onMealTimeChange(meal: Meal, time: LocalTime) {

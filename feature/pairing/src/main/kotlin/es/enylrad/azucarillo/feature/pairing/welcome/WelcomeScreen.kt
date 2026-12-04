@@ -26,6 +26,8 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.feature.pairing.R
@@ -36,11 +38,11 @@ internal fun WelcomeScreen(onChild: () -> Unit, onParent: () -> Unit) {
     AppAccent(AzAccent.Brand)
     AzScreen(title = null) {
         Column(
-            Modifier.fillMaxWidth().padding(top = 24.dp),
+            Modifier.fillMaxWidth().padding(top = AzSpacing.xxLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Mascot(MascotMood.Happy, Modifier.azEntrance(0), size = 120.dp)
+            Mascot(MascotMood.Happy, Modifier.azEntrance(0), size = MascotSize)
             AzText(
                 stringResource(R.string.welcome_title),
                 Modifier.azEntrance(1),
@@ -48,7 +50,7 @@ internal fun WelcomeScreen(onChild: () -> Unit, onParent: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(AzSpacing.small))
         ProvideAccent(AzAccent.Abdomen) {
             RoleCard(
                 icon = Icons.Rounded.Vaccines,
@@ -71,14 +73,25 @@ internal fun WelcomeScreen(onChild: () -> Unit, onParent: () -> Unit) {
 }
 
 @Composable
-private fun RoleCard(icon: ImageVector, title: String, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun RoleCard(
+    icon: ImageVector,
+    title: String,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     AzCard(modifier.fillMaxWidth(), glow = true, onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main, size = 40.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
+        ) {
+            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main, size = AzIconSize.xLarge)
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
                 AzText(title, style = AzucarilloTheme.typography.title)
                 AzText(text, style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
             }
         }
     }
 }
+
+private val MascotSize = 120.dp

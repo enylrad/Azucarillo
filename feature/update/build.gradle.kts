@@ -7,5 +7,5 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:update"))
+    implementation(projects.core.update)
 }

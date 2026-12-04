@@ -6,8 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.sync.data.SyncException
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -34,9 +34,9 @@ internal class SharingViewModel @Inject constructor(private val sync: SyncReposi
     private val local = MutableStateFlow(SharingUiState())
 
     val state: StateFlow<SharingUiState> = combine(local, sync.status) { local, status -> local.copy(status = status) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SharingUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, SharingUiState())
 
-    fun onStart() = run(showCodeAfter = true) { sync.startSharing() }
+    fun onStart() = whileBusy(showCodeAfter = true) { sync.startSharing() }
 
     fun onToggleCode() = local.update { it.copy(showCode = !it.showCode) }
 
@@ -48,12 +48,12 @@ internal class SharingViewModel @Inject constructor(private val sync: SyncReposi
         val confirm = local.value.confirm ?: return
         local.update { it.copy(confirm = null) }
         when (confirm) {
-            SharingConfirm.NewCode -> run(showCodeAfter = true) { sync.newCode() }
-            SharingConfirm.Stop, SharingConfirm.Unlink -> run(showCodeAfter = false) { sync.stop() }
+            SharingConfirm.NewCode -> whileBusy(showCodeAfter = true) { sync.newCode() }
+            SharingConfirm.Stop, SharingConfirm.Unlink -> whileBusy(showCodeAfter = false) { sync.stop() }
         }
     }
 
-    private fun run(showCodeAfter: Boolean, block: suspend () -> Unit) {
+    private fun whileBusy(showCodeAfter: Boolean, block: suspend () -> Unit) {
         if (local.value.busy) return
         local.update { it.copy(busy = true, startFailed = false) }
         viewModelScope.launch {

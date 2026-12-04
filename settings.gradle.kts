@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Azucarillo"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
 

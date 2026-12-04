@@ -10,8 +10,9 @@ import es.enylrad.azucarillo.core.backup.data.BackupRepository
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
 import es.enylrad.azucarillo.core.backup.model.BackupException
+import es.enylrad.azucarillo.core.backup.model.BackupFiles
+import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -46,14 +47,14 @@ internal class BackupSettingsViewModel @Inject constructor(
     private val local = MutableStateFlow(BackupUiState())
 
     val state: StateFlow<BackupUiState> = combine(local, autoBackup.state) { local, auto -> local.copy(auto = auto) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BackupUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, BackupUiState())
 
     /** The name the file picker suggests for an export. */
-    fun exportName(): String = "azucarillo-${LocalDate.now()}.json"
+    fun exportName(): String = BackupFiles.dailyName(LocalDate.now())
 
     fun onExport(uri: Uri?) {
         uri ?: return
-        run {
+        whileBusy {
             runCatching { repository.export(uri) }
                 .fold({ BackupMessage.Exported }, { BackupMessage.ExportFailed })
         }
@@ -75,9 +76,12 @@ internal class BackupSettingsViewModel @Inject constructor(
     fun onImportConfirmed() {
         val backup = local.value.pending ?: return
         local.update { it.copy(pending = null) }
-        run {
+        whileBusy {
             runCatching { repository.restore(backup) }
-                .fold({ BackupMessage.Restored(backup.injections.size) }, { BackupMessage.ImportFailed(BackupError.Unreadable) })
+                .fold(
+                    { BackupMessage.Restored(backup.injections.size) },
+                    { BackupMessage.ImportFailed(BackupError.Unreadable) },
+                )
         }
     }
 
@@ -85,7 +89,7 @@ internal class BackupSettingsViewModel @Inject constructor(
 
     fun onFolderPicked(uri: Uri?) {
         uri ?: return
-        run {
+        whileBusy {
             runCatching { autoBackup.enable(uri) }
                 .fold({ ok -> if (ok) null else BackupMessage.FolderFailed }, { BackupMessage.FolderFailed })
         }
@@ -95,7 +99,7 @@ internal class BackupSettingsViewModel @Inject constructor(
         viewModelScope.launch { autoBackup.disable() }
     }
 
-    private fun run(block: suspend () -> BackupMessage?) {
+    private fun whileBusy(block: suspend () -> BackupMessage?) {
         local.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
             val message = block()

@@ -1,9 +1,6 @@
 package es.enylrad.azucarillo.feature.update.dialog
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +19,8 @@ import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzProgressBar
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.update.model.UpdateState
 import es.enylrad.azucarillo.core.update.model.release
@@ -49,12 +48,7 @@ fun UpdateDialogHost() {
 }
 
 @Composable
-private fun UpdateDialog(
-    state: UpdateState,
-    onUpdate: () -> Unit,
-    onHide: () -> Unit,
-    onPostpone: () -> Unit,
-) {
+private fun UpdateDialog(state: UpdateState, onUpdate: () -> Unit, onHide: () -> Unit, onPostpone: () -> Unit) {
     val release = state.release ?: return
     val working = state is UpdateState.Downloading || state is UpdateState.Installing
     AzDialog(
@@ -72,31 +66,33 @@ private fun UpdateDialog(
             }
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.medium)) {
             AzText(
                 text = releaseNotes(release.body, Locale.current.language),
                 style = AzucarilloTheme.typography.bodySmall,
                 color = AzucarilloTheme.colors.textSecondary,
                 modifier = Modifier
-                    .heightIn(max = 320.dp)
+                    .heightIn(max = NotesMaxHeight)
                     .verticalScroll(rememberScrollState()),
             )
             AnimatedContent(
                 targetState = state,
                 contentKey = { it::class },
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { azCrossfade() },
                 label = "updateProgress",
             ) { current ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
                     when (current) {
                         is UpdateState.Downloading -> {
+                            val percent = (current.progress * PERCENT).toInt()
                             AzProgressBar(progress = current.progress)
                             AzText(
-                                text = stringResource(R.string.update_downloading, (current.progress * 100).toInt()),
+                                text = stringResource(R.string.update_downloading, percent),
                                 style = AzucarilloTheme.typography.caption,
                                 color = AzucarilloTheme.colors.textSecondary,
                             )
                         }
+
                         is UpdateState.Installing -> {
                             AzProgressBar(progress = null)
                             AzText(
@@ -105,11 +101,13 @@ private fun UpdateDialog(
                                 color = AzucarilloTheme.colors.textSecondary,
                             )
                         }
+
                         is UpdateState.Failed -> AzText(
                             text = stringResource(current.error.messageRes()),
                             style = AzucarilloTheme.typography.bodySmall,
                             color = AzucarilloTheme.danger.main,
                         )
+
                         else -> Unit
                     }
                 }
@@ -117,3 +115,7 @@ private fun UpdateDialog(
         }
     }
 }
+
+/** Long release notes scroll instead of pushing the buttons off screen. */
+private val NotesMaxHeight = 320.dp
+private const val PERCENT = 100

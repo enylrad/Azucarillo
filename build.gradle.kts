@@ -1,4 +1,4 @@
-// Top-level build file. Shared module configuration lives in the build-logic convention plugins.
+// Shared module configuration lives in the build-logic convention plugins.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -9,4 +9,5 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.room) apply false
     alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.ktlint) apply false
 }

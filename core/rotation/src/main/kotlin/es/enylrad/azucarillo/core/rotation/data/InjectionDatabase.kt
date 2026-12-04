@@ -11,6 +11,8 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
@@ -34,14 +36,14 @@ internal data class InjectionEntity(
     fun toModel(): Injection? {
         val meal = Meal.fromStored(meal) ?: return null
         val site = Site.fromKey(site) ?: return null
-        val at = runCatching { LocalDateTime.parse(at) }.getOrNull() ?: return null
+        val at = at.toStoredDateTime() ?: return null
         return Injection(id, at, meal, site)
     }
 
     companion object {
         fun from(at: LocalDateTime, meal: Meal, site: Site, id: Long = 0) = InjectionEntity(
             id = id,
-            at = at.withNano(0).toString(),
+            at = at.toStoredText(),
             day = at.toLocalDate().toEpochDay(),
             meal = meal.name,
             site = site.key,

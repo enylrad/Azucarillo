@@ -2,25 +2,24 @@ package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /**
@@ -44,30 +43,30 @@ fun AzDialog(
         AnimatedVisibility(
             visibleState = visible,
             enter = fadeIn() + scaleIn(
-                initialScale = 0.85f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                initialScale = ENTER_SCALE,
+                animationSpec = AzMotion.bouncy(),
             ),
         ) {
             AzCard(
                 modifier = modifier.fillMaxWidth(),
                 glow = true,
                 opaque = true,
-                contentPadding = PaddingValues(24.dp),
+                contentPadding = PaddingValues(AzSpacing.xxLarge),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
                     AzText(title, style = AzucarilloTheme.typography.headline)
                     // Long content scrolls between the fixed title and actions on small screens.
                     Column(
                         Modifier
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(AzSpacing.large),
                     ) {
                         content()
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth().padding(top = AzSpacing.xxSmall),
+                        horizontalArrangement = Arrangement.spacedBy(AzSpacing.small, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         actions()
@@ -77,3 +76,6 @@ fun AzDialog(
         }
     }
 }
+
+/** A dialog springs up from slightly smaller, so it feels like it pops toward the child. */
+private const val ENTER_SCALE = 0.85f

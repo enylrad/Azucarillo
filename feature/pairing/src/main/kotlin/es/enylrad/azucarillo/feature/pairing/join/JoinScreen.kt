@@ -1,13 +1,8 @@
 package es.enylrad.azucarillo.feature.pairing.join
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +15,6 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,8 +23,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -50,7 +40,10 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
 import es.enylrad.azucarillo.feature.pairing.R
 
 /** A parent's phone pairs with the child's by scanning the QR it shows in its Settings. */
@@ -59,29 +52,18 @@ internal fun JoinScreen(onBack: () -> Unit) {
     val viewModel: JoinViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // A parent's phone warns when another phone links (and, later, about missed meals), so it
-    // asks for notifications when linking; linking goes ahead whatever the answer.
-    var afterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        afterPermission?.invoke()
-        afterPermission = null
-    }
-    val withNotifications: (() -> Unit) -> Unit = { action ->
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            afterPermission = action
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            action()
-        }
-    }
+    // A parent's phone warns when another phone links and when a meal goes by without an injection,
+    // so it asks for notifications when linking; linking goes ahead whatever the answer.
+    val notificationPermission = rememberNotificationPermission()
+    val withNotifications: (() -> Unit) -> Unit = { action -> notificationPermission.request { action() } }
     BackHandler(onBack = onBack)
     JoinContent(
         state = state,
         debug = context.isDebuggable(),
         onNameChange = viewModel::onNameChange,
-        onScan = { withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) } },
+        onScan = {
+            withNotifications { context.scanQr(onCode = viewModel::onCode, onFailed = viewModel::onScanFailed) }
+        },
         onTypedCodeChange = viewModel::onTypedCodeChange,
         onTypedCodeSubmit = { withNotifications { viewModel.onCode(state.typedCode) } },
         onBack = onBack,
@@ -108,9 +90,9 @@ private fun JoinContent(
         Column(
             Modifier.fillMaxWidth().azEntrance(0),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Mascot(MascotMood.Cheering, size = 96.dp)
+            Mascot(MascotMood.Cheering)
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
@@ -119,16 +101,23 @@ private fun JoinContent(
             )
         }
         AzCard(Modifier.azEntrance(1)) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 AzTextField(
                     value = state.name,
                     onValueChange = onNameChange,
                     label = stringResource(R.string.join_name),
                     placeholder = stringResource(R.string.join_name_placeholder),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done,
+                    ),
                     enabled = !state.busy,
                 )
-                AzText(stringResource(R.string.join_name_hint), style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
+                AzText(
+                    stringResource(R.string.join_name_hint),
+                    style = AzucarilloTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
                 AzButton(
                     text = stringResource(R.string.join_scan),
                     onClick = onScan,
@@ -138,7 +127,11 @@ private fun JoinContent(
                 )
                 AnimatedVisibility(state.problem != null) {
                     state.problem?.let {
-                        AzText(stringResource(it.textRes()), style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.danger.main)
+                        AzText(
+                            stringResource(it.textRes()),
+                            style = AzucarilloTheme.typography.bodySmall,
+                            color = AzucarilloTheme.danger.main,
+                        )
                     }
                 }
             }
@@ -146,7 +139,7 @@ private fun JoinContent(
         if (debug) {
             // Emulators can't scan another emulator's screen: debug builds also take the code as text.
             AzCard(Modifier.azEntrance(2)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                     AzTextField(
                         value = state.typedCode,
                         onValueChange = onTypedCodeChange,
@@ -170,11 +163,16 @@ private fun JoinContent(
 @Composable
 internal fun PrivacyNote(modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.fillMaxWidth().padding(horizontal = AzSpacing.small),
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AzIcon(Icons.Rounded.Lock, contentDescription = null, tint = AzucarilloTheme.colors.textSecondary, size = 18.dp)
+        AzIcon(
+            Icons.Rounded.Lock,
+            contentDescription = null,
+            tint = AzucarilloTheme.colors.textSecondary,
+            size = AzIconSize.xxSmall,
+        )
         AzText(
             stringResource(R.string.pairing_privacy),
             style = AzucarilloTheme.typography.bodySmall,

@@ -15,6 +15,4 @@
     <string name="meal_afternoon_snack">Afternoon snack</string>
     <string name="meal_dinner">Dinner</string>
     <string name="site_description">%1$s, %2$s side, point %3$d</string>
-    <string name="template_description">%1$s template</string>
-    <string name="body_description">Body map</string>
 </resources>

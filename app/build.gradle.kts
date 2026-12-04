@@ -27,8 +27,8 @@ android {
 
     defaultConfig {
         applicationId = "es.enylrad.azucarillo"
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.4.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -54,9 +54,9 @@ android {
     }
 
     androidResources {
-        // English is the default; Spanish is used when the device or the per-app language setting
-        // (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale config is what
-        // makes the app show up in that system page.
+        // English is the default; Spanish or Valencian is used when the device or the per-app language
+        // setting (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale
+        // config is what makes the app show up in that system page.
         generateLocaleConfig = true
         localeFilters += listOf("en", "es", "ca")
     }
@@ -72,22 +72,23 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:backup"))
-    implementation(project(":core:common"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:reminders"))
-    implementation(project(":core:sync"))
-    implementation(project(":core:update"))
-    implementation(project(":feature:editor"))
-    implementation(project(":feature:history"))
-    implementation(project(":feature:home"))
-    implementation(project(":feature:pairing"))
-    implementation(project(":feature:settings"))
-    implementation(project(":feature:sites"))
-    implementation(project(":feature:update"))
+    implementation(projects.core.backup)
+    implementation(projects.core.common)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.preferences)
+    implementation(projects.core.reminders)
+    implementation(projects.core.sync)
+    implementation(projects.core.update)
+    implementation(projects.feature.editor)
+    implementation(projects.feature.history)
+    implementation(projects.feature.home)
+    implementation(projects.feature.pairing)
+    implementation(projects.feature.settings)
+    implementation(projects.feature.sites)
+    implementation(projects.feature.update)
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

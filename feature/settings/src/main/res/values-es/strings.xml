@@ -36,6 +36,7 @@
     <plurals name="backup_restored">
         <item quantity="one">Copia restaurada: %1$d pinchazo.</item>
         <item quantity="other">Copia restaurada: %1$d pinchazos.</item>
+        <item quantity="many">Copia restaurada: %1$d pinchazos.</item>
     </plurals>
     <string name="backup_auto">Copia automática</string>
     <string name="backup_auto_off">Una copia cada día en una carpeta que elijas</string>
@@ -45,9 +46,11 @@
     <string name="backup_auto_failed">La última copia no se pudo guardar en esa carpeta.</string>
     <string name="backup_auto_choose">Elegir otra carpeta</string>
     <string name="backup_restore_title">¿Restaurar esta copia?</string>
+    <string name="backup_restore_date_unknown">en fecha desconocida</string>
     <plurals name="backup_restore_text">
         <item quantity="one">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazo). No se puede deshacer.</item>
         <item quantity="other">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
+        <item quantity="many">Todos los pinchazos y ajustes se cambiarán por los de la copia hecha %1$s (%2$d pinchazos). No se puede deshacer.</item>
     </plurals>
     <string name="backup_restore_cancel">Cancelar</string>
     <string name="backup_restore_confirm">Restaurar</string>
@@ -58,7 +61,7 @@
     <string name="settings_parent_alerts_summary">Si pasa una comida y su móvil no lo ha marcado.</string>
     <string name="settings_parent_alerts_margin">Cuánto esperar</string>
     <string name="settings_parent_alerts_margin_summary">Tras la hora de la comida, antes de avisarte.</string>
-    <string name="settings_parent_alerts_30">30 min</string>
-    <string name="settings_parent_alerts_60">1 h</string>
-    <string name="settings_parent_alerts_90">1 h 30</string>
+    <string name="settings_parent_alerts_minutes">%1$d min</string>
+    <string name="settings_parent_alerts_hours">%1$d h</string>
+    <string name="settings_parent_alerts_hours_minutes">%1$d h %2$d</string>
 </resources>

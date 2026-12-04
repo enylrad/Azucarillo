@@ -1,5 +1,7 @@
 package es.enylrad.azucarillo.core.backup.model
 
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
@@ -12,9 +14,10 @@ import es.enylrad.azucarillo.core.rotation.model.Zone
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -36,7 +39,7 @@ data class Backup(
     val rotation: BackupRotation,
     val theme: String? = null,
 ) {
-    val exportedAtTime: LocalDateTime? get() = runCatching { LocalDateTime.parse(exportedAt) }.getOrNull()
+    val exportedAtTime: LocalDateTime? get() = exportedAt.toStoredDateTime()
 
     /**
      * The rotation as the app keeps it. Read leniently, like the app's stores: an injection that
@@ -47,13 +50,14 @@ data class Backup(
         state = RotationState(
             cursors = Zone.entries.associateWith { Rotation.normalize(rotation.cursors[it.name] ?: 0) },
             disabled = rotation.disabled.mapNotNull(Site::fromKey).toSet(),
-            selectedZone = Zone.entries.firstOrNull { it.name == rotation.selectedZone } ?: Zone.ABDOMEN,
+            selectedZone = Zone.fromStored(rotation.selectedZone) ?: RotationState.DEFAULT_ZONE,
         ),
         mealPlan = MealPlan(
             times = Meal.entries.associateWith { meal ->
-                rotation.mealTimes[meal.name]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: meal.defaultTime
+                val stored = rotation.mealTimes[meal.name]?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+                stored ?: meal.defaultTime
             },
-            reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: true },
+            reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: MealPlan.DEFAULT_REMINDER },
             remindersOn = rotation.remindersOn,
         ),
     )
@@ -63,14 +67,14 @@ data class Backup(
     companion object {
         fun of(snapshot: RotationSnapshot, theme: ThemeMode, appVersion: String, now: LocalDateTime) = Backup(
             appVersion = appVersion,
-            exportedAt = now.withNano(0).toString(),
+            exportedAt = now.toStoredText(),
             injections = snapshot.injections.sortedBy { it.at }.map(BackupInjection::of),
             rotation = BackupRotation(
                 cursors = Zone.entries.associate { it.name to snapshot.state.cursorOf(it) },
                 disabled = snapshot.state.disabled.map { it.key }.sorted(),
                 selectedZone = snapshot.state.selectedZone.name,
                 mealTimes = Meal.entries.associate { it.name to snapshot.mealPlan.timeOf(it).toString() },
-                mealReminders = Meal.entries.associate { it.name to (snapshot.mealPlan.reminders[it] ?: true) },
+                mealReminders = Meal.entries.associate { it.name to snapshot.mealPlan.reminderOf(it) },
                 remindersOn = snapshot.mealPlan.remindersOn,
             ),
             theme = theme.name,
@@ -87,7 +91,7 @@ data class BackupInjection(
     val site: String,
 ) {
     fun toModel(): Injection? {
-        val at = runCatching { LocalDateTime.parse(at) }.getOrNull() ?: return null
+        val at = at.toStoredDateTime() ?: return null
         val meal = Meal.fromStored(meal) ?: return null
         val site = Site.fromKey(site) ?: return null
         return Injection(id = 0, at = at, meal = meal, site = site)
@@ -95,7 +99,7 @@ data class BackupInjection(
 
     companion object {
         fun of(injection: Injection) = BackupInjection(
-            at = injection.at.withNano(0).toString(),
+            at = injection.at.toStoredText(),
             meal = injection.meal.name,
             site = injection.site.key,
         )
@@ -112,7 +116,7 @@ data class BackupRotation(
     /** Meal name to its time, `HH:mm`. */
     val mealTimes: Map<String, String> = emptyMap(),
     val mealReminders: Map<String, Boolean> = emptyMap(),
-    val remindersOn: Boolean = false,
+    val remindersOn: Boolean = MealPlan.DEFAULT_REMINDERS_ON,
 )
 
 /** Why a file couldn't be read as a backup. */
@@ -135,7 +139,7 @@ object BackupCodec {
         prettyPrint = true
     }
 
-    fun encode(backup: Backup): String = json.encodeToString(Backup.serializer(), backup)
+    fun encode(backup: Backup): String = json.encodeToString(backup)
 
     /** Reads a backup, or throws [BackupException] saying why it can't. */
     fun decode(text: String): Backup {
@@ -146,11 +150,12 @@ object BackupCodec {
         } catch (e: IllegalArgumentException) {
             throw BackupException(BackupError.Unreadable, e)
         }
-        val format = root["format"]?.jsonPrimitive?.intOrNull ?: throw BackupException(BackupError.Unreadable)
+        // Not a number (an object, a list) means a damaged file, not a crash.
+        val format = (root["format"] as? JsonPrimitive)?.intOrNull ?: throw BackupException(BackupError.Unreadable)
         if (format > FORMAT) throw BackupException(BackupError.NewerFormat)
         if (format < 1) throw BackupException(BackupError.Unreadable)
         return try {
-            json.decodeFromJsonElement(Backup.serializer(), root)
+            json.decodeFromJsonElement<Backup>(root)
         } catch (e: SerializationException) {
             throw BackupException(BackupError.Unreadable, e)
         } catch (e: IllegalArgumentException) {
@@ -159,12 +164,16 @@ object BackupCodec {
     }
 }
 
-/** Names of the automatic backup files, one per day: `azucarillo-2026-12-02.json`. */
+/** Backup files: one per day, named like `azucarillo-2026-12-02.json`. */
 object BackupFiles {
     const val KEEP = 7
-    private val DAILY = Regex("""azucarillo-\d{4}-\d{2}-\d{2}\.json""")
+    const val MIME = "application/json"
+    const val EXTENSION = ".json"
+    private const val PREFIX = "azucarillo-"
+    private val DAILY = Regex("""${Regex.escape(PREFIX)}\d{4}-\d{2}-\d{2}${Regex.escape(EXTENSION)}""")
 
-    fun dailyName(day: LocalDate): String = "azucarillo-$day.json"
+    /** The file for [day]'s backup: the automatic copy's name and the one suggested for an export. */
+    fun dailyName(day: LocalDate): String = "$PREFIX$day$EXTENSION"
 
     /** The daily files to delete so that only the newest [keep] remain; other files are never touched. */
     fun toPrune(names: List<String>, keep: Int = KEEP): List<String> =

@@ -3,9 +3,6 @@ package es.enylrad.azucarillo.feature.settings.backup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,11 +16,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
+import es.enylrad.azucarillo.core.backup.model.BackupFiles
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
@@ -31,9 +28,12 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.settings.R
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -49,14 +49,23 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
     val viewModel: BackupSettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // The system pickers: they also show Drive, OneDrive and other apps that store files.
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME), viewModel::onExport)
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), viewModel::onImportPicked)
-    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree(), viewModel::onFolderPicked)
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(BackupFiles.MIME),
+        viewModel::onExport,
+    )
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+        viewModel::onImportPicked,
+    )
+    val folderLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+        viewModel::onFolderPicked,
+    )
     BackupSettingsContent(
         state = state,
         onExport = { exportLauncher.launch(viewModel.exportName()) },
         // Some apps hand out JSON as plain text or as unknown binary; the backup's content decides.
-        onImport = { importLauncher.launch(arrayOf(MIME, "text/*", "application/octet-stream")) },
+        onImport = { importLauncher.launch(IMPORT_TYPES) },
         onAutoChange = { on -> if (on) folderLauncher.launch(null) else viewModel.onAutoOff() },
         onChooseFolder = { folderLauncher.launch(state.auto.folder) },
         modifier = modifier,
@@ -76,16 +85,16 @@ private fun BackupSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = AzucarilloTheme.colors
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
         SectionHeader(stringResource(R.string.backup_title))
         AzCard {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
                 AzText(
                     stringResource(R.string.backup_summary),
                     style = AzucarilloTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                     AzButton(
                         text = stringResource(R.string.backup_export),
                         onClick = onExport,
@@ -142,20 +151,37 @@ private fun autoSubtitle(state: BackupUiState): String {
 private fun BackupStatus(message: BackupMessage?) {
     AnimatedContent(
         targetState = message,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { azCrossfade() },
         label = "backupStatus",
     ) { current ->
         val style = AzucarilloTheme.typography.bodySmall
         when (current) {
             null -> Unit
-            BackupMessage.Exported -> AzText(stringResource(R.string.backup_exported), style = style, color = AzucarilloTheme.accent.main)
+
+            BackupMessage.Exported -> AzText(
+                stringResource(R.string.backup_exported),
+                style = style,
+                color = AzucarilloTheme.accent.main,
+            )
+
             is BackupMessage.Restored -> AzText(
                 pluralStringResource(R.plurals.backup_restored, current.count, current.count),
                 style = style,
                 color = AzucarilloTheme.accent.main,
             )
-            BackupMessage.ExportFailed -> AzText(stringResource(R.string.backup_export_failed), style = style, color = AzucarilloTheme.danger.main)
-            BackupMessage.FolderFailed -> AzText(stringResource(R.string.backup_auto_failed), style = style, color = AzucarilloTheme.danger.main)
+
+            BackupMessage.ExportFailed -> AzText(
+                stringResource(R.string.backup_export_failed),
+                style = style,
+                color = AzucarilloTheme.danger.main,
+            )
+
+            BackupMessage.FolderFailed -> AzText(
+                stringResource(R.string.backup_auto_failed),
+                style = style,
+                color = AzucarilloTheme.danger.main,
+            )
+
             is BackupMessage.ImportFailed -> AzText(
                 stringResource(
                     when (current.error) {
@@ -174,7 +200,7 @@ private fun BackupStatus(message: BackupMessage?) {
 @Composable
 private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val count = backup.injections.size
-    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_auto_folder_unknown)
+    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_restore_date_unknown)
     ProvideAccent(AzAccent.Danger) {
         AzDialog(
             onDismissRequest = onDismiss,
@@ -195,7 +221,7 @@ private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -
 @Composable
 private fun whenLabel(time: LocalDateTime): String {
     val today = LocalDate.now()
-    val clock = time.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val clock = timeLabel(time)
     return when (time.toLocalDate()) {
         today -> stringResource(R.string.backup_today, clock)
         today.minusDays(1) -> stringResource(R.string.backup_yesterday, clock)
@@ -203,4 +229,5 @@ private fun whenLabel(time: LocalDateTime): String {
     }
 }
 
-private const val MIME = "application/json"
+/** Some providers label a .json file as plain text or as bytes, so the picker offers those too. */
+private val IMPORT_TYPES = arrayOf(BackupFiles.MIME, "text/*", "application/octet-stream")
