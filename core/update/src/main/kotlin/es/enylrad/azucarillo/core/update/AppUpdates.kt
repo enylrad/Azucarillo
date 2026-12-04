@@ -54,19 +54,14 @@ class AppUpdates @Inject constructor(
 
     /**
      * A [manual] check (from Settings) always runs and reports errors. The automatic one, on app
-     * start, runs at most every [UPDATE_CHECK_INTERVAL], stays silent without a token and
-     * doesn't prompt again for a version the user postponed.
+     * start, runs at most every [UPDATE_CHECK_INTERVAL] and doesn't prompt again for a version the
+     * user postponed.
      */
     fun check(manual: Boolean) {
         if (_state.value.isBusy) return
         scope.launch {
             mutex.withLock {
                 if (_state.value.isBusy) return@launch
-                val token = store.getToken()
-                if (token == null) {
-                    if (manual) _state.value = UpdateState.Failed(UpdateError.NO_TOKEN)
-                    return@launch
-                }
                 val now = Instant.now()
                 val checkedAt = store.getCheckedAt()
                 val sinceLastCheck = checkedAt?.let { Duration.between(it, now).toKotlinDuration() }
@@ -74,7 +69,7 @@ class AppUpdates @Inject constructor(
                 _state.value = UpdateState.Checking
                 platform.clearDownloads()
                 val next = try {
-                    val release = parseLatestRelease(platform.fetchLatest(token))
+                    val release = parseLatestRelease(platform.fetchLatest())
                         ?: throw UpdateException(UpdateError.NOT_FOUND)
                     store.setCheckedAt(now)
                     if (isNewer(release.version, currentVersion)) {
@@ -118,8 +113,7 @@ class AppUpdates @Inject constructor(
         scope.launch {
             mutex.withLock {
                 try {
-                    val token = store.getToken() ?: throw UpdateException(UpdateError.NO_TOKEN)
-                    val path = platform.download(release, token) { _state.value = UpdateState.Downloading(release, it) }
+                    val path = platform.download(release) { _state.value = UpdateState.Downloading(release, it) }
                     _state.value = UpdateState.Installing(release)
                     val started = platform.install(path) { error ->
                         _state.value = when (error) {

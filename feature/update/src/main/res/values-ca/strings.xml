@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="update_settings_title">Actualitzacions</string>
-    <string name="update_settings_token">Token de GitHub (només lectura)</string>
-    <string name="update_settings_token_show">Mostrar el token</string>
-    <string name="update_settings_token_hide">Amagar el token</string>
-    <string name="update_settings_token_hint">Amb ell, Azucarillo busca versions noves en les releases del repositori i s\'actualitza sola. Només es guarda en este dispositiu.</string>
+    <string name="update_settings_hint">Azucarillo busca versions noves en GitHub i s\'actualitza sola.</string>
     <string name="update_settings_check">Buscar actualitzacions</string>
     <string name="update_settings_checking">Buscant…</string>
     <string name="update_settings_up_to_date">Estàs al dia.</string>
@@ -19,9 +16,8 @@
     <string name="update_downloading">Descarregant… %1$d %%</string>
     <string name="update_installing">S\'està instal·lant. Si Android t\'ho demana, confirma-ho; en acabar, Azucarillo es tancarà: torna a obrir-la.</string>
 
-    <string name="update_error_no_token">Introdueix abans el teu token de GitHub en Ajustos.</string>
-    <string name="update_error_bad_token">GitHub no accepta el token: pot ser que haja caducat.</string>
-    <string name="update_error_not_found">No hi ha cap versió publicada, o el token no veu el repositori.</string>
+    <string name="update_error_rate_limited">GitHub està ocupat ara mateix. Prova-ho més tard.</string>
+    <string name="update_error_not_found">Encara no s\'ha publicat cap versió.</string>
     <string name="update_error_network">No s\'ha pogut connectar. Revisa la connexió.</string>
     <string name="update_error_download">La descàrrega ha fallat. Torna-ho a provar.</string>
     <string name="update_error_permission">Permet que Azucarillo instal·le apps (s\'ha obert l\'ajust) i prem Reintentar.</string>

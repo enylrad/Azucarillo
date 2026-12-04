@@ -8,3 +8,6 @@ gradlew text eol=lf
 *.webp binary
 *.png binary
 .githooks/* text eol=lf
+# Generated files, folded in GitHub's diff so a review starts with the code.
+core/rotation/schemas/** linguist-generated=true
+firebase/test/package-lock.json linguist-generated=true

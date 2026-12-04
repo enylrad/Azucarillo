@@ -1,0 +1,33 @@
+name: An idea
+description: Suggest a change or something new for Azucarillo.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Never post the child's name, injection history, backups, pairing codes or
+        screenshots with real data.
+
+        Azucarillo follows the family's rotation templates and choices; it never suggests doses, injection
+        sites outside the templates or changes of treatment, so ideas in that direction can't be taken.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it help with
+      description: The situation where the app falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like the app to do.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue contains no real data about the child (name, history, backups, pairing codes).
+          required: true

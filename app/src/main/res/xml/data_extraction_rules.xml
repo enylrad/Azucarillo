@@ -2,7 +2,7 @@
 <!-- Cloud backup and device-to-device transfer on Android 12 and later. -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- The updater's GitHub token stays out of the cloud backup; the rotation and history go with it. -->
+        <!-- The updater's checks belong to this install; versions before 0.5.0 also kept a GitHub token here. -->
         <exclude domain="file" path="datastore/updater.preferences_pb" />
         <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
         <exclude domain="file" path="datastore/backup.preferences_pb" />

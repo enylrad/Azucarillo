@@ -55,16 +55,41 @@ Constraints that shape every feature:
   git pull
   git checkout -b feature/<short-kebab-name>      # fix/<name> for bug fixes
   ```
-- **Never commit directly to `develop` or `master`.** A branch reaches `develop` through a pull
-  request, which is merged once the build and tests pass:
+- **Never commit directly to `develop` or `master`.** The repository's ruleset blocks it: a branch
+  reaches `develop` through a pull request, once CI passes and the owner has reviewed it.
   ```
   git push -u origin feature/<name>
-  gh pr create --base develop --fill
-  gh pr merge --merge --delete-branch
+  gh pr create --base develop          # fill in the template; --draft while it isn't ready
   ```
+- **The owner approves and merges every pull request.** AI assistants open pull requests when asked
+  and answer review comments with new commits; they never approve, merge or turn on auto-merge.
 - `gh` must act as the `enylrad` account: `$env:GH_TOKEN = gh auth token -u enylrad`.
 - Keep a branch focused: one feature, its tests and its strings. Unrelated refactors get their own
   branch.
+
+### Pull requests
+
+Every pull request is read line by line, so it has to be reviewable in one sitting:
+
+- **About 400 hand-written changed lines at most.** Room schemas (`core/rotation/schemas`),
+  `firebase/test/package-lock.json`, `release-notes/` and the `values-es`/`values-ca` copies of new
+  strings don't count. When a change will go past that, plan the split before writing it.
+- **GitHub collapses the Room schemas and `firebase/test/package-lock.json`** in the diff
+  (`.gitattributes`). Open the lockfile whenever it changes: a swapped dependency hides there.
+- **One topic per pull request.** Mechanical changes (formatting, renames, moves, version bumps)
+  go in a pull request of their own.
+- **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
+  order: `core:*` model and its tests → `data` → the `feature:*` screen. Independent changes, such
+  as the topics of a review round, go as separate pull requests against `develop`.
+- **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
+- **The description is the template** (`.github/pull_request_template.md`), filled in: what and
+  why, how to review it, how it was tested, screenshots in light and dark for any visible change,
+  and the line for the release notes. Never `gh pr create --fill`.
+- **A visible change carries screenshots:** any pull request that changes what a screen shows has
+  before and after, in light and dark, in its *Screenshots* table, taken on the emulator with
+  sample data (never the child's real data). `gh` can't upload images, so an AI assistant takes
+  them, opens the pull request as a draft and hands the files to the owner to drag into the table;
+  it stays a draft until they are there.
 
 ## Commits
 
@@ -106,14 +131,19 @@ Steps, once the owner agrees:
    matching its language), each with one bullet per user-visible change as `- **Topic**: what changed.`,
    short and written for the person using the app.
 3. **Check.** Tests and the release build pass (see *Build and test*).
-4. **Commit** `chore(release): <versionName>`, open a pull request into `develop` and merge it.
-5. **Merge into master, tag and push:**
+4. **Commit** `chore(release): <versionName>` and open a pull request into `develop`; the owner
+   reviews and merges it.
+5. **Into master through a pull request, then tag.** The ruleset blocks direct pushes to `master`
+   too, so the release goes in as a pull request from `develop`, which the owner merges:
+   ```
+   gh pr create --base master --head develop --title "chore(release): <versionName>"
+   ```
+   Once it's merged, tag the merge commit and push the tag:
    ```
    git checkout master
    git pull
-   git merge --no-ff develop -m "chore(release): merge <versionName> into master"
    git tag v<versionName>
-   git push origin master v<versionName>
+   git push origin v<versionName>
    git checkout develop
    ```
 6. **Publish**, in PowerShell from the repository root, with `master` checked out at the tag:
@@ -136,7 +166,7 @@ Steps, once the owner agrees:
    is *Latest* and has the APK. Close the emulator with `adb emu kill`.
 
 The first install on the child's phone is by hand (the APK from the release). From then on the
-in-app updater does it, once the owner has entered the GitHub token in Settings.
+in-app updater does it: the repository is public, so it reads the releases without any token.
 
 ### Secrets
 
@@ -146,7 +176,6 @@ the repository.
 | Secret | Lives in | If it leaks |
 | --- | --- | --- |
 | Signing keystore | `keystore/` and `keystore.properties`, on the owner's PC and its backup. | APKs that install over Azucarillo as updates. Can't be revoked: guard it. |
-| GitHub token | The phone, sealed with an Android Keystore key (`core:crypto`). | Reading the private repository's releases (it must be fine-grained and read-only). Revoke it on GitHub. |
 | Family key (in the pairing QR) | The family's phones, sealed with `TokenCipher` in `datastore/sync.preferences_pb`. | Reading that child's shared records. Revoke it with "New code" on the child's phone. |
 | `app/google-services.json` | The owner's PC, next to the keystore. | Not a secret by itself (it names the Firebase project); access is enforced by the rules and the encryption. Kept out of the repository anyway. |
 
@@ -157,7 +186,8 @@ Phone stores that hold a credential are left out of Android backups (`backup_rul
 `data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
 The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
-a reinstall.
+a reinstall. So is the updater's store (`datastore/updater.preferences_pb`), which only tracks this
+install's checks; versions before 0.5.0 kept a GitHub token there, deleted on the first start.
 
 ### Firebase (sharing with the parents' phones)
 
@@ -312,8 +342,11 @@ here, ask the owner before inventing one.
 
 ## Code and text
 
-- **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. Code, identifiers and comments are
-  in English. A comment explains *why*, not *what*; KDoc on public APIs.
+- **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. A comment explains *why*, not
+  *what*; KDoc on public APIs.
+- **Everything about code is in English:** identifiers, comments, commits, branch names, pull
+  requests and the repository's docs and templates. Only the translated user-facing strings are in
+  other languages.
 - **Names say what the value is:** `center`, `radius`, `size`, never `c`, `r`, `s`, also for
   lambda and function parameters. Only `x`/`y` for coordinates, `i` for an index, `it` in a
   short lambda and `e` in a `catch` are fine.
@@ -394,9 +427,14 @@ them on once per clone:
 git config core.hooksPath .githooks
 ```
 
-While the repository is private the hooks are the only gate. If it goes public, add a GitHub
-Actions workflow that runs the same checks on every pull request, plus a ruleset on `develop` and
-`master` that requires it and blocks direct pushes.
+**On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
+request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
+green `checks`, and blocks force pushes and deletion. It requires no approval, since GitHub doesn't
+let the author approve their own pull request: the owner reads and merges every one. The repository is
+public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
+limited to collaborators, and wiki, projects and discussions are off. Issues use the two forms in
+`.github/ISSUE_TEMPLATE` (blank issues are off), both warning that issues are public and must carry
+no real data about the child.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match

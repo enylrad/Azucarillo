@@ -1,0 +1,72 @@
+name: Something doesn't work
+description: Report a bug in Azucarillo.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report it.
+
+        **Issues are public.** Never post the child's name, injection history, backups, pairing codes or
+        screenshots with real data. Describe the problem in words, or reproduce it with made-up data.
+
+        Azucarillo gives no medical advice and isn't a medical device: for anything about doses, injection
+        sites or treatment, ask your diabetes team.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you tapped, in order, so it can be tried on another phone.
+      placeholder: |
+        1. Open Settings
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Azucarillo version
+      description: Shown in Settings → Version.
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 7, Android 15"
+  - type: dropdown
+    id: role
+    attributes:
+      label: Which phone
+      options:
+        - The child's phone
+        - A parent's phone
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options:
+        - English
+        - Spanish
+        - Valencian
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Only with made-up data. Leave it empty if they would show real data.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue contains no real data about the child (name, history, backups, pairing codes).
+          required: true
