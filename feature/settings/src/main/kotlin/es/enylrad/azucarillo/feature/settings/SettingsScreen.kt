@@ -159,7 +159,7 @@ private fun SettingsContent(
                         MealRow(
                             meal = meal,
                             time = mealPlan.timeOf(meal),
-                            enabled = mealPlan.reminders[meal] ?: true,
+                            enabled = mealPlan.reminderOf(meal),
                             onEnabledChange = { onMealReminderChange(meal, it) },
                             onEditTime = { editingMeal = meal },
                         )

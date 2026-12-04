@@ -5,10 +5,13 @@ package es.enylrad.azucarillo.core.preferences.model
  * [marginMinutes] after the meal's time, while [on].
  */
 data class ParentAlerts(
-    val on: Boolean = true,
+    val on: Boolean = DEFAULT_ON,
     val marginMinutes: Int = DEFAULT_MARGIN,
 ) {
     companion object {
+        /** A parent who links a phone wants to hear about missed meals, until they turn it off. */
+        const val DEFAULT_ON = true
+
         /** The margins to choose from; anything else read from storage falls back to the default. */
         val MARGINS = listOf(30, 60, 90)
         const val DEFAULT_MARGIN = 60

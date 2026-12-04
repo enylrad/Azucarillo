@@ -8,7 +8,16 @@ const val SITES_PER_SIDE = 7
  * that zone. The abdomen uses the abdomen template; arms and legs both use the thigh template,
  * once per limb.
  */
-enum class Zone { ABDOMEN, ARMS, LEGS }
+enum class Zone {
+    ABDOMEN,
+    ARMS,
+    LEGS,
+    ;
+
+    companion object {
+        fun fromStored(name: String?): Zone? = entries.firstOrNull { it.name == name }
+    }
+}
 
 /** The child's own left and right, never the viewer's. */
 enum class Side { LEFT, RIGHT }

@@ -50,14 +50,14 @@ data class Backup(
         state = RotationState(
             cursors = Zone.entries.associateWith { Rotation.normalize(rotation.cursors[it.name] ?: 0) },
             disabled = rotation.disabled.mapNotNull(Site::fromKey).toSet(),
-            selectedZone = Zone.entries.firstOrNull { it.name == rotation.selectedZone } ?: Zone.ABDOMEN,
+            selectedZone = Zone.fromStored(rotation.selectedZone) ?: RotationState.DEFAULT_ZONE,
         ),
         mealPlan = MealPlan(
             times = Meal.entries.associateWith { meal ->
                 val stored = rotation.mealTimes[meal.name]?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
                 stored ?: meal.defaultTime
             },
-            reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: true },
+            reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: MealPlan.DEFAULT_REMINDER },
             remindersOn = rotation.remindersOn,
         ),
     )
@@ -74,7 +74,7 @@ data class Backup(
                 disabled = snapshot.state.disabled.map { it.key }.sorted(),
                 selectedZone = snapshot.state.selectedZone.name,
                 mealTimes = Meal.entries.associate { it.name to snapshot.mealPlan.timeOf(it).toString() },
-                mealReminders = Meal.entries.associate { it.name to (snapshot.mealPlan.reminders[it] ?: true) },
+                mealReminders = Meal.entries.associate { it.name to snapshot.mealPlan.reminderOf(it) },
                 remindersOn = snapshot.mealPlan.remindersOn,
             ),
             theme = theme.name,
@@ -116,7 +116,7 @@ data class BackupRotation(
     /** Meal name to its time, `HH:mm`. */
     val mealTimes: Map<String, String> = emptyMap(),
     val mealReminders: Map<String, Boolean> = emptyMap(),
-    val remindersOn: Boolean = false,
+    val remindersOn: Boolean = MealPlan.DEFAULT_REMINDERS_ON,
 )
 
 /** Why a file couldn't be read as a backup. */

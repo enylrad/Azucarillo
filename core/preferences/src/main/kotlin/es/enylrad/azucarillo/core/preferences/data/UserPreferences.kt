@@ -47,7 +47,7 @@ class UserPreferences @Inject constructor(@ApplicationContext context: Context) 
     val parentAlerts: Flow<ParentAlerts> = dataStore.data
         .map { stored ->
             ParentAlerts(
-                on = stored[PARENT_ALERTS] ?: true,
+                on = stored[PARENT_ALERTS] ?: ParentAlerts.DEFAULT_ON,
                 marginMinutes = ParentAlerts.marginFromStored(stored[PARENT_ALERT_MARGIN]),
             )
         }
