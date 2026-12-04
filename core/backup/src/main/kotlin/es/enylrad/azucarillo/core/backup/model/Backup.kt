@@ -12,10 +12,10 @@ import es.enylrad.azucarillo.core.rotation.model.Zone
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -148,7 +148,8 @@ object BackupCodec {
         } catch (e: IllegalArgumentException) {
             throw BackupException(BackupError.Unreadable, e)
         }
-        val format = root["format"]?.jsonPrimitive?.intOrNull ?: throw BackupException(BackupError.Unreadable)
+        // Not a number (an object, a list) means a damaged file, not a crash.
+        val format = (root["format"] as? JsonPrimitive)?.intOrNull ?: throw BackupException(BackupError.Unreadable)
         if (format > FORMAT) throw BackupException(BackupError.NewerFormat)
         if (format < 1) throw BackupException(BackupError.Unreadable)
         return try {
