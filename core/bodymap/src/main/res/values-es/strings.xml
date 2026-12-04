@@ -15,6 +15,4 @@
     <string name="meal_afternoon_snack">Merienda</string>
     <string name="meal_dinner">Cena</string>
     <string name="site_description">%1$s, %2$s, punto %3$d</string>
-    <string name="template_description">Plantilla de %1$s</string>
-    <string name="body_description">Mapa del cuerpo</string>
 </resources>

@@ -1,7 +1,6 @@
 package es.enylrad.azucarillo.core.rotation.data
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -88,11 +87,6 @@ internal class RotationStore(private val dataStore: DataStore<Preferences>) {
             }
             prefs[REMINDERS_ON] = plan.remindersOn
         }
-    }
-
-    /** Applies several changes at once, such as an injection's cursor move. */
-    suspend fun edit(block: (MutablePreferences) -> Unit) {
-        dataStore.edit(block)
     }
 
     private fun Preferences.toState() = RotationState(

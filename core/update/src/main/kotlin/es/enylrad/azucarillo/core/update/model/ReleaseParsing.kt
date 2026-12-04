@@ -19,16 +19,6 @@ private val githubJson = Json { ignoreUnknownKeys = true }
 
 private val sectionHeader = Regex("""^##\s*(\w+)\s*$""")
 
-/** A file attached to a GitHub release; [url] is the API URL that serves its bytes. */
-data class ReleaseAsset(val name: String, val url: String, val size: Long)
-
-/** Every asset of a release response, or an empty list for a draft. */
-fun parseReleaseAssets(json: String): List<ReleaseAsset> {
-    val release = githubJson.decodeFromString<GitHubRelease>(json)
-    if (release.draft) return emptyList()
-    return release.assets.map { ReleaseAsset(it.name, it.url, it.size) }
-}
-
 /**
  * GitHub's "latest release" response reduced to what the updater needs. Returns null when the
  * release carries no APK (for instance while its assets are still uploading).

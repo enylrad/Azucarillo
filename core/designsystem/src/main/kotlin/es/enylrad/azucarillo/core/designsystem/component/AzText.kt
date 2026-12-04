@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -55,5 +56,3 @@ fun AzIcon(
         colorFilter = ColorFilter.tint(tint.takeOrElse { LocalContentColor.current }),
     )
 }
-
-private inline fun Color.takeOrElse(block: () -> Color): Color = if (this != Color.Unspecified) this else block()

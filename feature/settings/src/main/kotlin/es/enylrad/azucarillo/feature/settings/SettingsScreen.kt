@@ -114,7 +114,6 @@ private fun SettingsContent(
     onBack: () -> Unit,
 ) {
     AppAccent(AzAccent.Brand)
-    val context = LocalContext.current
     // Read through the configuration so the row updates when the language changes.
     val language = LocalConfiguration.current.locales[0].let { it.getDisplayLanguage(it) }
         .replaceFirstChar { it.titlecase() }
