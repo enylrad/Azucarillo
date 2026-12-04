@@ -20,6 +20,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
+import es.enylrad.azucarillo.core.backup.model.BackupFiles
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
@@ -49,7 +50,7 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // The system pickers: they also show Drive, OneDrive and other apps that store files.
     val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(MIME),
+        ActivityResultContracts.CreateDocument(BackupFiles.MIME),
         viewModel::onExport,
     )
     val importLauncher = rememberLauncherForActivityResult(
@@ -64,7 +65,7 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
         state = state,
         onExport = { exportLauncher.launch(viewModel.exportName()) },
         // Some apps hand out JSON as plain text or as unknown binary; the backup's content decides.
-        onImport = { importLauncher.launch(arrayOf(MIME, "text/*", "application/octet-stream")) },
+        onImport = { importLauncher.launch(IMPORT_TYPES) },
         onAutoChange = { on -> if (on) folderLauncher.launch(null) else viewModel.onAutoOff() },
         onChooseFolder = { folderLauncher.launch(state.auto.folder) },
         modifier = modifier,
@@ -228,4 +229,5 @@ private fun whenLabel(time: LocalDateTime): String {
     }
 }
 
-private const val MIME = "application/json"
+/** Some providers label a .json file as plain text or as bytes, so the picker offers those too. */
+private val IMPORT_TYPES = arrayOf(BackupFiles.MIME, "text/*", "application/octet-stream")

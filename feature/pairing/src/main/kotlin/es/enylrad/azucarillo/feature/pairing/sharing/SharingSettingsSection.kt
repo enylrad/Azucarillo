@@ -161,7 +161,7 @@ private fun viewerNames(viewers: List<LinkedPhone>): String = viewers.map { phon
         phone.thisPhone -> stringResource(R.string.viewer_this_phone_unnamed)
         else -> name ?: stringResource(R.string.sharing_viewer_unnamed)
     }
-}.joinToString(", ")
+}.joinToString(NAME_SEPARATOR)
 
 @Composable
 private fun Following(status: SyncStatus.Following, onUnlink: () -> Unit) {
@@ -244,3 +244,5 @@ private fun SyncError.sharingText(): Int = when (this) {
 
 /** The QR code stays scannable without filling a tablet's screen. */
 private val QrMaxWidth = 320.dp
+
+private const val NAME_SEPARATOR = ", "

@@ -10,6 +10,7 @@ import es.enylrad.azucarillo.core.backup.data.BackupRepository
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
 import es.enylrad.azucarillo.core.backup.model.BackupException
+import es.enylrad.azucarillo.core.backup.model.BackupFiles
 import es.enylrad.azucarillo.core.ui.flow.WhileUiSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +50,7 @@ internal class BackupSettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, WhileUiSubscribed, BackupUiState())
 
     /** The name the file picker suggests for an export. */
-    fun exportName(): String = "azucarillo-${LocalDate.now()}.json"
+    fun exportName(): String = BackupFiles.dailyName(LocalDate.now())
 
     fun onExport(uri: Uri?) {
         uri ?: return

@@ -164,12 +164,16 @@ object BackupCodec {
     }
 }
 
-/** Names of the automatic backup files, one per day: `azucarillo-2026-12-02.json`. */
+/** Backup files: one per day, named like `azucarillo-2026-12-02.json`. */
 object BackupFiles {
     const val KEEP = 7
-    private val DAILY = Regex("""azucarillo-\d{4}-\d{2}-\d{2}\.json""")
+    const val MIME = "application/json"
+    const val EXTENSION = ".json"
+    private const val PREFIX = "azucarillo-"
+    private val DAILY = Regex("""${Regex.escape(PREFIX)}\d{4}-\d{2}-\d{2}${Regex.escape(EXTENSION)}""")
 
-    fun dailyName(day: LocalDate): String = "azucarillo-$day.json"
+    /** The file for [day]'s backup: the automatic copy's name and the one suggested for an export. */
+    fun dailyName(day: LocalDate): String = "$PREFIX$day$EXTENSION"
 
     /** The daily files to delete so that only the newest [keep] remain; other files are never touched. */
     fun toPrune(names: List<String>, keep: Int = KEEP): List<String> =

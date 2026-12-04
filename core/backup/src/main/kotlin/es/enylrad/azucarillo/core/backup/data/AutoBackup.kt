@@ -124,7 +124,7 @@ class AutoBackup @Inject constructor(
         check(dir != null && dir.canWrite()) { "No access to $folder" }
         val name = BackupFiles.dailyName(LocalDate.now())
         val file = dir.findFile(name)
-            ?: dir.createFile(MIME, name.removeSuffix(".json"))
+            ?: dir.createFile(BackupFiles.MIME, name.removeSuffix(BackupFiles.EXTENSION))
             ?: error("Can't create $name")
         repository.write(repository.create(), file.uri)
         val files = dir.listFiles()
@@ -141,7 +141,6 @@ class AutoBackup @Inject constructor(
     companion object {
         /** Holds a folder permission that doesn't survive a reinstall: kept out of Android backups. */
         const val FILE_NAME = "backup"
-        private const val MIME = "application/json"
         private val DEBOUNCE = 2.seconds
         private val FOLDER = stringPreferencesKey("folder")
         private val LAST = stringPreferencesKey("last_backup")
