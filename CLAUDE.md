@@ -420,9 +420,12 @@ them on once per clone:
 git config core.hooksPath .githooks
 ```
 
-While the repository is private the hooks are the only gate. If it goes public, add a GitHub
-Actions workflow that runs the same checks on every pull request, plus a ruleset on `develop` and
-`master` that requires it and blocks direct pushes.
+**On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
+request and push to `develop` and `master`. A ruleset on both branches requires a pull request and
+a green `checks`, and blocks force pushes and deletion; it asks for no approval, because GitHub
+doesn't let the author approve their own pull request. The repository is public but takes no
+outside contributions for now (`CONTRIBUTING.md`): pull requests are limited to collaborators, and
+issues, wiki, projects and discussions are off.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match
