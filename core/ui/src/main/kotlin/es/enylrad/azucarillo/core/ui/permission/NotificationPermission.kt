@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,8 @@ fun rememberNotificationPermission(): NotificationPermission {
     }
 }
 
+/** True only on Android 13+, which is what lets [Manifest.permission.POST_NOTIFICATIONS] be asked for. */
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
 private fun Context.needsNotificationPermission(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
     val state = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
