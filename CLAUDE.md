@@ -55,16 +55,34 @@ Constraints that shape every feature:
   git pull
   git checkout -b feature/<short-kebab-name>      # fix/<name> for bug fixes
   ```
-- **Never commit directly to `develop` or `master`.** A branch reaches `develop` through a pull
-  request, which is merged once the build and tests pass:
+- **Never commit directly to `develop` or `master`.** The repository's ruleset blocks it: a branch
+  reaches `develop` through a pull request, once CI passes and the owner has reviewed it.
   ```
   git push -u origin feature/<name>
-  gh pr create --base develop --fill
-  gh pr merge --merge --delete-branch
+  gh pr create --base develop          # fill in the template; --draft while it isn't ready
   ```
+- **The owner approves and merges every pull request.** AI assistants open pull requests when asked
+  and answer review comments with new commits; they never approve, merge or turn on auto-merge.
 - `gh` must act as the `enylrad` account: `$env:GH_TOKEN = gh auth token -u enylrad`.
 - Keep a branch focused: one feature, its tests and its strings. Unrelated refactors get their own
   branch.
+
+### Pull requests
+
+Every pull request is read line by line, so it has to be reviewable in one sitting:
+
+- **About 400 hand-written changed lines at most.** Room schemas (`core/rotation/schemas`),
+  `firebase/test/package-lock.json`, `release-notes/` and the `values-es`/`values-ca` copies of new
+  strings don't count. When a change will go past that, plan the split before writing it.
+- **One topic per pull request.** Mechanical changes (formatting, renames, moves, version bumps)
+  go in a pull request of their own.
+- **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
+  order: `core:*` model and its tests → `data` → the `feature:*` screen. Independent changes, such
+  as the topics of a review round, go as separate pull requests against `develop`.
+- **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
+- **The description is the template** (`.github/pull_request_template.md`), filled in: what and
+  why, how to review it, how it was tested, screenshots in light and dark for any visible change,
+  and the line for the release notes. Never `gh pr create --fill`.
 
 ## Commits
 
@@ -106,14 +124,19 @@ Steps, once the owner agrees:
    matching its language), each with one bullet per user-visible change as `- **Topic**: what changed.`,
    short and written for the person using the app.
 3. **Check.** Tests and the release build pass (see *Build and test*).
-4. **Commit** `chore(release): <versionName>`, open a pull request into `develop` and merge it.
-5. **Merge into master, tag and push:**
+4. **Commit** `chore(release): <versionName>` and open a pull request into `develop`; the owner
+   reviews and merges it.
+5. **Into master through a pull request, then tag.** The ruleset blocks direct pushes to `master`
+   too, so the release goes in as a pull request from `develop`, which the owner merges:
+   ```
+   gh pr create --base master --head develop --title "chore(release): <versionName>"
+   ```
+   Once it's merged, tag the merge commit and push the tag:
    ```
    git checkout master
    git pull
-   git merge --no-ff develop -m "chore(release): merge <versionName> into master"
    git tag v<versionName>
-   git push origin master v<versionName>
+   git push origin v<versionName>
    git checkout develop
    ```
 6. **Publish**, in PowerShell from the repository root, with `master` checked out at the tag:
@@ -312,8 +335,11 @@ here, ask the owner before inventing one.
 
 ## Code and text
 
-- **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. Code, identifiers and comments are
-  in English. A comment explains *why*, not *what*; KDoc on public APIs.
+- **Kotlin + Jetpack Compose**, package `es.enylrad.azucarillo`. A comment explains *why*, not
+  *what*; KDoc on public APIs.
+- **Everything about code is in English:** identifiers, comments, commits, branch names, pull
+  requests and the repository's docs and templates. Only the translated user-facing strings are in
+  other languages.
 - **Names say what the value is:** `center`, `radius`, `size`, never `c`, `r`, `s`, also for
   lambda and function parameters. Only `x`/`y` for coordinates, `i` for an index, `it` in a
   short lambda and `e` in a `catch` are fine.

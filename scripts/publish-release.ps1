@@ -4,9 +4,9 @@
 #
 #   1. On develop: raise versionCode and versionName in app/build.gradle.kts and write
 #      release-notes/<versionName>.md (shown in the app's update dialog).
-#   2. Merge develop into master, tag and push:
-#        git checkout master; git merge --no-ff develop; git tag v<versionName>
-#        git push origin master v<versionName>
+#   2. Merge develop into master through a pull request (the ruleset blocks direct pushes), then tag:
+#        git checkout master; git pull; git tag v<versionName>
+#        git push origin v<versionName>
 #   3. $env:GH_TOKEN = gh auth token -u enylrad
 #      powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-release.ps1
 #
