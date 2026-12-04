@@ -1,8 +1,9 @@
 #!/bin/sh
-# Refuses a push unless what develop must always hold passes: unit tests, ktlint and the debug build.
+# Refuses a push unless what develop must always hold passes: unit tests, ktlint, Android Lint and the
+# debug build. The Firestore rules tests need the emulator, so only CI runs them.
 . "$(dirname "$0")/gradle.sh"
-echo "pre-push: tests, ktlint and the debug build"
-if ! gradle testDebugUnitTest :core:common:test ktlintCheck :app:assembleDebug; then
+echo "pre-push: tests, ktlint, lint and the debug build"
+if ! gradle testDebugUnitTest :core:common:test ktlintCheck lintDebug :app:assembleDebug; then
     echo "pre-push: checks failed; nothing was pushed." >&2
     exit 1
 fi

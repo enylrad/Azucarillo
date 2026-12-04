@@ -32,4 +32,15 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # Without app/google-services.json the app builds with sharing unavailable, as the hooks do.
-      - run: ./gradlew testDebugUnitTest :core:common:test ktlintCheck :app:assembleDebug
+      - run: ./gradlew testDebugUnitTest :core:common:test ktlintCheck lintDebug :app:assembleDebug
+      # Firestore rules (firebase/firestore.rules) against the emulator, which runs on the JDK above.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: firebase/test/package-lock.json
+      - run: npm ci --prefix firebase/test
+      # The CLI is pinned here rather than in firebase/test, whose lockfile it would swell with its own tree.
+      - run: >-
+          npx --yes firebase-tools@15.38.1 emulators:exec --only firestore --project demo-azucarillo
+          "npm --prefix firebase/test test"
