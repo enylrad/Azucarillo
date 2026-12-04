@@ -36,7 +36,7 @@ internal class SharingViewModel @Inject constructor(private val sync: SyncReposi
     val state: StateFlow<SharingUiState> = combine(local, sync.status) { local, status -> local.copy(status = status) }
         .stateIn(viewModelScope, WhileUiSubscribed, SharingUiState())
 
-    fun onStart() = run(showCodeAfter = true) { sync.startSharing() }
+    fun onStart() = whileBusy(showCodeAfter = true) { sync.startSharing() }
 
     fun onToggleCode() = local.update { it.copy(showCode = !it.showCode) }
 
@@ -48,12 +48,12 @@ internal class SharingViewModel @Inject constructor(private val sync: SyncReposi
         val confirm = local.value.confirm ?: return
         local.update { it.copy(confirm = null) }
         when (confirm) {
-            SharingConfirm.NewCode -> run(showCodeAfter = true) { sync.newCode() }
-            SharingConfirm.Stop, SharingConfirm.Unlink -> run(showCodeAfter = false) { sync.stop() }
+            SharingConfirm.NewCode -> whileBusy(showCodeAfter = true) { sync.newCode() }
+            SharingConfirm.Stop, SharingConfirm.Unlink -> whileBusy(showCodeAfter = false) { sync.stop() }
         }
     }
 
-    private fun run(showCodeAfter: Boolean, block: suspend () -> Unit) {
+    private fun whileBusy(showCodeAfter: Boolean, block: suspend () -> Unit) {
         if (local.value.busy) return
         local.update { it.copy(busy = true, startFailed = false) }
         viewModelScope.launch {

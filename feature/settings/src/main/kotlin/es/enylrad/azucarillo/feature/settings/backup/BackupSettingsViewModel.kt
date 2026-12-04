@@ -54,7 +54,7 @@ internal class BackupSettingsViewModel @Inject constructor(
 
     fun onExport(uri: Uri?) {
         uri ?: return
-        run {
+        whileBusy {
             runCatching { repository.export(uri) }
                 .fold({ BackupMessage.Exported }, { BackupMessage.ExportFailed })
         }
@@ -76,7 +76,7 @@ internal class BackupSettingsViewModel @Inject constructor(
     fun onImportConfirmed() {
         val backup = local.value.pending ?: return
         local.update { it.copy(pending = null) }
-        run {
+        whileBusy {
             runCatching { repository.restore(backup) }
                 .fold(
                     { BackupMessage.Restored(backup.injections.size) },
@@ -89,7 +89,7 @@ internal class BackupSettingsViewModel @Inject constructor(
 
     fun onFolderPicked(uri: Uri?) {
         uri ?: return
-        run {
+        whileBusy {
             runCatching { autoBackup.enable(uri) }
                 .fold({ ok -> if (ok) null else BackupMessage.FolderFailed }, { BackupMessage.FolderFailed })
         }
@@ -99,7 +99,7 @@ internal class BackupSettingsViewModel @Inject constructor(
         viewModelScope.launch { autoBackup.disable() }
     }
 
-    private fun run(block: suspend () -> BackupMessage?) {
+    private fun whileBusy(block: suspend () -> BackupMessage?) {
         local.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
             val message = block()
