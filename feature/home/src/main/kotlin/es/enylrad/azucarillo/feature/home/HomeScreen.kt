@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Settings
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.BodyMap
+import es.enylrad.azucarillo.core.bodymap.MealChip
 import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
@@ -249,69 +249,20 @@ private fun Header(
  */
 @Composable
 private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Unit)?, modifier: Modifier = Modifier) {
-    val colors = AzucarilloTheme.colors
-    val accent = AzucarilloTheme.accent
-    val gold = accentColors(AzAccent.Gold, colors.isDark)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall)) {
         AzText(
             stringResource(R.string.home_today),
             style = AzucarilloTheme.typography.caption,
-            color = colors.textMuted,
+            color = AzucarilloTheme.colors.textMuted,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Meal.entries.forEach { meal ->
-                val isSelected = meal == selected
-                val isDone = meal in done
-                val glowRadius = if (isSelected) MealGlowRadius else 0.dp
-                val interaction = remember { MutableInteractionSource() }
-                val selectable = if (onSelect == null) {
-                    Modifier
-                } else {
-                    Modifier
-                        .pressScale(interaction, AzMotion.PRESS_CHIP)
-                        .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) }
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .width(MealChipWidth)
-                        .then(selectable),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(MealCircleSize)
-                            .glow(CircleShape, accent.glow.copy(alpha = MEAL_GLOW_ALPHA), glowRadius)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    isDone -> gold.main
-                                    isSelected -> accent.main
-                                    else -> colors.glassStrong
-                                },
-                            )
-                            .border(
-                                if (isSelected) SelectedMealBorder else AzStroke.thin,
-                                if (isSelected) accent.main else colors.glassBorder,
-                                CircleShape,
-                            ),
-                    ) {
-                        AzIcon(
-                            imageVector = if (isDone) Icons.Rounded.Check else meal.icon,
-                            contentDescription = null,
-                            tint = if (isDone || isSelected) colors.onAccent else colors.textPrimary,
-                            size = AzIconSize.medium,
-                        )
-                    }
-                    Spacer(Modifier.height(AzSpacing.xxSmall))
-                    AzText(
-                        stringResource(meal.nameRes),
-                        style = AzucarilloTheme.typography.caption.copy(fontSize = MealLabelSize, letterSpacing = 0.sp),
-                        color = if (isSelected) accent.main else colors.textSecondary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                }
+                MealChip(
+                    meal,
+                    selected = meal == selected,
+                    onClick = onSelect?.let { { it(meal) } },
+                    done = meal in done,
+                )
             }
         }
     }
@@ -507,14 +458,6 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
 
 private val HeaderMascotSize = 52.dp
 private val TopButtonSize = 32.dp
-
-/** The meal chips: room for a two-line name under a round icon, the selected one ringed. */
-private val MealChipWidth = 62.dp
-private val MealCircleSize = 46.dp
-private val MealLabelSize = 11.sp
-private val SelectedMealBorder = 3.dp
-private const val MEAL_GLOW_ALPHA = 0.5f
-private val MealGlowRadius = 14.dp
 
 /** The zone tiles, each in its own accent. */
 private const val ZONE_GLOW_ALPHA = 0.55f

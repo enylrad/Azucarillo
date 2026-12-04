@@ -1,57 +1,40 @@
 package es.enylrad.azucarillo.feature.editor
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.bodymap.MealChip
+import es.enylrad.azucarillo.core.bodymap.MealChipSize
 import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
-import es.enylrad.azucarillo.core.bodymap.icon
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.selectionMarks
 import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
-import es.enylrad.azucarillo.core.designsystem.component.AzIcon
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
-import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
-import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
-import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
-import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -212,46 +195,9 @@ private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Uni
 /** The five meals as small round buttons; the chosen one is filled. */
 @Composable
 private fun MealChoice(selected: Meal, onSelect: (Meal) -> Unit) {
-    val colors = AzucarilloTheme.colors
-    val accent = AzucarilloTheme.accent
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Meal.entries.forEach { meal ->
-            val isSelected = meal == selected
-            val interaction = remember { MutableInteractionSource() }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(MealChipWidth)
-                    .pressScale(interaction, AzMotion.PRESS_CHIP)
-                    .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) },
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(MealCircleSize)
-                        .clip(CircleShape)
-                        .background(if (isSelected) accent.main else colors.glassStrong)
-                        .border(
-                            if (isSelected) AzStroke.thick else AzStroke.thin,
-                            if (isSelected) accent.main else colors.glassBorder,
-                            CircleShape,
-                        ),
-                ) {
-                    AzIcon(
-                        meal.icon,
-                        contentDescription = null,
-                        tint = if (isSelected) colors.onAccent else colors.textPrimary,
-                        size = AzIconSize.small,
-                    )
-                }
-                AzText(
-                    stringResource(meal.nameRes),
-                    style = AzucarilloTheme.typography.caption.copy(fontSize = MealLabelSize, letterSpacing = 0.sp),
-                    color = if (isSelected) accent.main else colors.textSecondary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
-            }
+            MealChip(meal, selected = meal == selected, onClick = { onSelect(meal) }, size = MealChipSize.Compact)
         }
     }
 }
@@ -283,8 +229,3 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
 }
 
 private val TemplateHeight = 170.dp
-
-/** The meal chips, smaller than on the home screen to fit inside the dialog. */
-private val MealChipWidth = 52.dp
-private val MealCircleSize = 40.dp
-private val MealLabelSize = 10.sp
