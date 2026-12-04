@@ -432,8 +432,10 @@ request and push to `develop` and `master`. A ruleset on both branches requires 
 green `checks` and a code owner's approval, and blocks force pushes and deletion. GitHub doesn't
 let the author approve their own pull request, so the owner, as repository admin, may bypass the
 approval when merging a pull request of their own; never by pushing directly. The repository is
-public but takes no outside contributions for now (`CONTRIBUTING.md`): pull requests are limited to
-collaborators, and issues, wiki, projects and discussions are off.
+public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
+limited to collaborators, and wiki, projects and discussions are off. Issues use the two forms in
+`.github/ISSUE_TEMPLATE` (blank issues are off), both warning that issues are public and must carry
+no real data about the child.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match

@@ -127,8 +127,9 @@ are the same ones written in [CLAUDE.md](CLAUDE.md) for anyone working on the co
 
 ## Contributing
 
-Azucarillo is a personal project and doesn't take contributions for now: pull requests and issues from outside the
-project aren't reviewed. Forks are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a bug or have an idea? [Open an issue](https://github.com/enylrad/Azucarillo/issues/new/choose), without any
+real data about the child: issues are public. Pull requests from outside the project aren't accepted for now; forks
+are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
