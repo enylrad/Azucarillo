@@ -24,7 +24,40 @@ point, drawn on the body, and a button to say it's done.
 >   authors are not liable for any harm or loss arising from its use (see the [license](LICENSE)).
 >   Anyone who uses it, or copies and adapts it, does so at their own risk.
 
-<!-- TODO: screenshots of home, sites and control, with sample data. -->
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/home.webp" width="240"
+        alt="Home screen: today's meals, the zone picker and the next injection, left point 3 of the tummy, on the body and on the template">
+      <br><sub><b>Home:</b> the next point, on the body and on the template</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/control-map.webp" width="240"
+        alt="Control map: the body and the tummy template, each point colored by when it was last used">
+      <br><sub><b>Control:</b> every point colored by how recently it was used</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/control-history.webp" width="240"
+        alt="Control history: this month's injections grouped by day, with the meal, the time and the point">
+      <br><sub><b>History:</b> where and when, day by day</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/sites.webp" width="240"
+        alt="Injection points: the tummy template with one point turned off">
+      <br><sub><b>Points:</b> turn off the ones the family doesn't use</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/settings.webp" width="240"
+        alt="Settings: a reminder for each of the five meals, each at its own time">
+      <br><sub><b>Reminders:</b> one per meal, at its own time</sub>
+    </td>
+    <td></td>
+  </tr>
+</table>
+
+<sub>Screenshots with sample data, in the dark theme.</sub>
 
 ## What it does
 
