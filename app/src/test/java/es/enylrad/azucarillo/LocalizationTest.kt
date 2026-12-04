@@ -29,7 +29,8 @@ class LocalizationTest {
         val problems = mutableListOf<String>()
         for (main in sourceRoots) {
             val english = keys(File(main, "res/values"))
-            val module = main.parentFile.parentFile.relativeTo(root).invariantSeparatorsPath
+            val moduleDir = checkNotNull(main.parentFile?.parentFile) { "$main isn't inside a module" }
+            val module = moduleDir.relativeTo(root).invariantSeparatorsPath
             for (folder in TRANSLATIONS) {
                 val translated = keys(File(main, "res/$folder"))
                 (english - translated).forEach { problems += "$module: '$it' missing in $folder" }
