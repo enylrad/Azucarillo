@@ -67,6 +67,9 @@ internal val DefaultTypography = AzTypography(
         fontSize = 17.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.ExtraBold,
-        fontFeatureSettings = "tnum",
+        fontFeatureSettings = TABULAR_FIGURES,
     ),
 )
+
+/** OpenType's tabular figures: every digit as wide, so counters don't jiggle as they change. */
+private const val TABULAR_FIGURES = "tnum"

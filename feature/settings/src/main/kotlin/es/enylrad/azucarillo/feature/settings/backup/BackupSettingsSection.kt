@@ -3,9 +3,6 @@ package es.enylrad.azucarillo.feature.settings.backup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +20,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
+import es.enylrad.azucarillo.core.backup.model.BackupFiles
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
@@ -30,10 +28,12 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.settings.R
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -50,7 +50,7 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // The system pickers: they also show Drive, OneDrive and other apps that store files.
     val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(MIME),
+        ActivityResultContracts.CreateDocument(BackupFiles.MIME),
         viewModel::onExport,
     )
     val importLauncher = rememberLauncherForActivityResult(
@@ -65,7 +65,7 @@ internal fun BackupSettingsSection(modifier: Modifier = Modifier) {
         state = state,
         onExport = { exportLauncher.launch(viewModel.exportName()) },
         // Some apps hand out JSON as plain text or as unknown binary; the backup's content decides.
-        onImport = { importLauncher.launch(arrayOf(MIME, "text/*", "application/octet-stream")) },
+        onImport = { importLauncher.launch(IMPORT_TYPES) },
         onAutoChange = { on -> if (on) folderLauncher.launch(null) else viewModel.onAutoOff() },
         onChooseFolder = { folderLauncher.launch(state.auto.folder) },
         modifier = modifier,
@@ -151,7 +151,7 @@ private fun autoSubtitle(state: BackupUiState): String {
 private fun BackupStatus(message: BackupMessage?) {
     AnimatedContent(
         targetState = message,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { azCrossfade() },
         label = "backupStatus",
     ) { current ->
         val style = AzucarilloTheme.typography.bodySmall
@@ -200,7 +200,7 @@ private fun BackupStatus(message: BackupMessage?) {
 @Composable
 private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val count = backup.injections.size
-    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_auto_folder_unknown)
+    val made = backup.exportedAtTime?.let { whenLabel(it) } ?: stringResource(R.string.backup_restore_date_unknown)
     ProvideAccent(AzAccent.Danger) {
         AzDialog(
             onDismissRequest = onDismiss,
@@ -221,7 +221,7 @@ private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -
 @Composable
 private fun whenLabel(time: LocalDateTime): String {
     val today = LocalDate.now()
-    val clock = time.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val clock = timeLabel(time)
     return when (time.toLocalDate()) {
         today -> stringResource(R.string.backup_today, clock)
         today.minusDays(1) -> stringResource(R.string.backup_yesterday, clock)
@@ -229,4 +229,5 @@ private fun whenLabel(time: LocalDateTime): String {
     }
 }
 
-private const val MIME = "application/json"
+/** Some providers label a .json file as plain text or as bytes, so the picker offers those too. */
+private val IMPORT_TYPES = arrayOf(BackupFiles.MIME, "text/*", "application/octet-stream")

@@ -7,9 +7,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:preferences"))
-    implementation(project(":core:rotation"))
-    implementation(project(":core:sync"))
+    implementation(projects.core.preferences)
+    implementation(projects.core.rotation)
+    implementation(projects.core.sync)
     // Draws the pairing QR.
     implementation(libs.zxing.core)
     // Google's ready-made scanner: no camera permission or camera code in the app.

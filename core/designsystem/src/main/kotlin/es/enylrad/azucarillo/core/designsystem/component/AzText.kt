@@ -8,12 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
 
@@ -46,7 +47,7 @@ fun AzIcon(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = Color.Unspecified,
-    size: Dp = 24.dp,
+    size: Dp = AzIconSize.medium,
 ) {
     Image(
         imageVector = imageVector,
@@ -55,5 +56,3 @@ fun AzIcon(
         colorFilter = ColorFilter.tint(tint.takeOrElse { LocalContentColor.current }),
     )
 }
-
-private inline fun Color.takeOrElse(block: () -> Color): Color = if (this != Color.Unspecified) this else block()

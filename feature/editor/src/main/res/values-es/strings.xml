@@ -15,6 +15,4 @@
     <string name="editor_delete_title">¿Borrar este pinchazo?</string>
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. No se puede deshacer.</string>
     <string name="editor_delete_confirm">Borrar</string>
-    <string name="editor_today">Hoy</string>
-    <string name="editor_yesterday">Ayer</string>
 </resources>

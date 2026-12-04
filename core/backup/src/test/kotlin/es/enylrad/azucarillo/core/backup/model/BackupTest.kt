@@ -84,7 +84,16 @@ class BackupTest {
 
     @Test
     fun `a file that is not a backup is refused`() {
-        listOf("", "hello", "[]", """{"name":"photo"}""", """{"format":1}""").forEach { text ->
+        val notBackups = listOf(
+            "",
+            "hello",
+            "[]",
+            """{"name":"photo"}""",
+            """{"format":1}""",
+            """{"format":{}}""",
+            """{"format":[1]}""",
+        )
+        notBackups.forEach { text ->
             val error = assertFailsWith<BackupException>(text) { BackupCodec.decode(text) }
             assertEquals(BackupError.Unreadable, error.error)
         }

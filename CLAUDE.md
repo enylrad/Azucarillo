@@ -188,7 +188,8 @@ a reinstall.
   scanning it.
 - **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
   child's, so home, control and settings hide every action that changes it, and the child's meal
-  reminders don't ring there. Unlinking deletes the mirror.
+  reminders don't ring there. Unlinking deletes the mirror, and so does starting a parent's phone
+  that follows no family (restored from a backup, which never carries the family key).
 - **A parent's phone warns about a missed injection** (`MealReminders`, Settings → Alerts): an
   alarm at each of the child's meal times plus the parent's wait (30, 60 or 90 minutes) fetches
   the latest data, then notifies if that meal still has no injection. It runs on the parent's
@@ -338,10 +339,11 @@ here, ask the owner before inventing one.
 - **Modern, typed APIs:** `kotlin.time.Duration` instead of millisecond `Long` overloads, KTX
   helpers (`toDrawable()`), lambda `Modifier.offset {}` for animated values, the SplashScreen API.
 - **Warnings are fixed, not silenced.** Lint, ktlint and compiler warnings get fixed; no unused
-  imports, parameters or code are left behind. ktlint misses imports of extension properties such
-  as `androidx.compose.ui.unit.dp`, so check imports by hand before committing. An error only the
-  IDE shows (Android Studio's bundled Kotlin older than the project's) is explained, not hidden
-  with `@OptIn`.
+  imports, parameters or code are left behind. ktlint's `no-unused-imports` (turned on in
+  `.editorconfig`) only matches names: an import whose name also appears elsewhere, such as a
+  named argument (`size = ...`), slips past it. Run Android Studio's Optimize Imports on the
+  changed files before committing. An error only the IDE shows (Android Studio's bundled Kotlin
+  older than the project's) is explained, not hidden with `@OptIn`.
 - **When something is fixed, sweep the whole project** for the same pattern before calling it
   done.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:
@@ -383,6 +385,18 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
   `app/build/outputs/apk/release/app-release.apk`.
 - **Smoke test without publishing:** `scripts\publish-release.ps1 -SmokeTestOnly`.
 - A debug build can't be installed over a release build (different signatures): uninstall first.
+
+**Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
+when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck` and `assembleDebug`. Turn
+them on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+While the repository is private the hooks are the only gate. If it goes public, add a GitHub
+Actions workflow that runs the same checks on every pull request, plus a ruleset on `develop` and
+`master` that requires it and blocks direct pushes.
 
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match

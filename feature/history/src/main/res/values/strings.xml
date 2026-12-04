@@ -19,8 +19,6 @@
         <item quantity="other">Used %1$d times in this period</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
-    <string name="control_today">Today</string>
-    <string name="control_yesterday">Yesterday</string>
     <string name="control_body_description">Body map with the injections of the period. Tap a point to see when it was used.</string>
     <string name="control_edit">Fix or delete</string>
     <string name="control_tab_map">Map</string>

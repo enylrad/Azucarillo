@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,7 +25,6 @@ import kotlin.time.times
 
 /** Shared motion timings, so the whole app moves with one rhythm. */
 object AzMotion {
-    const val FAST = 160
     const val MEDIUM = 300
     const val SLOW = 450
 
@@ -84,6 +84,20 @@ fun Modifier.azEntrance(index: Int = 0): Modifier = composed {
         translationY = offset.value * distance
     }
 }
+
+/**
+ * [value] while [showing], and the last value shown once it stops: content animating out keeps its
+ * text instead of going blank half-way through the exit.
+ */
+@Composable
+internal fun <T> rememberWhileShowing(value: T, showing: Boolean): T {
+    val last = remember { ShownValue(value) }
+    if (showing) last.value = value
+    return last.value
+}
+
+/** Plain holder for [rememberWhileShowing]: only read while composing, so it needn't be state. */
+private class ShownValue<T>(var value: T)
 
 /** How far below its place an item starts its entrance. */
 private val EntranceDistance = 24.dp

@@ -15,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -85,9 +86,11 @@ internal class ControlViewModel @Inject constructor(
         MonthHistory(month, list, firstDay)
     }
 
+    // Moves on at midnight while the screen stays open, so the period and the colors stay current.
+    private val today = repository.clockByMinute.map { (day, _) -> day }.distinctUntilChanged()
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val injections = period.flatMapLatest { period ->
-        val today = repository.today()
+    private val injections = combine(period, today, ::Pair).flatMapLatest { (period, today) ->
         repository.injectionsSince(today.minusDays(period.days - 1)).map { today to it }
     }
 

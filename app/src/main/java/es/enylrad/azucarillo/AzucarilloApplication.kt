@@ -20,9 +20,7 @@ class AzucarilloApplication : Application() {
         super.onCreate()
         // Alarms don't survive an app update or a force stop; scheduling again is idempotent.
         reminders.start()
-        // Copies the data to the folder the family chose, if any, after each change.
         autoBackup.start()
-        // Shares the data with the parents' phones, or follows the child's, once paired.
         sync.start()
     }
 }

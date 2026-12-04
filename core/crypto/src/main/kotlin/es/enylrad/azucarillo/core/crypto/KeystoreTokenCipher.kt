@@ -35,5 +35,4 @@ private fun keystoreKey(): SecretKey = synchronized(keyLock) {
         .generateKey()
 }
 
-/** AES-256. */
 private const val KEY_SIZE_BITS = 256

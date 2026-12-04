@@ -1,8 +1,6 @@
 package es.enylrad.azucarillo.feature.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Settings
@@ -54,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.BodyMap
+import es.enylrad.azucarillo.core.bodymap.MealChip
 import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
@@ -77,6 +75,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -209,7 +208,7 @@ private fun Header(
                             Icons.Rounded.LocalFireDepartment,
                             contentDescription = null,
                             tint = AzucarilloTheme.accent.main,
-                            size = StreakIconSize,
+                            size = AzIconSize.xSmall,
                         )
                         AzText(
                             pluralStringResource(R.plurals.home_streak, state.streak, state.streak),
@@ -248,69 +247,20 @@ private fun Header(
  */
 @Composable
 private fun MealPicker(selected: Meal, done: Set<Meal>, onSelect: ((Meal) -> Unit)?, modifier: Modifier = Modifier) {
-    val colors = AzucarilloTheme.colors
-    val accent = AzucarilloTheme.accent
-    val gold = accentColors(AzAccent.Gold, colors.isDark)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.xSmall)) {
         AzText(
             stringResource(R.string.home_today),
             style = AzucarilloTheme.typography.caption,
-            color = colors.textMuted,
+            color = AzucarilloTheme.colors.textMuted,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Meal.entries.forEach { meal ->
-                val isSelected = meal == selected
-                val isDone = meal in done
-                val glowRadius = if (isSelected) MealGlowRadius else 0.dp
-                val interaction = remember { MutableInteractionSource() }
-                val selectable = if (onSelect == null) {
-                    Modifier
-                } else {
-                    Modifier
-                        .pressScale(interaction, AzMotion.PRESS_CHIP)
-                        .clickable(interaction, indication = null, role = Role.RadioButton) { onSelect(meal) }
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .width(MealChipWidth)
-                        .then(selectable),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(MealCircleSize)
-                            .glow(CircleShape, accent.glow.copy(alpha = MEAL_GLOW_ALPHA), glowRadius)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    isDone -> gold.main
-                                    isSelected -> accent.main
-                                    else -> colors.glassStrong
-                                },
-                            )
-                            .border(
-                                if (isSelected) SelectedMealBorder else AzStroke.thin,
-                                if (isSelected) accent.main else colors.glassBorder,
-                                CircleShape,
-                            ),
-                    ) {
-                        AzIcon(
-                            imageVector = if (isDone) Icons.Rounded.Check else meal.icon,
-                            contentDescription = null,
-                            tint = if (isDone || isSelected) colors.onAccent else colors.textPrimary,
-                            size = MealIconSize,
-                        )
-                    }
-                    Spacer(Modifier.height(AzSpacing.xxSmall))
-                    AzText(
-                        stringResource(meal.nameRes),
-                        style = AzucarilloTheme.typography.caption.copy(fontSize = MealLabelSize, letterSpacing = 0.sp),
-                        color = if (isSelected) accent.main else colors.textSecondary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                }
+                MealChip(
+                    meal,
+                    selected = meal == selected,
+                    onClick = onSelect?.let { { it(meal) } },
+                    done = meal in done,
+                )
             }
         }
     }
@@ -357,7 +307,7 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
                         zone.icon,
                         contentDescription = null,
                         tint = if (isSelected) colors.onAccent else accent.main,
-                        size = ZoneIconSize,
+                        size = AzIconSize.large,
                     )
                     AzText(
                         stringResource(zone.nameRes),
@@ -377,8 +327,7 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
         AnimatedContent(
             targetState = state.zone to state.nextSite,
             transitionSpec = {
-                val bounce = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy)
-                val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = bounce)
+                val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = AzMotion.bouncy())
                 (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
                     .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
             },
@@ -448,7 +397,6 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
                 contentDescription = stringResource(R.string.home_body_description),
             )
         }
-        // The template, as wide as the card.
         SiteTemplate(
             zone = site.zone,
             side = site.side,
@@ -505,20 +453,9 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
 }
 
 private val HeaderMascotSize = 52.dp
-private val StreakIconSize = 20.dp
 private val TopButtonSize = 32.dp
 
-/** The meal chips: room for a two-line name under a round icon, the selected one ringed. */
-private val MealChipWidth = 62.dp
-private val MealCircleSize = 46.dp
-private val MealIconSize = 24.dp
-private val MealLabelSize = 11.sp
-private val SelectedMealBorder = 3.dp
-private const val MEAL_GLOW_ALPHA = 0.5f
-private val MealGlowRadius = 14.dp
-
-/** The zone tiles, each in its own accent. */
-private val ZoneIconSize = 28.dp
+/** The zone tiles' glow and edge, in each tile's accent. */
 private const val ZONE_GLOW_ALPHA = 0.55f
 private val ZoneGlowRadius = 20.dp
 private const val ZONE_EDGE_ALPHA = 0.35f

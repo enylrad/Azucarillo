@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "es.enylrad.azucarillo.core.designsystem"
 }
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+}

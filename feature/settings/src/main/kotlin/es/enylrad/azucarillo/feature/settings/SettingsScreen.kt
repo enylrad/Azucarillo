@@ -1,13 +1,9 @@
 package es.enylrad.azucarillo.feature.settings
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +29,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,11 +56,13 @@ import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
 import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
 import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
+import kotlin.time.Duration
 
 @Composable
 internal fun SettingsScreen(
@@ -78,25 +75,11 @@ internal fun SettingsScreen(
     val parentMode by viewModel.parentMode.collectAsStateWithLifecycle()
     val parentAlerts by viewModel.parentAlerts.collectAsStateWithLifecycle()
     val parent = parentMode ?: return
-    val context = LocalContext.current
     // Turning reminders or alerts on asks for the system permission (Android 13+); refusing leaves
     // them off.
-    val notificationPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (parent) viewModel.onParentAlertsChange(granted) else viewModel.onRemindersChange(granted)
-    }
+    val notificationPermission = rememberNotificationPermission()
     val withPermission: (Boolean, (Boolean) -> Unit) -> Unit = { enabled, apply ->
-        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        if (enabled && needsPermission) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            apply(enabled)
-        }
+        if (enabled) notificationPermission.request(apply) else apply(false)
     }
     SettingsContent(
         parent = parent,
@@ -125,14 +108,13 @@ private fun SettingsContent(
     onRemindersChange: (Boolean) -> Unit,
     parentAlerts: ParentAlerts,
     onParentAlertsChange: (Boolean) -> Unit,
-    onParentAlertMarginChange: (Int) -> Unit,
+    onParentAlertMarginChange: (Duration) -> Unit,
     onMealReminderChange: (Meal, Boolean) -> Unit,
     onMealTimeChange: (Meal, LocalTime) -> Unit,
     onOpenSites: () -> Unit,
     onBack: () -> Unit,
 ) {
     AppAccent(AzAccent.Brand)
-    val context = LocalContext.current
     // Read through the configuration so the row updates when the language changes.
     val language = LocalConfiguration.current.locales[0].let { it.getDisplayLanguage(it) }
         .replaceFirstChar { it.titlecase() }
@@ -177,7 +159,7 @@ private fun SettingsContent(
                         MealRow(
                             meal = meal,
                             time = mealPlan.timeOf(meal),
-                            enabled = mealPlan.reminders[meal] ?: true,
+                            enabled = mealPlan.reminderOf(meal),
                             onEnabledChange = { onMealReminderChange(meal, it) },
                             onEditTime = { editingMeal = meal },
                         )
@@ -187,13 +169,13 @@ private fun SettingsContent(
         }
 
         Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(4))
-        General(versionName, language, Modifier.azEntrance(6))
+        General(versionName, language, Modifier.azEntrance(5))
 
-        SharingSettingsSection(Modifier.azEntrance(8))
+        SharingSettingsSection(Modifier.azEntrance(6))
 
-        BackupSettingsSection(Modifier.azEntrance(9))
+        BackupSettingsSection(Modifier.azEntrance(7))
 
-        UpdateSettingsSection(Modifier.azEntrance(10))
+        UpdateSettingsSection(Modifier.azEntrance(8))
     }
     editingMeal?.let { meal ->
         TimeDialog(
@@ -213,7 +195,7 @@ private fun SettingsContent(
 private fun ParentAlertsSection(
     alerts: ParentAlerts,
     onAlertsChange: (Boolean) -> Unit,
-    onMarginChange: (Int) -> Unit,
+    onMarginChange: (Duration) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
@@ -241,9 +223,9 @@ private fun ParentAlertsSection(
                     Spacer(Modifier.height(AzSpacing.large))
                     AzSegmented(
                         options = ParentAlerts.MARGINS,
-                        selected = alerts.marginMinutes,
+                        selected = alerts.margin,
                         onSelect = onMarginChange,
-                        label = { stringResource(marginLabel(it)) },
+                        label = { marginLabel(it) },
                     )
                 }
             }
@@ -251,10 +233,14 @@ private fun ParentAlertsSection(
     }
 }
 
-private fun marginLabel(minutes: Int): Int = when (minutes) {
-    30 -> R.string.settings_parent_alerts_30
-    90 -> R.string.settings_parent_alerts_90
-    else -> R.string.settings_parent_alerts_60
+/** "30 min", "1 h" or "1 h 30". */
+@Composable
+private fun marginLabel(margin: Duration): String = margin.toComponents { hours, minutes, _, _ ->
+    when {
+        hours == 0L -> stringResource(R.string.settings_parent_alerts_minutes, minutes)
+        minutes == 0 -> stringResource(R.string.settings_parent_alerts_hours, hours)
+        else -> stringResource(R.string.settings_parent_alerts_hours_minutes, hours, minutes)
+    }
 }
 
 @Composable
@@ -318,7 +304,7 @@ private fun MealRow(
     ) {
         AzListRow(
             title = stringResource(meal.nameRes),
-            subtitle = stringResource(R.string.settings_meal_time, time.format(TIME)),
+            subtitle = stringResource(R.string.settings_meal_time, timeLabel(time)),
             icon = meal.icon,
             onClick = onEditTime,
             trailing = {},
@@ -338,7 +324,6 @@ private fun MealRow(
     }
 }
 
-/** Hour and minute steppers: simpler for a child than a clock face, and fully in the app's style. */
 @Composable
 private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
     var time by rememberSaveable { mutableStateOf(initial) }
@@ -380,5 +365,3 @@ private fun Context.openAppLanguageSettings() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")

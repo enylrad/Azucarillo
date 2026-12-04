@@ -12,6 +12,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.backup.model.BackupFiles
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -58,15 +61,19 @@ class AutoBackup @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
 
-    val state: Flow<AutoBackupState> = dataStore.data.map { prefs ->
-        val folder = prefs[FOLDER]?.let(Uri::parse)
-        AutoBackupState(
-            folder = folder,
-            folderName = folder?.let { runCatching { DocumentFile.fromTreeUri(context, it)?.name }.getOrNull() },
-            lastBackup = prefs[LAST]?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
-            failed = prefs[FAILED] ?: false,
-        )
-    }.distinctUntilChanged()
+    val state: Flow<AutoBackupState> = dataStore.data
+        .map { prefs ->
+            val folder = prefs[FOLDER]?.let(Uri::parse)
+            AutoBackupState(
+                folder = folder,
+                folderName = folder?.let { runCatching { DocumentFile.fromTreeUri(context, it)?.name }.getOrNull() },
+                lastBackup = prefs[LAST]?.toStoredDateTime(),
+                failed = prefs[FAILED] ?: false,
+            )
+        }
+        .distinctUntilChanged()
+        // Naming the folder asks its document provider: never on the main thread.
+        .flowOn(Dispatchers.IO)
 
     /** Starts backing up after each change; called once from the Application. */
     @OptIn(FlowPreview::class)
@@ -107,7 +114,7 @@ class AutoBackup @Inject constructor(
         val ok = runCatching { writeDaily(folder) }.isSuccess
         dataStore.edit {
             it[FAILED] = !ok
-            if (ok) it[LAST] = LocalDateTime.now().withNano(0).toString()
+            if (ok) it[LAST] = LocalDateTime.now().toStoredText()
         }
         ok
     }
@@ -117,7 +124,7 @@ class AutoBackup @Inject constructor(
         check(dir != null && dir.canWrite()) { "No access to $folder" }
         val name = BackupFiles.dailyName(LocalDate.now())
         val file = dir.findFile(name)
-            ?: dir.createFile(MIME, name.removeSuffix(".json"))
+            ?: dir.createFile(BackupFiles.MIME, name.removeSuffix(BackupFiles.EXTENSION))
             ?: error("Can't create $name")
         repository.write(repository.create(), file.uri)
         val files = dir.listFiles()
@@ -134,7 +141,6 @@ class AutoBackup @Inject constructor(
     companion object {
         /** Holds a folder permission that doesn't survive a reinstall: kept out of Android backups. */
         const val FILE_NAME = "backup"
-        private const val MIME = "application/json"
         private val DEBOUNCE = 2.seconds
         private val FOLDER = stringPreferencesKey("folder")
         private val LAST = stringPreferencesKey("last_backup")

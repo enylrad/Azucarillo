@@ -57,21 +57,19 @@ fun AzCard(
     } else {
         Modifier
     }
-    val shadow = Color.Black.copy(alpha = if (colors.isDark) DARK_SHADOW_ALPHA else LIGHT_SHADOW_ALPHA)
-    val sheen = Color.White.copy(alpha = if (colors.isDark) DARK_SHEEN_ALPHA else LIGHT_SHEEN_ALPHA)
     Column(
         modifier = modifier
             .then(clickable)
             .glow(
                 shape = shape,
-                color = if (glow) accent.glow.copy(alpha = GLOW_ALPHA) else shadow,
+                color = if (glow) accent.glow.copy(alpha = GLOW_ALPHA) else colors.cardShadow,
                 radius = if (glow) GlowRadius else ShadowRadius,
                 offsetY = if (glow) GlowOffset else ShadowOffset,
             )
             .clip(shape)
             .then(if (opaque) Modifier.background(colors.backgroundTop) else Modifier)
             .background(colors.glass)
-            .background(Brush.verticalGradient(listOf(sheen, Color.Transparent)))
+            .background(Brush.verticalGradient(listOf(colors.cardSheen, Color.Transparent)))
             .border(AzStroke.thin, edge, shape)
             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .padding(contentPadding),
@@ -83,15 +81,9 @@ fun AzCard(
 private const val GLOW_EDGE_ALPHA = 0.55f
 private const val FADED_EDGE_ALPHA = 0.05f
 
-/** A plain card casts a soft shadow, darker on the dark theme where it has to show at all. */
-private const val DARK_SHADOW_ALPHA = 0.3f
-private const val LIGHT_SHADOW_ALPHA = 0.06f
+/** How far a plain card's shadow spreads and drops. */
 private val ShadowRadius = 18.dp
 private val ShadowOffset = 4.dp
-
-/** Light catching the top of the glass. */
-private const val DARK_SHEEN_ALPHA = 0.05f
-private const val LIGHT_SHEEN_ALPHA = 0.25f
 
 /** The halo of the one card that matters most on a screen. */
 private const val GLOW_ALPHA = 0.45f

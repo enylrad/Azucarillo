@@ -9,7 +9,8 @@ import java.util.Base64
  */
 class PairingCode(val familyId: String, val joinSecret: String, val key: ByteArray) {
 
-    fun toUri(): String = "$PREFIX?v=$VERSION&f=$familyId&s=$joinSecret&k=${encode(key)}"
+    fun toUri(): String =
+        "$PREFIX?$PARAM_VERSION=$VERSION&$PARAM_FAMILY=$familyId&$PARAM_SECRET=$joinSecret&$PARAM_KEY=${encode(key)}"
 
     override fun equals(other: Any?): Boolean = other is PairingCode &&
         familyId == other.familyId && joinSecret == other.joinSecret && key.contentEquals(other.key)
@@ -22,8 +23,17 @@ class PairingCode(val familyId: String, val joinSecret: String, val key: ByteArr
     companion object {
         private const val PREFIX = "azucarillo://pair"
         private const val VERSION = "1"
+
+        /** The code's parameters, one letter each to keep the QR small. */
+        private const val PARAM_VERSION = "v"
+        private const val PARAM_FAMILY = "f"
+        private const val PARAM_SECRET = "s"
+        private const val PARAM_KEY = "k"
+
         private const val ID_BYTES = 16
-        private val ID = Regex("[A-Za-z0-9_-]{22}")
+
+        /** An id as [encode] writes [ID_BYTES] random bytes: URL-safe Base64, without padding. */
+        private val ID = Regex("[A-Za-z0-9_-]{${encode(ByteArray(ID_BYTES)).length}}")
 
         fun create(): PairingCode = PairingCode(
             familyId = encode(FamilyCrypto.randomBytes(ID_BYTES)),
@@ -39,10 +49,10 @@ class PairingCode(val familyId: String, val joinSecret: String, val key: ByteArr
                 val parts = pair.split('=', limit = 2)
                 if (parts.size == 2) parts[0] to parts[1] else null
             }.toMap()
-            if (params["v"] != VERSION) return null
-            val familyId = params["f"]?.takeIf(ID::matches) ?: return null
-            val joinSecret = params["s"]?.takeIf(ID::matches) ?: return null
-            val key = params["k"]?.let(::decode)?.takeIf { it.size == FamilyCrypto.KEY_BYTES } ?: return null
+            if (params[PARAM_VERSION] != VERSION) return null
+            val familyId = params[PARAM_FAMILY]?.takeIf(ID::matches) ?: return null
+            val joinSecret = params[PARAM_SECRET]?.takeIf(ID::matches) ?: return null
+            val key = params[PARAM_KEY]?.let(::decode)?.takeIf { it.size == FamilyCrypto.KEY_BYTES } ?: return null
             return PairingCode(familyId, joinSecret, key)
         }
 

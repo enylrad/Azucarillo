@@ -1,8 +1,6 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -17,15 +15,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import kotlinx.coroutines.delay
@@ -48,10 +44,8 @@ fun BoxScope.AzToastHost(
     onAction: () -> Unit = {},
     bottomOffset: Dp = 0.dp,
 ) {
-    var lastAction by remember { mutableStateOf(actionLabel) }
-    if (message != null) lastAction = actionLabel
-    var lastMessage by remember { mutableStateOf(message) }
-    if (message != null) lastMessage = message
+    val lastAction = rememberWhileShowing(actionLabel, showing = message != null)
+    val lastMessage = rememberWhileShowing(message, showing = message != null)
     LaunchedEffect(message) {
         if (message != null) {
             delay(duration)
@@ -66,7 +60,7 @@ fun BoxScope.AzToastHost(
             // A bottom bar already accounts for the navigation bar in its height.
             .then(if (bottomOffset > 0.dp) Modifier else Modifier.navigationBarsPadding())
             .padding(start = AzSpacing.large, end = AzSpacing.large, top = AzSpacing.large, bottom = bottomPadding),
-        enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it } + fadeIn(),
+        enter = slideInVertically(AzMotion.bouncy()) { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {
         AzCard(

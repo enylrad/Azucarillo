@@ -1,13 +1,6 @@
 package es.enylrad.azucarillo.core.bodymap
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,14 +14,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Side
@@ -62,29 +53,12 @@ fun BodyMap(
     val leftLabel = stringResource(R.string.bodymap_left_short)
     val rightLabel = stringResource(R.string.bodymap_right_short)
     val labelColor = colors.textSecondary
-    val pulse by rememberInfiniteTransition(label = "bodyPulse").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
-        label = "pulse",
-    )
-    val tapModifier = if (onSiteClick == null) {
-        Modifier
-    } else {
-        Modifier.pointerInput(Unit) {
-            detectTapGestures { tap ->
-                val mapper = Mapper(BODY_BOUNDS, Size(size.width.toFloat(), size.height.toFloat()))
-                Site.ALL.minByOrNull { (mapper.toPx(bodyPosition(it)) - tap).getDistance() }
-                    ?.takeIf { (mapper.toPx(bodyPosition(it)) - tap).getDistance() < mapper.scale * 0.5f }
-                    ?.let(onSiteClick)
-            }
-        }
-    }
+    val pulse by rememberSitePulse()
     Canvas(
         modifier = modifier
             .aspectRatio(BODY_BOUNDS.width / BODY_BOUNDS.height)
-            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
-            .then(tapModifier),
+            .contentDescription(contentDescription)
+            .siteTaps(Site.ALL, BODY_BOUNDS, TAP_REACH, ::bodyPosition, onSiteClick),
     ) {
         val mapper = Mapper(BODY_BOUNDS, size)
         drawSilhouette(mapper, colors.body, colors.bodyOutline)
@@ -95,48 +69,33 @@ fun BodyMap(
                 val active = highlight != null && highlight.zone == zone && highlight.side == side
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
                 val rect = Rect(mapper.toPx(area.topLeft), mapper.toPx(area.bottomRight))
-                drawRoundRect(
-                    color = accent.main.copy(alpha = if (active) 0.55f + 0.2f * (1f - pulse) else 0.18f),
-                    topLeft = rect.topLeft,
-                    size = rect.size,
-                    cornerRadius = CornerRadius(mapper.scale * 0.6f),
-                )
+                val alpha = if (active) AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse) else AREA_ALPHA
+                val corner = CornerRadius(mapper.scale * AREA_CORNER)
+                drawRoundRect(accent.main.copy(alpha = alpha), rect.topLeft, rect.size, corner)
                 if (active) {
-                    drawRoundRect(
-                        color = accent.main,
-                        topLeft = rect.topLeft,
-                        size = rect.size,
-                        cornerRadius = CornerRadius(mapper.scale * 0.6f),
-                        style = Stroke(width = mapper.scale * 0.12f),
-                    )
+                    val outline = Stroke(width = mapper.scale * AREA_OUTLINE)
+                    drawRoundRect(accent.main, rect.topLeft, rect.size, corner, style = outline)
                 }
             }
         }
         val dotPx = mapper.scale * dotRadius
-        val dotOutline = Stroke(width = mapper.scale * 0.04f)
+        val dotOutline = Stroke(width = mapper.scale * DOT_OUTLINE)
         dots.forEach { (site, color) ->
-            val center = mapper.toPx(bodyPosition(site))
-            drawCircle(color, radius = dotPx, center = center)
-            drawCircle(colors.bodyOutline, radius = dotPx, center = center, style = dotOutline)
+            drawOutlinedCircle(color, colors.bodyOutline, dotPx, mapper.toPx(bodyPosition(site)), dotOutline)
         }
         if (highlight != null) {
             val center = mapper.toPx(bodyPosition(highlight))
             val accent = accentColors(highlight.zone.accent, dark)
-            val radius = mapper.scale * 0.32f
-            drawCircle(
-                color = accent.glow.copy(alpha = (1f - pulse) * 0.7f),
-                radius = radius * (1f + pulse * 1.6f),
-                center = center,
-                style = Stroke(width = radius * 0.35f),
-            )
-            drawCircle(Color.White, radius = radius * 1.15f, center = center)
+            val radius = mapper.scale * HIGHLIGHT_RADIUS
+            drawPulseRing(HighlightRing, accent.glow, radius, center, spread = pulse)
+            drawCircle(colors.siteHalo, radius = radius * HIGHLIGHT_HALO, center = center)
             drawCircle(accent.main, radius = radius, center = center)
         }
         // Too small to read when the body is tiny; the screen then names the side itself.
         if (!showLabels) return@Canvas
         val labelStyle = TextStyle(
             color = labelColor,
-            fontSize = (mapper.scale * 0.75f).toSp(),
+            fontSize = (mapper.scale * LABEL_SIZE).toSp(),
             fontWeight = FontWeight.Black,
         )
         val left = measurer.measure(leftLabel, labelStyle)
@@ -148,6 +107,34 @@ fun BodyMap(
 
 /** The body drawing's own units: 10 wide, 22 tall. */
 private val BODY_BOUNDS = Rect(0f, 0f, 10f, 22f)
+
+/**
+ * Where each zone's template goes: faint on every zone; the highlighted side brighter, and
+ * brighter still at the start of each beat.
+ */
+private const val AREA_ALPHA = 0.18f
+private const val AREA_ACTIVE_ALPHA = 0.55f
+private const val AREA_PULSE_ALPHA = 0.2f
+
+/** The template areas' corners and the highlighted one's outline, in body units. */
+private const val AREA_CORNER = 0.6f
+private const val AREA_OUTLINE = 0.12f
+
+/** The LEFT/RIGHT labels' size, in body units. */
+private const val LABEL_SIZE = 0.75f
+
+/** How far from a site, in body units, a tap still counts as touching it. */
+private const val TAP_REACH = 0.5f
+
+/** Outline of the control map's dots, in body units. */
+private const val DOT_OUTLINE = 0.04f
+
+/** The highlighted site, in body units, and the halo around it, as a multiple of its radius. */
+private const val HIGHLIGHT_RADIUS = 0.32f
+private const val HIGHLIGHT_HALO = 1.15f
+
+/** One wide ring that spreads far, readable even when the whole body is small. */
+private val HighlightRing = PulseRing(startAlpha = 0.7f, growth = 1.6f, width = 0.35f)
 
 /** Mirrors an x coordinate from the left half of the body to the right one. */
 private fun mirror(x: Float) = BODY_BOUNDS.width - x
@@ -207,8 +194,7 @@ private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color
     // Hands and feet.
     for (side in bothSides) {
         val hand = mapper.toPx(Offset(side(1.15f), 11.6f))
-        drawCircle(fill, radius = unit * 0.75f, center = hand)
-        drawCircle(outline, radius = unit * 0.75f, center = hand, style = stroke)
+        drawOutlinedCircle(fill, outline, radius = unit * 0.75f, center = hand, stroke)
         val foot = mapper.toPx(Offset(side(3.8f) - 0.9f, 20.4f))
         val footSize = Size(unit * 1.8f, unit * 0.9f)
         drawOval(fill, topLeft = foot, size = footSize)
@@ -217,8 +203,7 @@ private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color
     // Neck and head.
     drawRoundRect(fill, mapper.toPx(Offset(4.4f, 2.4f)), Size(unit * 1.2f, unit * 1.2f), CornerRadius(unit * 0.3f))
     val head = mapper.toPx(Offset(5f, 1.65f))
-    drawCircle(fill, radius = unit * 1.45f, center = head)
-    drawCircle(outline, radius = unit * 1.45f, center = head, style = stroke)
+    drawOutlinedCircle(fill, outline, radius = unit * 1.45f, center = head, stroke)
     // Navel and the line between the legs.
     drawCircle(outline, radius = unit * 0.16f, center = mapper.toPx(Offset(5f, 8.1f)))
     val crotch = Path().apply {

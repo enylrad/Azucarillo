@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,10 +50,11 @@ class UpdaterStore internal constructor(
         dataStore.edit { if (token.isBlank()) it.remove(TOKEN) else it[TOKEN] = cipher.seal(token.trim()) }
     }
 
-    suspend fun getCheckedAt(): Long = dataStore.data.first()[CHECKED_AT] ?: 0L
+    /** When the updater last read the latest release, or null if it never has. */
+    suspend fun getCheckedAt(): Instant? = dataStore.data.first()[CHECKED_AT]?.let(Instant::ofEpochMilli)
 
-    suspend fun setCheckedAt(millis: Long) {
-        dataStore.edit { it[CHECKED_AT] = millis }
+    suspend fun setCheckedAt(time: Instant) {
+        dataStore.edit { it[CHECKED_AT] = time.toEpochMilli() }
     }
 
     /** The version the user postponed with "Later"; automatic checks won't prompt for it again. */

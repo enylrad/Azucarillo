@@ -2,10 +2,6 @@ package es.enylrad.azucarillo.feature.history
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,10 +55,12 @@ import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -74,10 +72,11 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import es.enylrad.azucarillo.core.ui.text.dayLabel
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
@@ -123,7 +122,7 @@ private fun ControlContent(
         )
         AnimatedContent(
             targetState = state.tab,
-            transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+            transitionSpec = { azCrossfade() },
             label = "controlTab",
         ) { tab ->
             Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
@@ -164,7 +163,7 @@ private fun MapTab(
                 modifier = Modifier.width(BodyMapWidth),
                 highlight = state.selected,
                 dots = Site.ALL.associateWith { marks(it).fill },
-                dotRadius = 0.22f,
+                dotRadius = SITE_DOT_RADIUS,
                 onSiteClick = onSiteClick,
                 contentDescription = stringResource(R.string.control_body_description),
             )
@@ -195,7 +194,7 @@ private fun HistoryTab(
     MonthPicker(state, onPreviousMonth, onNextMonth, Modifier.azEntrance(1))
     AnimatedContent(
         targetState = state.month to state.byDay,
-        transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+        transitionSpec = { azCrossfade() },
         contentKey = { it.first },
         label = "historyMonth",
     ) { (_, days) ->
@@ -267,7 +266,7 @@ private fun recencyMarks(state: ControlUiState): (Site) -> SiteMark {
 private fun ZoneCount(zone: Zone, count: Int) {
     val accent = accentColors(zone.accent, AzucarilloTheme.colors.isDark)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
-        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = ZoneIconSize)
+        AzIcon(zone.icon, contentDescription = null, tint = accent.main, size = AzIconSize.small)
         AzText(
             stringResource(zone.nameRes),
             style = AzucarilloTheme.typography.bodySmall,
@@ -321,7 +320,7 @@ private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, 
                         stringResource(
                             R.string.control_site_row,
                             dayLabel(injection.day, state.today),
-                            injection.at.format(TIME),
+                            timeLabel(injection.at),
                             stringResource(injection.meal.nameRes),
                         ),
                         style = AzucarilloTheme.typography.bodySmall,
@@ -391,7 +390,7 @@ private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection
         injections.forEach { injection ->
             val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
             EditableRow(onClick = onEdit?.let { { it(injection) } }) {
-                AzText(injection.at.format(TIME), style = AzucarilloTheme.typography.numeric, color = accent.main)
+                AzText(timeLabel(injection.at), style = AzucarilloTheme.typography.numeric, color = accent.main)
                 Column(Modifier.weight(1f)) {
                     AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
                     AzText(
@@ -436,20 +435,12 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
                 Icons.Rounded.Edit,
                 contentDescription = null,
                 tint = AzucarilloTheme.colors.textMuted,
-                size = EditIconSize,
+                size = AzIconSize.xxSmall,
             )
         }
     }
 }
 
-@Composable
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> stringResource(R.string.control_today)
-    today.minusDays(1) -> stringResource(R.string.control_yesterday)
-    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-}
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private const val MAX_SITE_ROWS = 8
 
 private val ControlTab.labelRes: Int
@@ -474,7 +465,8 @@ private val Recency.labelRes: Int
     }
 
 private val BodyMapWidth = 150.dp
-private val ZoneIconSize = 22.dp
+
+/** The recency dots, in body units: a little bigger than BodyMap's default, so their colors read. */
+private const val SITE_DOT_RADIUS = 0.22f
 private val LegendDotSize = 12.dp
 private val LimbTemplateHeight = 200.dp
-private val EditIconSize = 18.dp

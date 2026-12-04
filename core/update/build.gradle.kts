@@ -9,8 +9,8 @@ android {
 }
 
 dependencies {
-    api(project(":core:common"))
-    implementation(project(":core:crypto"))
+    api(projects.core.common)
+    implementation(projects.core.crypto)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)

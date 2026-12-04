@@ -15,6 +15,4 @@
     <string name="editor_delete_title">Esborrar esta punxada?</string>
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. No es pot desfer.</string>
     <string name="editor_delete_confirm">Esborrar</string>
-    <string name="editor_today">Hui</string>
-    <string name="editor_yesterday">Ahir</string>
 </resources>

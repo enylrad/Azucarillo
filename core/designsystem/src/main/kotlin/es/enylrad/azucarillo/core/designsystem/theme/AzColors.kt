@@ -1,6 +1,7 @@
 package es.enylrad.azucarillo.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /** Base palette of a theme. Accents live in [AzAccent], since they follow the chosen body zone. */
@@ -32,6 +33,21 @@ data class AzColors(
     val mascotShade: Color,
     /** The mascot's eyes and mouth. Its body is white in both themes, so this ink is too. */
     val mascotInk: Color,
+    /** The glint in the mascot's eyes. */
+    val mascotShine: Color,
+    /** The mascot's shadow on the floor. */
+    val mascotShadow: Color,
+    /** A plain card's soft shadow, darker on the dark theme where it has to show at all. */
+    val cardShadow: Color,
+    /** Light catching the top of a card's glass. */
+    val cardSheen: Color,
+    /** The halo that sets the highlighted point apart from its zone on the body. */
+    val siteHalo: Color,
+    /** The faint light rim around every point of a template. */
+    val siteRim: Color,
+    /** A QR code's light and dark modules: black on white in both themes, so any camera reads it. */
+    val qrLight: Color,
+    val qrDark: Color,
 )
 
 internal val DarkColors = AzColors(
@@ -39,19 +55,27 @@ internal val DarkColors = AzColors(
     backgroundTop = AzPalette.Night850,
     backgroundBottom = AzPalette.Night950,
     backgroundGlow = AzPalette.Violet700,
-    glass = Color.White.copy(alpha = 0.10f),
-    glassStrong = Color.White.copy(alpha = 0.15f),
-    glassBorder = Color.White.copy(alpha = 0.20f),
-    textPrimary = Color.White,
+    glass = AzPalette.White.copy(alpha = 0.10f),
+    glassStrong = AzPalette.White.copy(alpha = 0.15f),
+    glassBorder = AzPalette.White.copy(alpha = 0.20f),
+    textPrimary = AzPalette.White,
     textSecondary = AzPalette.Night200,
     textMuted = AzPalette.Night400,
     onAccent = AzPalette.Night900,
-    scrim = Color.Black.copy(alpha = 0.70f),
+    scrim = AzPalette.Black.copy(alpha = 0.70f),
     body = AzPalette.Night700,
     bodyOutline = AzPalette.Night500,
-    mascot = Color.White,
+    mascot = AzPalette.White,
     mascotShade = AzPalette.Night100,
     mascotInk = AzPalette.Plum900,
+    mascotShine = AzPalette.White,
+    mascotShadow = AzPalette.Black.copy(alpha = 0.35f),
+    cardShadow = AzPalette.Black.copy(alpha = 0.3f),
+    cardSheen = AzPalette.White.copy(alpha = 0.05f),
+    siteHalo = AzPalette.White,
+    siteRim = AzPalette.White.copy(alpha = 0.35f),
+    qrLight = AzPalette.White,
+    qrDark = AzPalette.Black,
 )
 
 internal val LightColors = AzColors(
@@ -59,19 +83,27 @@ internal val LightColors = AzColors(
     backgroundTop = AzPalette.Cream,
     backgroundBottom = AzPalette.Blush,
     backgroundGlow = AzPalette.Peach,
-    glass = Color.White.copy(alpha = 0.70f),
-    glassStrong = Color.White.copy(alpha = 0.90f),
-    glassBorder = Color.White.copy(alpha = 0.50f),
+    glass = AzPalette.White.copy(alpha = 0.70f),
+    glassStrong = AzPalette.White.copy(alpha = 0.90f),
+    glassBorder = AzPalette.White.copy(alpha = 0.50f),
     textPrimary = AzPalette.Plum900,
     textSecondary = AzPalette.Plum600,
     textMuted = AzPalette.Plum400,
-    onAccent = Color.White,
+    onAccent = AzPalette.White,
     scrim = AzPalette.Plum900.copy(alpha = 0.40f),
     body = AzPalette.Skin,
     bodyOutline = AzPalette.SkinShade,
-    mascot = Color.White,
+    mascot = AzPalette.White,
     mascotShade = AzPalette.Night50,
     mascotInk = AzPalette.Plum900,
+    mascotShine = AzPalette.White,
+    mascotShadow = AzPalette.Black.copy(alpha = 0.12f),
+    cardShadow = AzPalette.Black.copy(alpha = 0.06f),
+    cardSheen = AzPalette.White.copy(alpha = 0.25f),
+    siteHalo = AzPalette.White,
+    siteRim = AzPalette.White.copy(alpha = 0.35f),
+    qrLight = AzPalette.White,
+    qrDark = AzPalette.Black,
 )
 
 /**
@@ -82,7 +114,10 @@ enum class AzAccent { Brand, Abdomen, Arms, Legs, Gold, Danger }
 
 /** One accent resolved for the current theme: [main] for fills and text, [glow] for halos. */
 @Immutable
-data class AccentColors(val main: Color, val glow: Color)
+data class AccentColors(val main: Color, val glow: Color) {
+    /** The accent's fill, from [main] on the left to [glow] on the right, as on primary buttons. */
+    val gradient: Brush get() = Brush.horizontalGradient(listOf(main, glow))
+}
 
 internal fun AzAccent.colors(dark: Boolean): AccentColors = with(AzPalette) {
     when (this@colors) {

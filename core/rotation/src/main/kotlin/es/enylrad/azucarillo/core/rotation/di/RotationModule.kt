@@ -14,6 +14,8 @@ import es.enylrad.azucarillo.core.rotation.data.InjectionDao
 import es.enylrad.azucarillo.core.rotation.data.InjectionDatabase
 import es.enylrad.azucarillo.core.rotation.data.RotationStore
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Singleton
 
 private val Context.rotationDataStore: DataStore<Preferences> by preferencesDataStore(name = RotationStore.FILE_NAME)
@@ -37,5 +39,17 @@ internal object RotationModule {
 
     /** The device clock and time zone, read on every use so a change of zone takes effect. */
     @Provides
-    fun provideClock(): Clock = Clock.systemDefaultZone()
+    fun provideClock(): Clock = DeviceClock
+}
+
+/**
+ * Like [Clock.systemDefaultZone], but asks for the zone on every read: that one keeps the zone it
+ * was created in, and the repositories that hold this clock live as long as the process.
+ */
+private object DeviceClock : Clock() {
+    override fun getZone(): ZoneId = ZoneId.systemDefault()
+
+    override fun withZone(zone: ZoneId): Clock = system(zone)
+
+    override fun instant(): Instant = Instant.now()
 }

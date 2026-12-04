@@ -5,7 +5,7 @@ import es.enylrad.azucarillo.core.common.version.isNewer
 import es.enylrad.azucarillo.core.update.data.UpdatePlatform
 import es.enylrad.azucarillo.core.update.data.UpdaterStore
 import es.enylrad.azucarillo.core.update.model.AppRelease
-import es.enylrad.azucarillo.core.update.model.UPDATE_CHECK_INTERVAL_MILLIS
+import es.enylrad.azucarillo.core.update.model.UPDATE_CHECK_INTERVAL
 import es.enylrad.azucarillo.core.update.model.UpdateError
 import es.enylrad.azucarillo.core.update.model.UpdateException
 import es.enylrad.azucarillo.core.update.model.UpdateState
@@ -20,9 +20,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.toKotlinDuration
 
 /**
  * Entry point of the in-app updater: checks for a newer release, downloads and installs it.
@@ -51,7 +54,7 @@ class AppUpdates @Inject constructor(
 
     /**
      * A [manual] check (from Settings) always runs and reports errors. The automatic one, on app
-     * start, runs at most every [UPDATE_CHECK_INTERVAL_MILLIS], stays silent without a token and
+     * start, runs at most every [UPDATE_CHECK_INTERVAL], stays silent without a token and
      * doesn't prompt again for a version the user postponed.
      */
     fun check(manual: Boolean) {
@@ -64,8 +67,10 @@ class AppUpdates @Inject constructor(
                     if (manual) _state.value = UpdateState.Failed(UpdateError.NO_TOKEN)
                     return@launch
                 }
-                val now = System.currentTimeMillis()
-                if (!manual && now - store.getCheckedAt() < UPDATE_CHECK_INTERVAL_MILLIS) return@launch
+                val now = Instant.now()
+                val checkedAt = store.getCheckedAt()
+                val sinceLastCheck = checkedAt?.let { Duration.between(it, now).toKotlinDuration() }
+                if (!manual && sinceLastCheck != null && sinceLastCheck < UPDATE_CHECK_INTERVAL) return@launch
                 _state.value = UpdateState.Checking
                 platform.clearDownloads()
                 val next = try {

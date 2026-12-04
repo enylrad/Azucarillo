@@ -1,13 +1,8 @@
 package es.enylrad.azucarillo.feature.pairing.join
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,9 +15,6 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,8 +23,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -50,8 +40,10 @@ import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
 import es.enylrad.azucarillo.feature.pairing.R
 
 /** A parent's phone pairs with the child's by scanning the QR it shows in its Settings. */
@@ -60,26 +52,10 @@ internal fun JoinScreen(onBack: () -> Unit) {
     val viewModel: JoinViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // A parent's phone warns when another phone links (and, later, about missed meals), so it
-    // asks for notifications when linking; linking goes ahead whatever the answer.
-    var afterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        afterPermission?.invoke()
-        afterPermission = null
-    }
-    val withNotifications: (() -> Unit) -> Unit = { action ->
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            afterPermission = action
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            action()
-        }
-    }
+    // A parent's phone warns when another phone links and when a meal goes by without an injection,
+    // so it asks for notifications when linking; linking goes ahead whatever the answer.
+    val notificationPermission = rememberNotificationPermission()
+    val withNotifications: (() -> Unit) -> Unit = { action -> notificationPermission.request { action() } }
     BackHandler(onBack = onBack)
     JoinContent(
         state = state,
@@ -116,7 +92,7 @@ private fun JoinContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Mascot(MascotMood.Cheering, size = MascotSize)
+            Mascot(MascotMood.Cheering)
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
@@ -195,7 +171,7 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
             Icons.Rounded.Lock,
             contentDescription = null,
             tint = AzucarilloTheme.colors.textSecondary,
-            size = LockIconSize,
+            size = AzIconSize.xxSmall,
         )
         AzText(
             stringResource(R.string.pairing_privacy),
@@ -225,6 +201,3 @@ private fun Context.scanQr(onCode: (String) -> Unit, onFailed: () -> Unit) {
 }
 
 private fun Context.isDebuggable(): Boolean = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-
-private val MascotSize = 96.dp
-private val LockIconSize = 18.dp

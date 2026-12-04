@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuses a commit whose Kotlin breaks ktlint: formatting, line length and the unused imports it can
+# see. ktlint matches names, so an import whose name also appears as a named argument slips past:
+# run Android Studio's Optimize Imports too. Skip once with `git commit --no-verify`.
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.kts?$'; then
+    exit 0
+fi
+. "$(dirname "$0")/gradle.sh"
+echo "pre-commit: ktlintCheck"
+started=$(mktemp)
+if ! gradle ktlintCheck --continue; then
+    # Gradle's quiet output hides the findings; ktlint writes them to a report per source set.
+    find . -path '*/build/reports/ktlint/*Check/*.txt' -newer "$started" -size +0 -exec cat {} + >&2
+    rm -f "$started"
+    echo "pre-commit: ktlint failed. Run ./gradlew ktlintFormat, review, and commit again." >&2
+    exit 1
+fi
+rm -f "$started"

@@ -63,7 +63,6 @@ class MainActivity : ComponentActivity() {
                 SystemBarsFor(AzucarilloTheme.colors)
                 // One background for every screen: transitions slide content over it.
                 AzBackground {
-                    // Welcome and pairing first; then the app itself.
                     PairingGate { AzucarilloNavHost() }
                 }
                 UpdateDialogHost()

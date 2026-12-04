@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -109,12 +110,13 @@ fun AzTextField(
                 }
             },
         )
+        val shownError = rememberWhileShowing(error, showing = error != null)
         AnimatedVisibility(
             visible = error != null,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            AzText(error.orEmpty(), style = AzucarilloTheme.typography.bodySmall, color = danger.main)
+            AzText(shownError.orEmpty(), style = AzucarilloTheme.typography.bodySmall, color = danger.main)
         }
     }
 }

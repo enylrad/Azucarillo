@@ -18,7 +18,8 @@ object FamilyCrypto {
     const val KEY_BYTES = 32
     private const val NONCE_BYTES = 12
     private const val TAG_BITS = 128
-    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val ALGORITHM = "AES"
+    private const val TRANSFORMATION = "$ALGORITHM/GCM/NoPadding"
 
     private val random = SecureRandom()
 
@@ -30,7 +31,7 @@ object FamilyCrypto {
         require(key.size == KEY_BYTES) { "Family keys are $KEY_BYTES bytes" }
         val nonce = randomBytes(NONCE_BYTES)
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, ALGORITHM), GCMParameterSpec(TAG_BITS, nonce))
         cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
         return Sealed(nonce, cipher.doFinal(plain))
     }
@@ -41,7 +42,7 @@ object FamilyCrypto {
             null
         } else {
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, sealed.nonce))
+            cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, ALGORITHM), GCMParameterSpec(TAG_BITS, sealed.nonce))
             cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
             cipher.doFinal(sealed.data)
         }

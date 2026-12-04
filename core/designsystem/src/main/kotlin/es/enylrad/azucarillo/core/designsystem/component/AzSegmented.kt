@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -68,7 +67,7 @@ fun <T> AzSegmented(
                 .fillMaxHeight()
                 .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), GlowRadius, offsetY = GlowOffset)
                 .clip(shape)
-                .background(Brush.horizontalGradient(listOf(accent.main, accent.glow))),
+                .background(accent.gradient),
         )
         Row(Modifier.fillMaxWidth()) {
             options.forEach { option ->

@@ -7,14 +7,14 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:backup"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:bodymap"))
-    implementation(project(":core:rotation"))
-    implementation(project(":core:sync"))
+    implementation(projects.core.backup)
+    implementation(projects.core.preferences)
+    implementation(projects.core.bodymap)
+    implementation(projects.core.rotation)
+    implementation(projects.core.sync)
     implementation(libs.androidx.activity.compose)
     // Embeds the updater's settings block; :feature:update exposes it as a public composable.
-    implementation(project(":feature:update"))
+    implementation(projects.feature.update)
     // Embeds the sharing block; :feature:pairing exposes it as a public composable.
-    implementation(project(":feature:pairing"))
+    implementation(projects.feature.pairing)
 }
