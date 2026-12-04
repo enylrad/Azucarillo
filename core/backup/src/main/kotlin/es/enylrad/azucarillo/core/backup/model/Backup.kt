@@ -1,5 +1,7 @@
 package es.enylrad.azucarillo.core.backup.model
 
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
@@ -37,7 +39,7 @@ data class Backup(
     val rotation: BackupRotation,
     val theme: String? = null,
 ) {
-    val exportedAtTime: LocalDateTime? get() = runCatching { LocalDateTime.parse(exportedAt) }.getOrNull()
+    val exportedAtTime: LocalDateTime? get() = exportedAt.toStoredDateTime()
 
     /**
      * The rotation as the app keeps it. Read leniently, like the app's stores: an injection that
@@ -65,7 +67,7 @@ data class Backup(
     companion object {
         fun of(snapshot: RotationSnapshot, theme: ThemeMode, appVersion: String, now: LocalDateTime) = Backup(
             appVersion = appVersion,
-            exportedAt = now.withNano(0).toString(),
+            exportedAt = now.toStoredText(),
             injections = snapshot.injections.sortedBy { it.at }.map(BackupInjection::of),
             rotation = BackupRotation(
                 cursors = Zone.entries.associate { it.name to snapshot.state.cursorOf(it) },
@@ -89,7 +91,7 @@ data class BackupInjection(
     val site: String,
 ) {
     fun toModel(): Injection? {
-        val at = runCatching { LocalDateTime.parse(at) }.getOrNull() ?: return null
+        val at = at.toStoredDateTime() ?: return null
         val meal = Meal.fromStored(meal) ?: return null
         val site = Site.fromKey(site) ?: return null
         return Injection(id = 0, at = at, meal = meal, site = site)
@@ -97,7 +99,7 @@ data class BackupInjection(
 
     companion object {
         fun of(injection: Injection) = BackupInjection(
-            at = injection.at.withNano(0).toString(),
+            at = injection.at.toStoredText(),
             meal = injection.meal.name,
             site = injection.site.key,
         )

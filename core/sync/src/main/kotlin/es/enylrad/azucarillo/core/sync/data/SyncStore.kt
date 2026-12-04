@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.crypto.TokenCipher
 import es.enylrad.azucarillo.core.sync.model.PairingCode
 import kotlinx.coroutines.flow.Flow
@@ -46,7 +48,7 @@ class SyncStore @Inject constructor(
 
     /** Child: when the data last reached the server. Parent: when the child's phone last changed it. */
     val lastSync: Flow<LocalDateTime?> = dataStore.data.map { prefs ->
-        prefs[LAST_SYNC]?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+        prefs[LAST_SYNC]?.toStoredDateTime()
     }.distinctUntilChanged()
 
     suspend fun save(family: Family) {
@@ -66,7 +68,7 @@ class SyncStore @Inject constructor(
     }
 
     suspend fun setLastSync(time: LocalDateTime) {
-        dataStore.edit { it[LAST_SYNC] = time.withNano(0).toString() }
+        dataStore.edit { it[LAST_SYNC] = time.toStoredText() }
     }
 
     suspend fun clear() {

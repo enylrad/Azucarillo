@@ -12,6 +12,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.backup.model.BackupFiles
+import es.enylrad.azucarillo.core.common.time.toStoredDateTime
+import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +67,7 @@ class AutoBackup @Inject constructor(
             AutoBackupState(
                 folder = folder,
                 folderName = folder?.let { runCatching { DocumentFile.fromTreeUri(context, it)?.name }.getOrNull() },
-                lastBackup = prefs[LAST]?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
+                lastBackup = prefs[LAST]?.toStoredDateTime(),
                 failed = prefs[FAILED] ?: false,
             )
         }
@@ -112,7 +114,7 @@ class AutoBackup @Inject constructor(
         val ok = runCatching { writeDaily(folder) }.isSuccess
         dataStore.edit {
             it[FAILED] = !ok
-            if (ok) it[LAST] = LocalDateTime.now().withNano(0).toString()
+            if (ok) it[LAST] = LocalDateTime.now().toStoredText()
         }
         ok
     }
