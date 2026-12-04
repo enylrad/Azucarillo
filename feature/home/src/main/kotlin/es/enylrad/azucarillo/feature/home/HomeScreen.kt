@@ -403,6 +403,7 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(TemplateHeight),
+            activeSide = site.side,
             contentDescription = site.describe(),
         )
     }

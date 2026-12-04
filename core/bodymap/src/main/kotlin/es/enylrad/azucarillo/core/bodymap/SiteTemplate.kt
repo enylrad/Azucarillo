@@ -42,7 +42,8 @@ import kotlin.math.min
 /**
  * One zone's paper templates drawn big, with their numbered points and both sides together: the
  * abdomen template (both lobes) or the thigh template once per arm or leg, side by side. The
- * child's left is on the screen's left. [mark] decides how each point looks; with [onSiteClick],
+ * child's left is on the screen's left. [mark] decides how each point looks; [activeSide], when
+ * given, lights up that side's paper so the side whose turn it is stands out; with [onSiteClick],
  * tapping a point reports it. The drawing fits and centers itself in whatever size
  * [modifier] gives it; [templateAspectRatio] gives a size with no empty margins.
  */
@@ -51,6 +52,7 @@ fun SiteTemplate(
     zone: Zone,
     mark: (Site) -> SiteMark,
     modifier: Modifier = Modifier,
+    activeSide: Side? = null,
     onSiteClick: ((Site) -> Unit)? = null,
     contentDescription: String? = null,
 ) {
@@ -72,6 +74,9 @@ fun SiteTemplate(
             Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.main) }
             if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.main)
         }
+        if (activeSide != null) {
+            translucentLayer(ACTIVE_SIDE_ALPHA) { drawPaper(template, activeSide, sites, mapper, accent.main) }
+        }
         if (template == Template.ABDOMEN) {
             val navel = mapper.toPx(TemplateGeometry.navel)
             drawCircle(colors.bodyOutline, radius = mapper.scale * NAVEL_RADIUS, center = navel)
@@ -92,6 +97,7 @@ fun LabeledSiteTemplate(
     mark: (Site) -> SiteMark,
     labelStyle: TextStyle,
     modifier: Modifier = Modifier,
+    activeSide: Side? = null,
     onSiteClick: ((Site) -> Unit)? = null,
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -102,6 +108,7 @@ fun LabeledSiteTemplate(
             zone,
             mark,
             Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+            activeSide = activeSide,
             onSiteClick = onSiteClick,
         )
     }
@@ -225,6 +232,9 @@ private fun DrawScope.drawSite(
 /** The template's tint: a little stronger in the dark theme, where the same tint looks dimmer. */
 private const val BODY_ALPHA_DARK = 0.22f
 private const val BODY_ALPHA_LIGHT = 0.18f
+
+/** Extra tint laid over the paper of the side whose turn it is, on top of the template's own. */
+private const val ACTIVE_SIDE_ALPHA = 0.55f
 
 /** The navel on the abdomen template, in template units. */
 private const val NAVEL_RADIUS = 0.22f

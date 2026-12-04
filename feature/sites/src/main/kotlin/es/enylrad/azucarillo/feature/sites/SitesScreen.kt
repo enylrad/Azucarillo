@@ -163,7 +163,14 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
         SitesMode.Toggle -> enabledMarks(state.disabled)
         SitesMode.ChooseNext -> rotationMarks(state.next, state.disabled)
     }
-    LabeledSiteTemplate(zone, mark, AzucarilloTheme.typography.title, onSiteClick = onSiteClick)
+    val activeSide = state.next?.side.takeIf { state.mode == SitesMode.ChooseNext }
+    LabeledSiteTemplate(
+        zone,
+        mark,
+        AzucarilloTheme.typography.title,
+        activeSide = activeSide,
+        onSiteClick = onSiteClick,
+    )
 }
 
 private val SitesMode.labelRes: Int
