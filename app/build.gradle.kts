@@ -54,9 +54,9 @@ android {
     }
 
     androidResources {
-        // English is the default; Spanish is used when the device or the per-app language setting
-        // (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale config is what
-        // makes the app show up in that system page.
+        // English is the default; Spanish or Valencian is used when the device or the per-app language
+        // setting (Settings > Apps > Azucarillo > Language, Android 13+) asks for it. The generated locale
+        // config is what makes the app show up in that system page.
         generateLocaleConfig = true
         localeFilters += listOf("en", "es", "ca")
     }

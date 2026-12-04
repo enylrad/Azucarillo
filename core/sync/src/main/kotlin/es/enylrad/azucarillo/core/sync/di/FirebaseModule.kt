@@ -45,8 +45,7 @@ internal object FirebaseModule {
 
 /**
  * The emulators' project. Firebase treats any `demo-` project as emulator-only, so nothing can
- * reach a real one. The rules tests (`firebase/test/rules.test.mjs`) and the emulator commands in
- * CLAUDE.md use the same id.
+ * reach a real one. The rules tests (`firebase/test/rules.test.mjs`) use the same id.
  */
 private const val EMULATOR_PROJECT_ID = "demo-azucarillo"
 

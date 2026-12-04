@@ -324,7 +324,6 @@ private fun MealRow(
     }
 }
 
-/** Hour and minute steppers: simpler for a child than a clock face, and fully in the app's style. */
 @Composable
 private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
     var time by rememberSaveable { mutableStateOf(initial) }

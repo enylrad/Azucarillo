@@ -136,7 +136,6 @@ fun AzButton(
     }
 }
 
-/** Sizes of [AzIconButton]. */
 object AzIconButtonDefaults {
     /** Big enough for a child's thumb, small enough for a top bar. */
     val Size = 46.dp

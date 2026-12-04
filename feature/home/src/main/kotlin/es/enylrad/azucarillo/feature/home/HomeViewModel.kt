@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Everything the home screen shows. */
 internal data class HomeUiState(
     val loading: Boolean = true,
     val zone: Zone = Zone.ABDOMEN,

@@ -52,8 +52,8 @@ internal fun JoinScreen(onBack: () -> Unit) {
     val viewModel: JoinViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // A parent's phone warns when another phone links (and, later, about missed meals), so it
-    // asks for notifications when linking; linking goes ahead whatever the answer.
+    // A parent's phone warns when another phone links and when a meal goes by without an injection,
+    // so it asks for notifications when linking; linking goes ahead whatever the answer.
     val notificationPermission = rememberNotificationPermission()
     val withNotifications: (() -> Unit) -> Unit = { action -> notificationPermission.request { action() } }
     BackHandler(onBack = onBack)

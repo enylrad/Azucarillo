@@ -1,6 +1,6 @@
 # Publishes the current version as a GitHub Release with its signed APK, which the in-app updater
 # downloads (see core/update). Only the newest $Keep releases are kept: older releases and their tags
-# are deleted once the new one is up. Full procedure in CLAUDE.md, "Versions and releases".
+# are deleted once the new one is up.
 #
 #   1. On develop: raise versionCode and versionName in app/build.gradle.kts and write
 #      release-notes/<versionName>.md (shown in the app's update dialog).

@@ -55,7 +55,7 @@ fun releaseNotes(body: String, language: String): String {
     return section(language.lowercase()) ?: section(FALLBACK_LANGUAGE) ?: body.trim()
 }
 
-/** Releases are tagged `v<versionName>` (see the release steps in CLAUDE.md); the version is the rest. */
+/** Releases are tagged `v<versionName>`; the version is the rest. */
 private const val TAG_PREFIX = "v"
 
 /** The app's default language (`res/values`), used for notes without a section in the user's one. */

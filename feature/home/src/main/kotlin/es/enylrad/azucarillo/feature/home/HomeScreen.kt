@@ -397,7 +397,6 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
                 contentDescription = stringResource(R.string.home_body_description),
             )
         }
-        // The template, as wide as the card.
         SiteTemplate(
             zone = site.zone,
             side = site.side,
@@ -456,7 +455,7 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
 private val HeaderMascotSize = 52.dp
 private val TopButtonSize = 32.dp
 
-/** The zone tiles, each in its own accent. */
+/** The zone tiles' glow and edge, in each tile's accent. */
 private const val ZONE_GLOW_ALPHA = 0.55f
 private val ZoneGlowRadius = 20.dp
 private const val ZONE_EDGE_ALPHA = 0.35f

@@ -50,7 +50,6 @@ enum class MascotMood {
     Celebrating,
 }
 
-/** Sizes of [Mascot]. */
 object MascotDefaults {
     /** The mascot greeting from the top of a screen. */
     val Size = 96.dp
@@ -105,7 +104,6 @@ fun Mascot(
     ) {
         // Everything below is drawn as a fraction of the canvas.
         val unit = this.size.minDimension
-        // Shadow on the floor shrinks as the cube rises.
         val shadowScale = 1f - bob * BOB_SHADOW_SHRINK - jump.value * JUMP_SHADOW_SHRINK
         drawOval(
             color = colors.mascotShadow,
