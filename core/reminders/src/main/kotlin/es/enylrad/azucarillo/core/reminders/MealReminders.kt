@@ -1,15 +1,14 @@
 package es.enylrad.azucarillo.core.reminders
 
 import android.app.AlarmManager
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.designsystem.notification.AzNotificationChannel
+import es.enylrad.azucarillo.core.designsystem.notification.showAzNotification
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
@@ -31,7 +30,6 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
-import es.enylrad.azucarillo.core.designsystem.R as DesignR
 
 /**
  * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
@@ -118,58 +116,33 @@ class MealReminders @Inject constructor(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun notifyChild(meal: Meal) = notify(
-        channel = Channel.Child,
+    private fun notifyChild(meal: Meal) = context.showAzNotification(
+        channel = CHILD_CHANNEL,
         id = NOTIFICATION_ID_BASE + meal.ordinal,
         title = context.getString(R.string.reminders_title, context.getString(meal.nameRes)),
         text = context.getString(R.string.reminders_text),
+        category = NotificationCompat.CATEGORY_REMINDER,
     )
 
-    private fun notifyParent(meal: Meal) = notify(
-        channel = Channel.Parent,
+    private fun notifyParent(meal: Meal) = context.showAzNotification(
+        channel = PARENT_CHANNEL,
         id = PARENT_NOTIFICATION_ID_BASE + meal.ordinal,
         title = context.getString(R.string.parent_alert_title, context.getString(meal.nameRes)),
         text = context.getString(R.string.parent_alert_text),
+        category = NotificationCompat.CATEGORY_REMINDER,
     )
 
-    private fun notify(channel: Channel, id: Int, title: String, text: String) {
-        val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return
-        ensureChannel(channel)
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val content = open?.let { PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE) }
-        val notification = NotificationCompat.Builder(context, channel.id)
-            .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(content)
-            .setAutoCancel(true)
-            .build()
-        // Checked above: the permission may still be revoked between the check and here.
-        try {
-            manager.notify(id, notification)
-        } catch (_: SecurityException) {
-        }
-    }
-
-    private fun ensureChannel(channel: Channel) {
-        val manager = context.getSystemService<NotificationManager>() ?: return
-        val name = context.getString(channel.nameRes)
-        val created = NotificationChannel(channel.id, name, NotificationManager.IMPORTANCE_HIGH)
-            .apply { description = context.getString(channel.descriptionRes) }
-        manager.createNotificationChannel(created)
-    }
-
-    private enum class Channel(val id: String, val nameRes: Int, val descriptionRes: Int) {
-        Child("meal_reminders", R.string.reminders_channel, R.string.reminders_channel_description),
-        Parent("missed_meals", R.string.parent_alert_channel, R.string.parent_alert_channel_description),
-    }
-
     private companion object {
+        val CHILD_CHANNEL = AzNotificationChannel(
+            "meal_reminders",
+            R.string.reminders_channel,
+            R.string.reminders_channel_description,
+        )
+        val PARENT_CHANNEL = AzNotificationChannel(
+            "missed_meals",
+            R.string.parent_alert_channel,
+            R.string.parent_alert_channel_description,
+        )
         const val NOTIFICATION_ID_BASE = 100
         const val PARENT_NOTIFICATION_ID_BASE = 200
         val REFRESH_TIMEOUT = 8.seconds
