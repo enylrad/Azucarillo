@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /** What the four stepper buttons say to TalkBack. */
 data class TimeStepperDescriptions(
@@ -38,10 +39,6 @@ fun AzTimeStepper(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val minutes = time.hour * MINUTES_PER_HOUR + time.minute
-    fun set(value: Int) = onTimeChange(LocalTime.of(value / MINUTES_PER_HOUR, value % MINUTES_PER_HOUR))
-    val hourStart = time.hour * MINUTES_PER_HOUR
-    val minuteOfHour = time.minute
     val style = if (compact) AzucarilloTheme.typography.headline else AzucarilloTheme.typography.display
     val button = if (compact) CompactButtonSize else AzIconButtonDefaults.Size
     Row(
@@ -50,9 +47,9 @@ fun AzTimeStepper(
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         Stepper(
-            value = "%02d".format(time.hour),
-            onMinus = { set((minutes - MINUTES_PER_HOUR + DAY) % DAY) },
-            onPlus = { set((minutes + MINUTES_PER_HOUR) % DAY) },
+            value = time.format(HOUR),
+            onMinus = { onTimeChange(time.minusHours(HOUR_STEP)) },
+            onPlus = { onTimeChange(time.plusHours(HOUR_STEP)) },
             minusDescription = descriptions.hourMinus,
             plusDescription = descriptions.hourPlus,
             style = style,
@@ -60,9 +57,10 @@ fun AzTimeStepper(
         )
         AzText(":", style = style)
         Stepper(
-            value = "%02d".format(time.minute),
-            onMinus = { set(hourStart + (minuteOfHour - STEP + MINUTES_PER_HOUR) % MINUTES_PER_HOUR) },
-            onPlus = { set(hourStart + (minuteOfHour + STEP) % MINUTES_PER_HOUR) },
+            value = time.format(MINUTE),
+            // The minutes wrap within the hour: the hour has its own stepper.
+            onMinus = { onTimeChange(time.withMinute(time.minusMinutes(MINUTE_STEP).minute)) },
+            onPlus = { onTimeChange(time.withMinute(time.plusMinutes(MINUTE_STEP).minute)) },
             minusDescription = descriptions.minuteMinus,
             plusDescription = descriptions.minutePlus,
             style = style,
@@ -91,7 +89,8 @@ private fun Stepper(
     }
 }
 
-private const val MINUTES_PER_HOUR = 60
-private const val DAY = 24 * MINUTES_PER_HOUR
+private const val HOUR_STEP = 1L
+private const val MINUTE_STEP = 5L
+private val HOUR = DateTimeFormatter.ofPattern("HH")
+private val MINUTE = DateTimeFormatter.ofPattern("mm")
 private val CompactButtonSize = 38.dp
-private const val STEP = 5
