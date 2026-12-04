@@ -14,7 +14,11 @@ import es.enylrad.azucarillo.core.rotation.model.template
  *
  * - Abdomen: two lobes around the navel. On each, 1 to 5 run down the outer arc (1 at the top,
  *   5 at the bottom near the middle) and 6, 7 come back up the inside.
- * - Limb (thigh, also used on the arm): two columns; 1 to 3 down one, 4 to 7 up the other.
+ * - Limb (thigh, also used on the arm): two columns; 1 to 3 down the inner one, 4 to 7 up the
+ *   outer one.
+ *
+ * Both templates are mirrored per side, so the wide part (the abdomen's outer arc, the limb's long
+ * column) always faces away from the body's middle.
  */
 internal object TemplateGeometry {
 
@@ -31,7 +35,7 @@ internal object TemplateGeometry {
         7 to Offset(-1.8f, 3.5f),
     )
 
-    private val limb: Map<Int, Offset> = mapOf(
+    private val limbLeft: Map<Int, Offset> = mapOf(
         1 to Offset(1.3f, 1.2f),
         2 to Offset(1.3f, 3.4f),
         3 to Offset(1.3f, 5.6f),
@@ -54,16 +58,19 @@ internal object TemplateGeometry {
     }
 
     /**
-     * Position of [site] on its template. Abdomen sites carry their side (mirrored lobes); a limb
-     * template holds one side only, so both sides share the same positions.
+     * Position of [site] on its template: the left side's position, mirrored for the right side. The
+     * abdomen draws both lobes on one template; a limb template holds one side only.
      */
-    fun position(site: Site): Offset = when (site.zone.template) {
-        Template.ABDOMEN -> abdomenLeft.getValue(site.number).let { left ->
-            if (site.side == Side.LEFT) left else left.copy(x = -left.x)
+    fun position(site: Site): Offset {
+        val left = when (site.zone.template) {
+            Template.ABDOMEN -> abdomenLeft
+            Template.LIMB -> limbLeft
         }
-
-        Template.LIMB -> limb.getValue(site.number)
+        return left.getValue(site.number).onSide(site.side)
     }
+
+    /** Mirrors a left-side position onto [side]; the left side keeps it as it is. */
+    private fun Offset.onSide(side: Side): Offset = if (side == Side.LEFT) this else copy(x = -x)
 
     /** Position of [site] as a fraction (0..1) of its template's bounds. */
     fun fraction(site: Site): Offset {
