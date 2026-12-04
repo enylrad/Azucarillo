@@ -68,7 +68,7 @@ fun BodyMap(
             Side.entries.forEach { side ->
                 val active = highlight != null && highlight.zone == zone && highlight.side == side
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
-                val rect = Rect(mapper.toPx(area.topLeft), mapper.toPx(area.bottomRight))
+                val rect = mapper.toPx(area)
                 val alpha = if (active) AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse) else AREA_ALPHA
                 val corner = CornerRadius(mapper.scale * AREA_CORNER)
                 drawRoundRect(accent.main.copy(alpha = alpha), rect.topLeft, rect.size, corner)

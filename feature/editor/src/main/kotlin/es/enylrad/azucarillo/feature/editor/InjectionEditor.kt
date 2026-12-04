@@ -1,10 +1,8 @@
 package es.enylrad.azucarillo.feature.editor
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -12,20 +10,17 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
 import es.enylrad.azucarillo.core.bodymap.MealChip
 import es.enylrad.azucarillo.core.bodymap.MealChipSize
-import es.enylrad.azucarillo.core.bodymap.SiteTemplate
 import es.enylrad.azucarillo.core.bodymap.accent
 import es.enylrad.azucarillo.core.bodymap.describe
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.selectionMarks
-import es.enylrad.azucarillo.core.bodymap.templateAspectRatio
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
@@ -38,11 +33,8 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Meal
-import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
-import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
-import es.enylrad.azucarillo.core.rotation.model.template
 import es.enylrad.azucarillo.core.ui.text.dayLabel
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import java.time.LocalTime
@@ -150,46 +142,11 @@ private fun Caption(text: String) {
     AzText(text.uppercase(), style = AzucarilloTheme.typography.caption, color = AzucarilloTheme.colors.textMuted)
 }
 
-/** The zone's template(s); tapping a point picks it. */
+/** The zone's templates, both sides together; tapping a point picks it. */
 @Composable
 private fun Templates(zone: Zone, selected: Site?, onSiteSelected: (Site) -> Unit) {
     val marks = selectionMarks(selected)
-    when (zone.template) {
-        Template.ABDOMEN -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Side.entries.forEach { AzText(stringResource(it.nameRes), style = AzucarilloTheme.typography.label) }
-            }
-            SiteTemplate(
-                zone,
-                Side.LEFT,
-                marks,
-                Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
-                onSiteClick = onSiteSelected,
-            )
-        }
-
-        Template.LIMB -> Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
-        ) {
-            Side.entries.forEach { side ->
-                Column(
-                    Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
-                ) {
-                    AzText(stringResource(side.nameRes), style = AzucarilloTheme.typography.label)
-                    SiteTemplate(
-                        zone,
-                        side,
-                        marks,
-                        Modifier.fillMaxWidth().height(TemplateHeight),
-                        onSiteClick = onSiteSelected,
-                    )
-                }
-            }
-        }
-    }
+    LabeledSiteTemplate(zone, marks, AzucarilloTheme.typography.label, onSiteClick = onSiteSelected)
 }
 
 /** The five meals as small round buttons; the chosen one is filled. */
@@ -227,5 +184,3 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
         }
     }
 }
-
-private val TemplateHeight = 170.dp
