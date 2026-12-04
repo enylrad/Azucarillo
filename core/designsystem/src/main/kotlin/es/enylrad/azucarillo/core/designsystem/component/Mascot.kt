@@ -179,7 +179,7 @@ private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink:
     eyes.forEach { eyeX ->
         val outwards = if (eyeX < unit / 2) -unit * 0.06f else unit * 0.06f
         val cheek = Offset(eyeX + outwards, eyeY + unit * 0.1f)
-        drawCircle(accent.copy(alpha = 0.35f), radius = unit * 0.05f, center = cheek)
+        drawCircle(accent.copy(alpha = CHEEK_ALPHA), radius = unit * 0.05f, center = cheek)
     }
     val mouthY = unit * 0.6f
     if (mood == MascotMood.Celebrating) {
@@ -214,6 +214,9 @@ private const val JUMP_MILLIS = 220
 
 /** The total sway of the idle bob, from leaning one way to the other. */
 private const val TILT_DEGREES = 4f
+
+/** The cheeks are a soft blush of the accent. */
+private const val CHEEK_ALPHA = 0.35f
 
 /** The floor shadow shrinks as the cube rises. */
 private const val BOB_SHADOW_SHRINK = 0.1f

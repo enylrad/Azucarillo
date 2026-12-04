@@ -21,7 +21,7 @@ class LinkedPhoneNotifier @Inject constructor(@ApplicationContext private val co
             ?: context.getString(R.string.linked_new_title_unnamed)
         context.showAzNotification(
             channel = CHANNEL,
-            id = NOTIFICATION_ID_BASE + (phone.id.hashCode() and 0xFFF),
+            id = NOTIFICATION_ID_BASE + (phone.id.hashCode() and PHONE_ID_MASK),
             title = title,
             text = context.getString(R.string.linked_new_text),
             category = NotificationCompat.CATEGORY_STATUS,
@@ -32,5 +32,11 @@ class LinkedPhoneNotifier @Inject constructor(@ApplicationContext private val co
         val CHANNEL =
             AzNotificationChannel("linked_phones", R.string.linked_channel, R.string.linked_channel_description)
         const val NOTIFICATION_ID_BASE = 1000
+
+        /**
+         * One notification per phone: its id's hash, cut to 12 bits so the ids stay in a range of their
+         * own above [NOTIFICATION_ID_BASE]. Two phones would share one only if their hashes matched there.
+         */
+        const val PHONE_ID_MASK = 0xFFF
     }
 }

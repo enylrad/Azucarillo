@@ -69,20 +69,12 @@ fun BodyMap(
                 val active = highlight != null && highlight.zone == zone && highlight.side == side
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
                 val rect = Rect(mapper.toPx(area.topLeft), mapper.toPx(area.bottomRight))
-                drawRoundRect(
-                    color = accent.main.copy(alpha = if (active) 0.55f + 0.2f * (1f - pulse) else 0.18f),
-                    topLeft = rect.topLeft,
-                    size = rect.size,
-                    cornerRadius = CornerRadius(mapper.scale * 0.6f),
-                )
+                val alpha = if (active) AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse) else AREA_ALPHA
+                val corner = CornerRadius(mapper.scale * AREA_CORNER)
+                drawRoundRect(accent.main.copy(alpha = alpha), rect.topLeft, rect.size, corner)
                 if (active) {
-                    drawRoundRect(
-                        color = accent.main,
-                        topLeft = rect.topLeft,
-                        size = rect.size,
-                        cornerRadius = CornerRadius(mapper.scale * 0.6f),
-                        style = Stroke(width = mapper.scale * 0.12f),
-                    )
+                    val outline = Stroke(width = mapper.scale * AREA_OUTLINE)
+                    drawRoundRect(accent.main, rect.topLeft, rect.size, corner, style = outline)
                 }
             }
         }
@@ -103,7 +95,7 @@ fun BodyMap(
         if (!showLabels) return@Canvas
         val labelStyle = TextStyle(
             color = labelColor,
-            fontSize = (mapper.scale * 0.75f).toSp(),
+            fontSize = (mapper.scale * LABEL_SIZE).toSp(),
             fontWeight = FontWeight.Black,
         )
         val left = measurer.measure(leftLabel, labelStyle)
@@ -115,6 +107,21 @@ fun BodyMap(
 
 /** The body drawing's own units: 10 wide, 22 tall. */
 private val BODY_BOUNDS = Rect(0f, 0f, 10f, 22f)
+
+/**
+ * Where each zone's template goes: faint on every zone; the highlighted side brighter, and
+ * brighter still at the start of each beat.
+ */
+private const val AREA_ALPHA = 0.18f
+private const val AREA_ACTIVE_ALPHA = 0.55f
+private const val AREA_PULSE_ALPHA = 0.2f
+
+/** The template areas' corners and the highlighted one's outline, in body units. */
+private const val AREA_CORNER = 0.6f
+private const val AREA_OUTLINE = 0.12f
+
+/** The LEFT/RIGHT labels' size, in body units. */
+private const val LABEL_SIZE = 0.75f
 
 /** How far from a site, in body units, a tap still counts as touching it. */
 private const val TAP_REACH = 0.5f

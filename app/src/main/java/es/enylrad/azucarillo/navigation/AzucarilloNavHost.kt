@@ -53,8 +53,7 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
     }
 }
 
-/** Screens travel only a quarter of the width, so the slide hints at direction without dragging. */
-private fun slideOffset(fullWidth: Int) = fullWidth / 4
+private fun slideOffset(fullWidth: Int) = (fullWidth * SLIDE_SHARE).toInt()
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideIn(
     direction: SlideDirection,
@@ -65,3 +64,6 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.azSlideOut(
     direction: SlideDirection,
 ): ExitTransition = slideOutOfContainer(direction, tween(AzMotion.SLOW), ::slideOffset) +
     fadeOut(tween(AzMotion.MEDIUM))
+
+/** Screens travel only a quarter of the width, so the slide hints at direction without dragging. */
+private const val SLIDE_SHARE = 0.25f

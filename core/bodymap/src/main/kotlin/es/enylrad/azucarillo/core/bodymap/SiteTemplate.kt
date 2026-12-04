@@ -59,9 +59,11 @@ fun SiteTemplate(
             .siteTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
     ) {
         val mapper = Mapper(bounds, size)
-        drawTemplateBody(template, sites, mapper, accent.main.copy(alpha = if (colors.isDark) 0.22f else 0.18f))
+        val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
+        drawTemplateBody(template, sites, mapper, accent.main.copy(alpha = bodyAlpha))
         if (template == Template.ABDOMEN) {
-            drawCircle(colors.bodyOutline, radius = mapper.scale * 0.22f, center = mapper.toPx(TemplateGeometry.navel))
+            val navel = mapper.toPx(TemplateGeometry.navel)
+            drawCircle(colors.bodyOutline, radius = mapper.scale * NAVEL_RADIUS, center = navel)
         }
         sites.forEach { site ->
             drawSite(site, mark(site), mapper, measurer, pulse, accent.glow, colors.siteRim)
@@ -175,6 +177,13 @@ private fun DrawScope.drawSite(
         )
     }
 }
+
+/** The template's tint: a little stronger in the dark theme, where the same tint looks dimmer. */
+private const val BODY_ALPHA_DARK = 0.22f
+private const val BODY_ALPHA_LIGHT = 0.18f
+
+/** The navel on the abdomen template, in template units. */
+private const val NAVEL_RADIUS = 0.22f
 
 /** How far from a point, in template units, a tap still counts as touching it: half a radius past its edge. */
 private const val TAP_REACH = TemplateGeometry.SITE_RADIUS * 1.5f

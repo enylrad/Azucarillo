@@ -432,7 +432,7 @@ class SyncRepository @Inject internal constructor(
                 if (error == SyncError.Revoked || error == SyncError.NewerVersion) return false
             }
             delay(wait)
-            wait = (wait * 2).coerceAtMost(RETRY_MAX)
+            wait = (wait * RETRY_BACKOFF).coerceAtMost(RETRY_MAX)
         }
     }
 
@@ -521,6 +521,9 @@ class SyncRepository @Inject internal constructor(
         val NETWORK_TIMEOUT = 20.seconds
         val RETRY_FIRST = 30.seconds
         val RETRY_MAX = 15.minutes
+
+        /** Each failed retry waits this many times longer than the one before, up to [RETRY_MAX]. */
+        const val RETRY_BACKOFF = 2
 
         /** What a parent's phone holds when it follows no family: nothing of the child's. */
         val NO_DATA = RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan())

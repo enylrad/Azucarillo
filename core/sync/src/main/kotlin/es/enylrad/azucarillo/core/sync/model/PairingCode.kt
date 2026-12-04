@@ -23,7 +23,9 @@ class PairingCode(val familyId: String, val joinSecret: String, val key: ByteArr
         private const val PREFIX = "azucarillo://pair"
         private const val VERSION = "1"
         private const val ID_BYTES = 16
-        private val ID = Regex("[A-Za-z0-9_-]{22}")
+
+        /** An id as [encode] writes [ID_BYTES] random bytes: URL-safe Base64, without padding. */
+        private val ID = Regex("[A-Za-z0-9_-]{${encode(ByteArray(ID_BYTES)).length}}")
 
         fun create(): PairingCode = PairingCode(
             familyId = encode(FamilyCrypto.randomBytes(ID_BYTES)),

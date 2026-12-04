@@ -163,7 +163,7 @@ private fun MapTab(
                 modifier = Modifier.width(BodyMapWidth),
                 highlight = state.selected,
                 dots = Site.ALL.associateWith { marks(it).fill },
-                dotRadius = 0.22f,
+                dotRadius = SITE_DOT_RADIUS,
                 onSiteClick = onSiteClick,
                 contentDescription = stringResource(R.string.control_body_description),
             )
@@ -465,5 +465,8 @@ private val Recency.labelRes: Int
     }
 
 private val BodyMapWidth = 150.dp
+
+/** The recency dots, in body units: a little bigger than BodyMap's default, so their colors read. */
+private const val SITE_DOT_RADIUS = 0.22f
 private val LegendDotSize = 12.dp
 private val LimbTemplateHeight = 200.dp
