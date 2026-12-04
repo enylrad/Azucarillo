@@ -75,21 +75,26 @@ class MealReminders @Inject constructor(
     /** Called when a meal's alarm goes off: notifies if it's still pending, then sets tomorrow's. */
     suspend fun onAlarm(meal: Meal) {
         val setup = setup.first()
-        if (meal in setup.alarmTimes()) {
-            val parent = setup.parentAlerts
-            if (parent == null) {
-                if (meal !in repository.mealsDoneOn(repository.today())) notifyChild(meal)
-            } else {
-                // The child's phone may have marked it a moment ago: look at the latest data first.
-                // Offline, the mirror is all there is, and the text says it may be out of date.
-                // Capped well under the time a receiver is kept alive.
-                withTimeoutOrNull(REFRESH_TIMEOUT) { sync.refresh() }
-                // The meal's day, even when its time plus the margin went past midnight.
-                val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
-                if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
-            }
+        // Tomorrow's alarm is set even if checking today's meal fails, or the reminders would stop.
+        try {
+            if (meal in setup.alarmTimes()) notifyIfPending(meal, setup.parentAlerts)
+        } finally {
+            schedule(setup)
         }
-        schedule(setup)
+    }
+
+    private suspend fun notifyIfPending(meal: Meal, parent: ParentAlerts?) {
+        if (parent == null) {
+            if (meal !in repository.mealsDoneOn(repository.today())) notifyChild(meal)
+        } else {
+            // The child's phone may have marked it a moment ago: look at the latest data first.
+            // Offline, the mirror is all there is, and the text says it may be out of date.
+            // Capped well under the time a receiver is kept alive.
+            withTimeoutOrNull(REFRESH_TIMEOUT) { sync.refresh() }
+            // The meal's day, even when its time plus the margin went past midnight.
+            val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
+            if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
+        }
     }
 
     private fun schedule(setup: ReminderSetup) {
