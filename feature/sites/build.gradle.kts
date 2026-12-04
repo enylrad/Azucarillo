@@ -7,6 +7,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:bodymap"))
-    implementation(project(":core:rotation"))
+    implementation(projects.core.bodymap)
+    implementation(projects.core.rotation)
 }

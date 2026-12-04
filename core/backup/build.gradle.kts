@@ -9,9 +9,9 @@ android {
 }
 
 dependencies {
-    api(project(":core:common"))
-    api(project(":core:rotation"))
-    implementation(project(":core:preferences"))
+    api(projects.core.common)
+    api(projects.core.rotation)
+    implementation(projects.core.preferences)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.documentfile)
     implementation(libs.kotlinx.coroutines.android)

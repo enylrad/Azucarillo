@@ -8,10 +8,10 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:rotation"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:preferences"))
-    implementation(project(":core:sync"))
+    implementation(projects.core.rotation)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.preferences)
+    implementation(projects.core.sync)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 }
