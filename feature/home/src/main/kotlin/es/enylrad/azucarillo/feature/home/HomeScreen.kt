@@ -1,8 +1,6 @@
 package es.enylrad.azucarillo.feature.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -329,8 +327,7 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
         AnimatedContent(
             targetState = state.zone to state.nextSite,
             transitionSpec = {
-                val bounce = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy)
-                val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = bounce)
+                val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = AzMotion.bouncy())
                 (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
                     .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
             },

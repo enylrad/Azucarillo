@@ -1,8 +1,6 @@
 package es.enylrad.azucarillo.core.designsystem.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -22,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -61,7 +60,7 @@ fun BoxScope.AzToastHost(
             // A bottom bar already accounts for the navigation bar in its height.
             .then(if (bottomOffset > 0.dp) Modifier else Modifier.navigationBarsPadding())
             .padding(start = AzSpacing.large, end = AzSpacing.large, top = AzSpacing.large, bottom = bottomPadding),
-        enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it } + fadeIn(),
+        enter = slideInVertically(AzMotion.bouncy()) { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),
     ) {
         AzCard(
