@@ -55,8 +55,9 @@ Constraints that shape every feature:
   git pull
   git checkout -b feature/<short-kebab-name>      # fix/<name> for bug fixes
   ```
-- **Never commit directly to `develop` or `master`.** The repository's ruleset blocks it: a branch
-  reaches `develop` through a pull request, once CI passes and the owner has reviewed it.
+- **Never commit directly to `develop` or `master`.** A branch reaches `develop` through a pull
+  request, once CI passes and the owner has reviewed it. The one exception is a text-only change to
+  this file: it goes to `develop` as a single commit, without a branch or pull request.
   ```
   git push -u origin feature/<name>
   gh pr create --base develop          # fill in the template; --draft while it isn't ready
@@ -428,10 +429,9 @@ git config core.hooksPath .githooks
 ```
 
 **On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`. A ruleset on both branches requires a pull request, a
-green `checks` and a code owner's approval, and blocks force pushes and deletion. GitHub doesn't
-let the author approve their own pull request, so the owner, as repository admin, may bypass the
-approval when merging a pull request of their own; never by pushing directly. The repository is
+request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
+green `checks`, and blocks force pushes and deletion. It requires no approval, since GitHub doesn't
+let the author approve their own pull request: the owner reads and merges every one. The repository is
 public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
 limited to collaborators, and wiki, projects and discussions are off. Issues use the two forms in
 `.github/ISSUE_TEMPLATE` (blank issues are off), both warning that issues are public and must carry
