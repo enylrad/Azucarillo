@@ -32,10 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,6 +80,7 @@ import es.enylrad.azucarillo.core.ui.text.dayLabel
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -385,12 +390,14 @@ private fun ZoneTemplates(
 
 @Composable
 private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection>, onEdit: ((Injection) -> Unit)?) {
+    val timeStyle = AzucarilloTheme.typography.numeric
+    val timeModifier = Modifier.width(widestTimeWidth(timeStyle))
     AzCard(Modifier.fillMaxWidth()) {
         AzText(dayLabel(day, today), style = AzucarilloTheme.typography.title)
         injections.forEach { injection ->
             val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
             EditableRow(onClick = onEdit?.let { { it(injection) } }) {
-                AzText(timeLabel(injection.at), style = AzucarilloTheme.typography.numeric, color = accent.main)
+                AzText(timeLabel(injection.at), modifier = timeModifier, style = timeStyle, color = accent.main)
                 Column(Modifier.weight(1f)) {
                     AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
                     AzText(
@@ -402,6 +409,18 @@ private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection
             }
         }
     }
+}
+
+/**
+ * How wide the app's language writes its widest time in [style], so every row's meal starts at the same place
+ * whatever the hour, in any language and at any font size.
+ */
+@Composable
+private fun widestTimeWidth(style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val labels = WidestTimes.map { timeLabel(it) }
+    val widest = remember(measurer, labels, style) { labels.maxOf { measurer.measure(it, style).size.width } }
+    return with(LocalDensity.current) { widest.toDp() }
 }
 
 /** A history row that opens its injection in the editor, with a pencil to say so; plain without [onClick]. */
@@ -442,6 +461,13 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
 }
 
 private const val MAX_SITE_ROWS = 8
+
+/**
+ * Times that take the most room once written: a two-digit hour, in the morning and in the evening, since the
+ * marker for each (AM and PM, or their translations) may differ in width. Digits are tabular, so the minutes
+ * don't matter.
+ */
+private val WidestTimes = listOf(LocalTime.of(10, 0), LocalTime.of(22, 0))
 
 private val ControlTab.labelRes: Int
     get() = when (this) {
