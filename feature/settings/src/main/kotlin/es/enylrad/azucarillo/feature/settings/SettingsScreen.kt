@@ -169,13 +169,13 @@ private fun SettingsContent(
         }
 
         Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(4))
-        General(versionName, language, Modifier.azEntrance(6))
+        General(versionName, language, Modifier.azEntrance(5))
 
-        SharingSettingsSection(Modifier.azEntrance(8))
+        SharingSettingsSection(Modifier.azEntrance(6))
 
-        BackupSettingsSection(Modifier.azEntrance(9))
+        BackupSettingsSection(Modifier.azEntrance(7))
 
-        UpdateSettingsSection(Modifier.azEntrance(10))
+        UpdateSettingsSection(Modifier.azEntrance(8))
     }
     editingMeal?.let { meal ->
         TimeDialog(
