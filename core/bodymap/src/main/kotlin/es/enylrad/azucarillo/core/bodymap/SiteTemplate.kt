@@ -1,8 +1,14 @@
 package es.enylrad.azucarillo.core.bodymap
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -16,11 +22,13 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
@@ -32,23 +40,25 @@ import es.enylrad.azucarillo.core.rotation.model.template
 import kotlin.math.min
 
 /**
- * One paper template drawn big, with its numbered points: the abdomen template (both lobes) or the
- * thigh template for one [side] of an arm or a leg. [mark] decides how each point looks; with
- * [onSiteClick], tapping a point reports it. The drawing fits and centers itself in whatever size
+ * One zone's paper templates drawn big, with their numbered points and both sides together: the
+ * abdomen template (both lobes) or the thigh template once per arm or leg, side by side. The
+ * child's left is on the screen's left. [mark] decides how each point looks; [activeSide], when
+ * given, lights up that side's paper so the side whose turn it is stands out; with [onSiteClick],
+ * tapping a point reports it. The drawing fits and centers itself in whatever size
  * [modifier] gives it; [templateAspectRatio] gives a size with no empty margins.
  */
 @Composable
 fun SiteTemplate(
     zone: Zone,
-    side: Side,
     mark: (Site) -> SiteMark,
     modifier: Modifier = Modifier,
+    activeSide: Side? = null,
     onSiteClick: ((Site) -> Unit)? = null,
     contentDescription: String? = null,
 ) {
     val template = zone.template
     val bounds = TemplateGeometry.bounds(template)
-    val sites = TemplateGeometry.sitesOf(zone, side)
+    val sites = Site.all(zone)
     val colors = AzucarilloTheme.colors
     val accent = accentColors(zone.accent, colors.isDark)
     val measurer = rememberTextMeasurer()
@@ -60,7 +70,13 @@ fun SiteTemplate(
     ) {
         val mapper = Mapper(bounds, size)
         val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
-        drawTemplateBody(template, sites, mapper, accent.main.copy(alpha = bodyAlpha))
+        translucentLayer(bodyAlpha) {
+            Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.main) }
+            if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.main)
+        }
+        if (activeSide != null) {
+            translucentLayer(ACTIVE_SIDE_ALPHA) { drawPaper(template, activeSide, sites, mapper, accent.main) }
+        }
         if (template == Template.ABDOMEN) {
             val navel = mapper.toPx(TemplateGeometry.navel)
             drawCircle(colors.bodyOutline, radius = mapper.scale * NAVEL_RADIUS, center = navel)
@@ -71,8 +87,35 @@ fun SiteTemplate(
     }
 }
 
+/**
+ * A [SiteTemplate] as wide as it can be, with no empty margins, under the names of its sides in
+ * [labelStyle]: the child's left on the left, their right on the right.
+ */
+@Composable
+fun LabeledSiteTemplate(
+    zone: Zone,
+    mark: (Site) -> SiteMark,
+    labelStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    activeSide: Side? = null,
+    onSiteClick: ((Site) -> Unit)? = null,
+) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Side.entries.forEach { side -> AzText(stringResource(side.nameRes), style = labelStyle) }
+        }
+        SiteTemplate(
+            zone,
+            mark,
+            Modifier.fillMaxWidth().aspectRatio(zone.templateAspectRatio),
+            activeSide = activeSide,
+            onSiteClick = onSiteClick,
+        )
+    }
+}
+
 /** Width over height of the template [this] zone uses, to size a [SiteTemplate] snugly. */
-val Zone.templateAspectRatio: Float
+private val Zone.templateAspectRatio: Float
     get() = TemplateGeometry.bounds(template).let { it.width / it.height }
 
 /** Maps template units to pixels, keeping the aspect ratio and centering the drawing. */
@@ -85,49 +128,57 @@ internal class Mapper(private val bounds: Rect, size: Size) {
         x = (point.x - bounds.left) * scale + offsetX,
         y = (point.y - bounds.top) * scale + offsetY,
     )
+
+    fun toPx(area: Rect) = Rect(toPx(area.topLeft), toPx(area.bottomRight))
 }
 
 /**
- * The template's own shape, like the cut-out paper: two lobes joined by a bridge for the abdomen, a
- * rounded strip for a limb. Drawn opaque inside a translucent layer, so overlapping strokes don't
- * add up into darker patches.
+ * Runs [draw] inside a layer shown at [alpha]. Shapes are drawn opaque inside it, so overlapping
+ * strokes don't add up into darker patches.
  */
-private fun DrawScope.drawTemplateBody(template: Template, sites: List<Site>, mapper: Mapper, color: Color) {
-    val opaque = color.copy(alpha = 1f)
+private fun DrawScope.translucentLayer(alpha: Float, draw: DrawScope.() -> Unit) {
     drawIntoCanvas { canvas ->
-        canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = color.alpha })
-        when (template) {
-            Template.ABDOMEN -> {
-                sites.groupBy { it.side }.values.forEach { lobe ->
-                    val points = lobe.sortedBy { it.number }.map { mapper.toPx(TemplateGeometry.position(it)) }
-                    val path = Path().apply {
-                        moveTo(points.first().x, points.first().y)
-                        points.drop(1).forEach { lineTo(it.x, it.y) }
-                        close()
-                    }
-                    val rounded = Stroke(width = mapper.scale * 1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    drawPath(path, opaque, style = rounded)
-                    drawPath(path, opaque)
-                }
-                // The bridge over the navel that joins both lobes.
-                drawLine(
-                    color = opaque,
-                    start = mapper.toPx(Offset(-1.8f, 3.0f)),
-                    end = mapper.toPx(Offset(1.8f, 3.0f)),
-                    strokeWidth = mapper.scale * 1.2f,
-                    cap = StrokeCap.Round,
-                )
-            }
-
-            Template.LIMB -> {
-                val topLeft = mapper.toPx(Offset(-2.3f, -0.9f))
-                val bottomRight = mapper.toPx(Offset(2.3f, 7.7f))
-                val stripSize = Size(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y)
-                drawRoundRect(opaque, topLeft, stripSize, CornerRadius(mapper.scale * 1.1f))
-            }
-        }
+        canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { this.alpha = alpha })
+        draw()
         canvas.restore()
     }
+}
+
+/**
+ * One side's paper, like the cut-out template: a lobe for the abdomen, a rounded strip for a limb.
+ * Drawn in an opaque [color]; the layer around it sets how strong it shows.
+ */
+private fun DrawScope.drawPaper(template: Template, side: Side, sites: List<Site>, mapper: Mapper, color: Color) {
+    when (template) {
+        Template.ABDOMEN -> {
+            val lobe = sites.filter { it.side == side }.sortedBy { it.number }
+            val points = lobe.map { mapper.toPx(TemplateGeometry.position(it)) }
+            val path = Path().apply {
+                moveTo(points.first().x, points.first().y)
+                points.drop(1).forEach { lineTo(it.x, it.y) }
+                close()
+            }
+            val rounded = Stroke(width = mapper.scale * 1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            drawPath(path, color, style = rounded)
+            drawPath(path, color)
+        }
+
+        Template.LIMB -> {
+            val strip = mapper.toPx(TemplateGeometry.limbStrip(side))
+            drawRoundRect(color, strip.topLeft, strip.size, CornerRadius(mapper.scale * 1.1f))
+        }
+    }
+}
+
+/** The bridge over the navel that joins both abdomen lobes. */
+private fun DrawScope.drawNavelBridge(mapper: Mapper, color: Color) {
+    drawLine(
+        color = color,
+        start = mapper.toPx(Offset(-1.8f, 3.0f)),
+        end = mapper.toPx(Offset(1.8f, 3.0f)),
+        strokeWidth = mapper.scale * 1.2f,
+        cap = StrokeCap.Round,
+    )
 }
 
 private fun DrawScope.drawSite(
@@ -181,6 +232,9 @@ private fun DrawScope.drawSite(
 /** The template's tint: a little stronger in the dark theme, where the same tint looks dimmer. */
 private const val BODY_ALPHA_DARK = 0.22f
 private const val BODY_ALPHA_LIGHT = 0.18f
+
+/** Extra tint laid over the paper of the side whose turn it is, on top of the template's own. */
+private const val ACTIVE_SIDE_ALPHA = 0.55f
 
 /** The navel on the abdomen template, in template units. */
 private const val NAVEL_RADIUS = 0.22f

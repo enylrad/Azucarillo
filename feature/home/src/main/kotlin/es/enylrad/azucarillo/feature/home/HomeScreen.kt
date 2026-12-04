@@ -399,11 +399,11 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
         }
         SiteTemplate(
             zone = site.zone,
-            side = site.side,
             mark = rotationMarks(site, disabled),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(TemplateHeight),
+            activeSide = site.side,
             contentDescription = site.describe(),
         )
     }
