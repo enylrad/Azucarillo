@@ -103,12 +103,12 @@ fun Mascot(
         // Shadow on the floor shrinks as the cube rises.
         val shadowScale = 1f - bob * BOB_SHADOW_SHRINK - jump.value * JUMP_SHADOW_SHRINK
         drawOval(
-            color = Color.Black.copy(alpha = if (colors.isDark) DARK_SHADOW_ALPHA else LIGHT_SHADOW_ALPHA),
+            color = colors.mascotShadow,
             topLeft = Offset(unit * (0.5f - 0.3f * shadowScale), unit * 0.9f),
             size = Size(unit * 0.6f * shadowScale, unit * 0.07f),
         )
         drawCube(unit, colors.mascot, colors.mascotShade, accentColors(AzAccent.Gold, colors.isDark).main)
-        drawFace(unit, mood, blink.value, colors.mascotInk, accent.main)
+        drawFace(unit, mood, blink.value, colors.mascotInk, colors.mascotShine, accent.main)
     }
 }
 
@@ -138,7 +138,7 @@ private fun DrawScope.drawCube(unit: Float, fill: Color, shade: Color, sparkle: 
     drawPath(star, sparkle)
 }
 
-private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink: Color, accent: Color) {
+private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink: Color, shine: Color, accent: Color) {
     val eyeY = unit * 0.46f
     val eyes = listOf(unit * 0.37f, unit * 0.63f)
     val thickLine = Stroke(width = unit * 0.035f, cap = StrokeCap.Round)
@@ -155,8 +155,8 @@ private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink:
         else -> eyes.forEach { eyeX ->
             scale(scaleX = 1f, scaleY = blink, pivot = Offset(eyeX, eyeY)) {
                 drawCircle(ink, radius = unit * 0.055f, center = Offset(eyeX, eyeY))
-                val shine = Offset(eyeX + unit * 0.018f, eyeY - unit * 0.02f)
-                drawCircle(Color.White, radius = unit * 0.018f, center = shine)
+                val glint = Offset(eyeX + unit * 0.018f, eyeY - unit * 0.02f)
+                drawCircle(shine, radius = unit * 0.018f, center = glint)
             }
         }
     }
@@ -213,5 +213,3 @@ private const val TILT_DEGREES = 4f
 /** The floor shadow shrinks as the cube rises. */
 private const val BOB_SHADOW_SHRINK = 0.1f
 private const val JUMP_SHADOW_SHRINK = 0.3f
-private const val DARK_SHADOW_ALPHA = 0.35f
-private const val LIGHT_SHADOW_ALPHA = 0.12f

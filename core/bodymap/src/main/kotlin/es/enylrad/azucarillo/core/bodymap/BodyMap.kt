@@ -97,7 +97,7 @@ fun BodyMap(
             val accent = accentColors(highlight.zone.accent, dark)
             val radius = mapper.scale * HIGHLIGHT_RADIUS
             drawPulseRing(HighlightRing, accent.glow, radius, center, spread = pulse)
-            drawCircle(Color.White, radius = radius * HIGHLIGHT_HALO, center = center)
+            drawCircle(colors.siteHalo, radius = radius * HIGHLIGHT_HALO, center = center)
             drawCircle(accent.main, radius = radius, center = center)
         }
         // Too small to read when the body is tiny; the screen then names the side itself.
@@ -123,7 +123,7 @@ private const val TAP_REACH = 0.5f
 /** Outline of the control map's dots, in body units. */
 private const val DOT_OUTLINE = 0.04f
 
-/** The highlighted site, in body units, and the white halo that sets it apart from the zone. */
+/** The highlighted site, in body units, and the halo around it, as a multiple of its radius. */
 private const val HIGHLIGHT_RADIUS = 0.32f
 private const val HIGHLIGHT_HALO = 1.15f
 

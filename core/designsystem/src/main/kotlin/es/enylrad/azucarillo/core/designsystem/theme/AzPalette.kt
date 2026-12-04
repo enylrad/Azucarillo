@@ -10,6 +10,10 @@ import androidx.compose.ui.graphics.Color
  * Families run from light (low number) to dark (high number).
  */
 internal object AzPalette {
+    // Pure white and black: glass, highlights, shadows and the QR code.
+    val White = Color.White
+    val Black = Color.Black
+
     // Night: the dark theme's violet neutrals.
     val Night50 = Color(0xFFEDE6FF)
     val Night100 = Color(0xFFD9D3FF)

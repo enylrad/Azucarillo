@@ -65,7 +65,7 @@ fun SiteTemplate(
             drawCircle(colors.bodyOutline, radius = mapper.scale * 0.22f, center = mapper.toPx(TemplateGeometry.navel))
         }
         sites.forEach { site ->
-            drawSite(site, mark(site), mapper, measurer, pulse, accent.glow)
+            drawSite(site, mark(site), mapper, measurer, pulse, accent.glow, colors.siteRim)
         }
     }
 }
@@ -136,6 +136,7 @@ private fun DrawScope.drawSite(
     measurer: TextMeasurer,
     pulse: Float,
     glow: Color,
+    rimColor: Color,
 ) {
     val center = mapper.toPx(TemplateGeometry.position(site))
     val radius = mapper.scale * TemplateGeometry.SITE_RADIUS * if (mark.pulse) NEXT_SCALE else 1f
@@ -147,7 +148,7 @@ private fun DrawScope.drawSite(
         drawCircle(glow.copy(alpha = NEXT_HALO_ALPHA), radius = radius * NEXT_HALO, center = center)
     }
     val rim = Stroke(width = radius * RIM_WIDTH)
-    drawOutlinedCircle(mark.fill, Color.White.copy(alpha = RIM_ALPHA), radius, center, rim)
+    drawOutlinedCircle(mark.fill, rimColor, radius, center, rim)
     if (mark.check) {
         val path = Path().apply {
             moveTo(center.x - radius * 0.42f, center.y + radius * 0.02f)
@@ -190,4 +191,3 @@ private const val SECOND_RING_LAG = 0.5f
 
 /** The faint light rim around every point, as a fraction of its radius. */
 private const val RIM_WIDTH = 0.08f
-private const val RIM_ALPHA = 0.35f
