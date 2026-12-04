@@ -5,12 +5,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.IntentCompat
-import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.enylrad.azucarillo.core.update.model.APK_EXTENSION
 import es.enylrad.azucarillo.core.update.model.AppRelease
+import es.enylrad.azucarillo.core.update.model.LATEST_RELEASE_URL
 import es.enylrad.azucarillo.core.update.model.UPDATE_REPOSITORY
 import es.enylrad.azucarillo.core.update.model.UpdateError
 import es.enylrad.azucarillo.core.update.model.UpdateException
@@ -22,6 +24,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 private const val UPDATES_DIR = "updates"
 
@@ -35,8 +38,8 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
 
     /** The raw JSON of the latest release of [UPDATE_REPOSITORY]. */
     suspend fun fetchLatest(token: String): String = withContext(Dispatchers.IO) {
-        val connection = open("https://api.github.com/repos/$UPDATE_REPOSITORY/releases/latest", token)
-        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        val connection = open(LATEST_RELEASE_URL, token)
+        connection.setRequestProperty(HEADER_ACCEPT, GITHUB_JSON)
         try {
             when (connection.responseCode) {
                 HttpURLConnection.HTTP_OK -> connection.inputStream.bufferedReader().use { it.readText() }
@@ -59,7 +62,7 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
     /** Downloads the release's APK into the cache and returns its path. */
     suspend fun download(release: AppRelease, token: String, onProgress: (Float) -> Unit): String {
         val dir = File(context.cacheDir, UPDATES_DIR).apply { mkdirs() }
-        val file = File(dir, "Azucarillo-${release.version}.apk")
+        val file = File(dir, "$DOWNLOAD_PREFIX${release.version}$APK_EXTENSION")
         downloadAsset(release.apkUrl, token, file, release.apkSize, onProgress)
         return file.absolutePath
     }
@@ -78,19 +81,16 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
     ): Unit = withContext(Dispatchers.IO) {
         try {
             val asset = open(url, token).apply {
-                setRequestProperty("Accept", "application/octet-stream")
+                setRequestProperty(HEADER_ACCEPT, BINARY)
                 instanceFollowRedirects = false
             }
             val connection = when (asset.responseCode) {
                 HttpURLConnection.HTTP_OK -> asset
 
                 in REDIRECTS -> {
-                    val location = asset.getHeaderField("Location") ?: throw UpdateException(UpdateError.DOWNLOAD)
+                    val location = asset.getHeaderField(HEADER_LOCATION) ?: throw UpdateException(UpdateError.DOWNLOAD)
                     asset.disconnect()
-                    (URL(location).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = CONNECT_TIMEOUT_MS
-                        readTimeout = READ_TIMEOUT_MS
-                    }
+                    connect(location)
                 }
 
                 HttpURLConnection.HTTP_UNAUTHORIZED,
@@ -143,9 +143,9 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
      */
     fun install(path: String, onResult: (UpdateError?) -> Unit): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {
+            val appPage = Uri.fromParts(PACKAGE_SCHEME, context.packageName, null)
             context.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, appPage).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             return false
         }
@@ -161,7 +161,7 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         installer.openSession(id).use { session ->
             val apk = File(path)
             apk.inputStream().use { input ->
-                session.openWrite("base.apk", 0, apk.length()).use { output ->
+                session.openWrite(SESSION_APK, 0, apk.length()).use { output ->
                     input.copyTo(output)
                     session.fsync(output)
                 }
@@ -183,21 +183,43 @@ class UpdatePlatform @Inject constructor(@ApplicationContext private val context
         File(context.cacheDir, UPDATES_DIR).listFiles()?.forEach { it.delete() }
     }
 
-    private fun open(url: String, token: String): HttpURLConnection {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        return connection.apply {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            setRequestProperty("Authorization", "Bearer $token")
-            setRequestProperty("X-GitHub-Api-Version", GITHUB_API_VERSION)
-        }
+    /** A connection to GitHub's API, signed with the user's [token]. */
+    private fun open(url: String, token: String): HttpURLConnection = connect(url).apply {
+        setRequestProperty(HEADER_AUTHORIZATION, "$BEARER $token")
+        setRequestProperty(HEADER_API_VERSION, GITHUB_API_VERSION)
+    }
+
+    /** A plain connection with the updater's timeouts, and no credentials. */
+    private fun connect(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
+        connectTimeout = CONNECT_TIMEOUT.inWholeMilliseconds.toInt()
+        readTimeout = READ_TIMEOUT.inWholeMilliseconds.toInt()
     }
 
     internal companion object {
-        private const val CONNECT_TIMEOUT_MS = 15_000
-        private const val READ_TIMEOUT_MS = 30_000
+        private val CONNECT_TIMEOUT = 15.seconds
+        private val READ_TIMEOUT = 30.seconds
         private const val BUFFER_SIZE = 64 * 1024
+
+        /** The REST API version every request asks for, so a newer default can't change the replies. */
         private const val GITHUB_API_VERSION = "2022-11-28"
+        private const val HEADER_ACCEPT = "Accept"
+        private const val HEADER_AUTHORIZATION = "Authorization"
+        private const val HEADER_API_VERSION = "X-GitHub-Api-Version"
+        private const val HEADER_LOCATION = "Location"
+        private const val BEARER = "Bearer"
+
+        /** What to ask GitHub for: the API's JSON for a release, the raw bytes for an asset. */
+        private const val GITHUB_JSON = "application/vnd.github+json"
+        private const val BINARY = "application/octet-stream"
+
+        /** Downloaded APKs are named like the release asset: `Azucarillo-0.3.0.apk`. */
+        private const val DOWNLOAD_PREFIX = "Azucarillo-"
+
+        /** The APK's name inside the install session; any name works for a single-APK app. */
+        private const val SESSION_APK = "base.apk"
+
+        /** The scheme of the app's own page in the system settings. */
+        private const val PACKAGE_SCHEME = "package"
 
         // Only one install session runs at a time; the receiver reports its outcome here.
         @Volatile

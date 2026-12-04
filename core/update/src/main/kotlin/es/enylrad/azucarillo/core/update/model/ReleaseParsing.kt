@@ -36,9 +36,9 @@ fun parseReleaseAssets(json: String): List<ReleaseAsset> {
 fun parseLatestRelease(json: String): AppRelease? {
     val release = githubJson.decodeFromString<GitHubRelease>(json)
     if (release.draft) return null
-    val apk = release.assets.firstOrNull { it.name.endsWith(".apk") } ?: return null
+    val apk = release.assets.firstOrNull { it.name.endsWith(APK_EXTENSION) } ?: return null
     return AppRelease(
-        version = release.tagName.removePrefix("v"),
+        version = release.tagName.removePrefix(TAG_PREFIX),
         body = release.body.orEmpty(),
         apkUrl = apk.url,
         apkSize = apk.size,
@@ -62,5 +62,11 @@ fun releaseNotes(body: String, language: String): String {
         }
     }
     fun section(key: String) = sections[key]?.toString()?.trim()?.ifEmpty { null }
-    return section(language.lowercase()) ?: section("en") ?: body.trim()
+    return section(language.lowercase()) ?: section(FALLBACK_LANGUAGE) ?: body.trim()
 }
+
+/** Releases are tagged `v<versionName>` (see the release steps in CLAUDE.md); the version is the rest. */
+private const val TAG_PREFIX = "v"
+
+/** The app's default language (`res/values`), used for notes without a section in the user's one. */
+private const val FALLBACK_LANGUAGE = "en"
