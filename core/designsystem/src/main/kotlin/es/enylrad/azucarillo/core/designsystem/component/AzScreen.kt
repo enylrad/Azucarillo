@@ -204,30 +204,46 @@ fun AzListRow(
     } else {
         Modifier
     }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(clickable)
-            .padding(vertical = AzSpacing.xSmall),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
-    ) {
-        if (icon != null) {
-            Box(contentAlignment = Alignment.Center) {
-                AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main)
-            }
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
-            AzText(title, style = AzucarilloTheme.typography.title)
-            if (subtitle != null) {
-                AzText(subtitle, style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
-            }
-        }
+    AzRowLayout(title, subtitle, icon, modifier.then(clickable)) {
         if (trailing != null) {
             trailing()
         } else if (onClick != null) {
             AzIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textMuted)
         }
+    }
+}
+
+/** What [AzListRow] and [AzSwitchRow] share: an icon, the title over the subtitle, and [trailing] at the end. */
+@Composable
+internal fun AzRowLayout(
+    title: String,
+    subtitle: String?,
+    icon: ImageVector?,
+    modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = AzSpacing.xSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
+    ) {
+        if (icon != null) {
+            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main)
+        }
+        Column(Modifier.weight(1f).then(textModifier), verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
+            AzText(title, style = AzucarilloTheme.typography.title)
+            if (subtitle != null) {
+                AzText(
+                    subtitle,
+                    style = AzucarilloTheme.typography.bodySmall,
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
+            }
+        }
+        trailing()
     }
 }
 

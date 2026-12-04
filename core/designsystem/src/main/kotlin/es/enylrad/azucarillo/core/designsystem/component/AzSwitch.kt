@@ -5,13 +5,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -31,7 +26,6 @@ import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
-import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -99,38 +93,24 @@ fun AzSwitchRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    val colors = AzucarilloTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .pressScale(interaction, pressedScale = AzMotion.PRESS_SURFACE)
-            .toggleable(
-                value = checked,
-                enabled = enabled,
-                role = Role.Switch,
-                interactionSource = interaction,
-                indication = null,
-                onValueChange = onCheckedChange,
-            )
-            .padding(vertical = AzSpacing.xSmall),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AzSpacing.large),
+    val toggle = Modifier
+        .pressScale(interaction, pressedScale = AzMotion.PRESS_SURFACE)
+        .toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Switch,
+            interactionSource = interaction,
+            indication = null,
+            onValueChange = onCheckedChange,
+        )
+    AzRowLayout(
+        title = title,
+        subtitle = subtitle,
+        icon = icon,
+        modifier = modifier.then(toggle),
+        textModifier = Modifier.alpha(if (enabled) 1f else DISABLED_TEXT_ALPHA),
     ) {
-        if (icon != null) {
-            AzIcon(icon, contentDescription = null, tint = AzucarilloTheme.accent.main)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .alpha(if (enabled) 1f else DISABLED_TEXT_ALPHA),
-            verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline),
-        ) {
-            AzText(title, style = AzucarilloTheme.typography.title)
-            if (subtitle != null) {
-                AzText(subtitle, style = AzucarilloTheme.typography.bodySmall, color = colors.textSecondary)
-            }
-        }
         AzSwitch(checked = checked, enabled = enabled)
     }
 }
