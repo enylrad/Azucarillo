@@ -1,6 +1,6 @@
 # Publishes the current version as a GitHub Release with its signed APK, which the in-app updater
-# downloads (see core/update). Only the newest $Keep releases are kept: older releases and their tags
-# are deleted once the new one is up.
+# downloads (see core/update). Every release and its tag stay, as the version history; only the
+# newest $Keep versions keep their APK, and older ones lose it once the new one is up.
 #
 #   1. On develop: raise versionCode and versionName in app/build.gradle.kts and write
 #      release-notes/<versionName>.md (shown in the app's update dialog).
@@ -119,16 +119,20 @@ gh release create $tag $out --repo $Repo --title "$appName $version" --notes-fil
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
 Write-Host "Published $tag with $out"
 
-# Keep only the newest $Keep releases. Their creation date orders them, so a hotfix of an older
-# line can't push the latest release out. Tags go with them (--cleanup-tag), locally as well.
-$releases = gh release list --repo $Repo --limit 200 --json tagName,createdAt,isDraft | ConvertFrom-Json
+# Only the newest $Keep versions keep their APK, to save space; older releases keep their notes and
+# tag, as the version history. Ordered by version, not by date, so a release recreated later or a
+# hotfix of an older line doesn't count as newer.
+$releases = gh release list --repo $Repo --limit 200 --json tagName,isDraft | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw "gh release list failed" }
-$old = $releases | Where-Object { -not $_.isDraft } | Sort-Object { [datetime]$_.createdAt } -Descending | Select-Object -Skip $Keep
+$published = $releases | Where-Object { -not $_.isDraft }
+$old = $published | Sort-Object { [version]$_.tagName.TrimStart("v") } -Descending | Select-Object -Skip $Keep
 foreach ($release in $old) {
-    Write-Host "Deleting old release $($release.tagName)"
-    gh release delete $release.tagName --repo $Repo --cleanup-tag --yes
-    if ($LASTEXITCODE -ne 0) { throw "gh release delete $($release.tagName) failed" }
-    # No stderr redirection here: under "Stop", PowerShell 5.1 turns it into a fatal error.
-    if (git tag --list $release.tagName) { git tag -d $release.tagName | Out-Null }
+    $assets = (gh release view $release.tagName --repo $Repo --json assets | ConvertFrom-Json).assets
+    if ($LASTEXITCODE -ne 0) { throw "gh release view $($release.tagName) failed" }
+    foreach ($asset in $assets) {
+        Write-Host "Deleting $($asset.name) from $($release.tagName)"
+        gh release delete-asset $release.tagName $asset.name --repo $Repo --yes
+        if ($LASTEXITCODE -ne 0) { throw "gh release delete-asset $($asset.name) failed" }
+    }
 }
-Write-Host "Kept the newest $Keep releases."
+Write-Host "Kept every release; only the newest $Keep have an APK."

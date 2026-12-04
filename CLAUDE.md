@@ -155,15 +155,16 @@ Steps, once the owner agrees:
    ```
    The script runs the tests, builds the signed APK, installs and opens it on an emulator (AVD
    `Test_Phone`, never a real phone), creates the GitHub release with the APK and the notes, and
-   then **deletes every release older than the newest three, with their tags**. It refuses to run
+   then **removes the APK from every release older than the newest three**: the releases, their
+   notes and tags stay, as the version history. It refuses to run
    if the tag isn't pushed, `HEAD` isn't the tag, the tag isn't on `master`, or the tree has
    changes.
    - **Start the emulator first.** If the script has to boot it, it can hang.
    - **Run it as its own `powershell` process, without redirecting its output.** It sets
      `$ErrorActionPreference = "Stop"`, and Gradle prints a harmless "Failed connection handshake"
      on stderr; inside another session or with `2>` that line becomes a fatal error.
-7. **Confirm:** `gh release list -R enylrad/Azucarillo` shows at most three releases, the new one
-   is *Latest* and has the APK. Close the emulator with `adb emu kill`.
+7. **Confirm:** `gh release list -R enylrad/Azucarillo` shows the new release as *Latest* with the
+   APK, and only the newest three still have one. Close the emulator with `adb emu kill`.
 
 The first install on the child's phone is by hand (the APK from the release). From then on the
 in-app updater does it: the repository is public, so it reads the releases without any token.
