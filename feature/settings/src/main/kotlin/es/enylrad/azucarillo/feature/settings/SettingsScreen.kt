@@ -1,13 +1,9 @@
 package es.enylrad.azucarillo.feature.settings
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +29,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +56,7 @@ import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
 import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
@@ -78,25 +74,11 @@ internal fun SettingsScreen(
     val parentMode by viewModel.parentMode.collectAsStateWithLifecycle()
     val parentAlerts by viewModel.parentAlerts.collectAsStateWithLifecycle()
     val parent = parentMode ?: return
-    val context = LocalContext.current
     // Turning reminders or alerts on asks for the system permission (Android 13+); refusing leaves
     // them off.
-    val notificationPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (parent) viewModel.onParentAlertsChange(granted) else viewModel.onRemindersChange(granted)
-    }
+    val notificationPermission = rememberNotificationPermission()
     val withPermission: (Boolean, (Boolean) -> Unit) -> Unit = { enabled, apply ->
-        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        if (enabled && needsPermission) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            apply(enabled)
-        }
+        if (enabled) notificationPermission.request(apply) else apply(false)
     }
     SettingsContent(
         parent = parent,
