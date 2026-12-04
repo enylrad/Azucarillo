@@ -24,6 +24,7 @@ import es.enylrad.azucarillo.feature.pairing.sharing.relative
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import java.time.Instant
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,10 +38,10 @@ fun FollowingNote(modifier: Modifier = Modifier) {
     val status by viewModel.following.collectAsStateWithLifecycle()
     val following = status ?: return
     // Ticks, so "1 minute ago" keeps counting while the screen stays open.
-    val now by produceState(System.currentTimeMillis()) {
+    val now by produceState(Instant.now()) {
         while (true) {
             delay(TICK)
-            value = System.currentTimeMillis()
+            value = Instant.now()
         }
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {

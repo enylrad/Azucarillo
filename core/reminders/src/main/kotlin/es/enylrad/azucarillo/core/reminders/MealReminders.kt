@@ -30,6 +30,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaDuration
 
 /**
  * One alarm per meal. Alarms are inexact (no special permission needed) and repeat by scheduling
@@ -90,7 +91,7 @@ class MealReminders @Inject constructor(
             // Capped well under the time a receiver is kept alive.
             withTimeoutOrNull(REFRESH_TIMEOUT) { sync.refresh() }
             // The meal's day, even when its time plus the margin went past midnight.
-            val day = LocalDateTime.now().minusMinutes(parent.marginMinutes.toLong()).toLocalDate()
+            val day = LocalDateTime.now().minus(parent.margin.toJavaDuration()).toLocalDate()
             if (meal !in repository.mealsDoneOn(day)) notifyParent(meal)
         }
     }
@@ -176,7 +177,7 @@ internal data class ReminderSetup(val plan: MealPlan, val parentAlerts: ParentAl
     fun alarmTimes(): Map<Meal, LocalTime> {
         val parent = parentAlerts ?: return Meal.entries.filter(plan::hasReminder).associateWith(plan::timeOf)
         if (!parent.on) return emptyMap()
-        return Meal.entries.associateWith { plan.timeOf(it).plusMinutes(parent.marginMinutes.toLong()) }
+        return Meal.entries.associateWith { plan.timeOf(it).plus(parent.margin.toJavaDuration()) }
     }
 }
 

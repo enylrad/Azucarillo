@@ -61,7 +61,7 @@
     <string name="settings_parent_alerts_summary">Si pasa una comida y su móvil no lo ha marcado.</string>
     <string name="settings_parent_alerts_margin">Cuánto esperar</string>
     <string name="settings_parent_alerts_margin_summary">Tras la hora de la comida, antes de avisarte.</string>
-    <string name="settings_parent_alerts_30">30 min</string>
-    <string name="settings_parent_alerts_60">1 h</string>
-    <string name="settings_parent_alerts_90">1 h 30</string>
+    <string name="settings_parent_alerts_minutes">%1$d min</string>
+    <string name="settings_parent_alerts_hours">%1$d h</string>
+    <string name="settings_parent_alerts_hours_minutes">%1$d h %2$d</string>
 </resources>

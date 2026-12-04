@@ -61,7 +61,7 @@
     <string name="settings_parent_alerts_summary">Si passa un menjar i el seu mòbil no l\'ha marcada.</string>
     <string name="settings_parent_alerts_margin">Quant esperar</string>
     <string name="settings_parent_alerts_margin_summary">Després de l\'hora del menjar, abans d\'avisar-te.</string>
-    <string name="settings_parent_alerts_30">30 min</string>
-    <string name="settings_parent_alerts_60">1 h</string>
-    <string name="settings_parent_alerts_90">1 h 30</string>
+    <string name="settings_parent_alerts_minutes">%1$d min</string>
+    <string name="settings_parent_alerts_hours">%1$d h</string>
+    <string name="settings_parent_alerts_hours_minutes">%1$d h %2$d</string>
 </resources>

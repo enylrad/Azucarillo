@@ -62,6 +62,7 @@ import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
 import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
 import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
 import java.time.LocalTime
+import kotlin.time.Duration
 
 @Composable
 internal fun SettingsScreen(
@@ -107,7 +108,7 @@ private fun SettingsContent(
     onRemindersChange: (Boolean) -> Unit,
     parentAlerts: ParentAlerts,
     onParentAlertsChange: (Boolean) -> Unit,
-    onParentAlertMarginChange: (Int) -> Unit,
+    onParentAlertMarginChange: (Duration) -> Unit,
     onMealReminderChange: (Meal, Boolean) -> Unit,
     onMealTimeChange: (Meal, LocalTime) -> Unit,
     onOpenSites: () -> Unit,
@@ -194,7 +195,7 @@ private fun SettingsContent(
 private fun ParentAlertsSection(
     alerts: ParentAlerts,
     onAlertsChange: (Boolean) -> Unit,
-    onMarginChange: (Int) -> Unit,
+    onMarginChange: (Duration) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
@@ -222,9 +223,9 @@ private fun ParentAlertsSection(
                     Spacer(Modifier.height(AzSpacing.large))
                     AzSegmented(
                         options = ParentAlerts.MARGINS,
-                        selected = alerts.marginMinutes,
+                        selected = alerts.margin,
                         onSelect = onMarginChange,
-                        label = { stringResource(marginLabel(it)) },
+                        label = { marginLabel(it) },
                     )
                 }
             }
@@ -232,10 +233,14 @@ private fun ParentAlertsSection(
     }
 }
 
-private fun marginLabel(minutes: Int): Int = when (minutes) {
-    30 -> R.string.settings_parent_alerts_30
-    90 -> R.string.settings_parent_alerts_90
-    else -> R.string.settings_parent_alerts_60
+/** "30 min", "1 h" or "1 h 30". */
+@Composable
+private fun marginLabel(margin: Duration): String = margin.toComponents { hours, minutes, _, _ ->
+    when {
+        hours == 0L -> stringResource(R.string.settings_parent_alerts_minutes, minutes)
+        minutes == 0 -> stringResource(R.string.settings_parent_alerts_hours, hours)
+        else -> stringResource(R.string.settings_parent_alerts_hours_minutes, hours, minutes)
+    }
 }
 
 @Composable

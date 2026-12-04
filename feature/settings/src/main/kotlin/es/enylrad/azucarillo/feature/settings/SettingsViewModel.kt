@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import javax.inject.Inject
+import kotlin.time.Duration
 
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
@@ -61,8 +62,8 @@ internal class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferences.setParentAlertsOn(on) }
     }
 
-    fun onParentAlertMarginChange(minutes: Int) {
-        viewModelScope.launch { preferences.setParentAlertMargin(minutes) }
+    fun onParentAlertMarginChange(margin: Duration) {
+        viewModelScope.launch { preferences.setParentAlertMargin(margin) }
     }
 
     fun onMealTimeChange(meal: Meal, time: LocalTime) {

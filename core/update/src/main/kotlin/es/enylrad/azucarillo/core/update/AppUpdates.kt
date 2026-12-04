@@ -20,10 +20,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toKotlinDuration
 
 /**
  * Entry point of the in-app updater: checks for a newer release, downloads and installs it.
@@ -65,9 +67,10 @@ class AppUpdates @Inject constructor(
                     if (manual) _state.value = UpdateState.Failed(UpdateError.NO_TOKEN)
                     return@launch
                 }
-                val now = System.currentTimeMillis()
-                val sinceLastCheck = (now - store.getCheckedAt()).milliseconds
-                if (!manual && sinceLastCheck < UPDATE_CHECK_INTERVAL) return@launch
+                val now = Instant.now()
+                val checkedAt = store.getCheckedAt()
+                val sinceLastCheck = checkedAt?.let { Duration.between(it, now).toKotlinDuration() }
+                if (!manual && sinceLastCheck != null && sinceLastCheck < UPDATE_CHECK_INTERVAL) return@launch
                 _state.value = UpdateState.Checking
                 platform.clearDownloads()
                 val next = try {
