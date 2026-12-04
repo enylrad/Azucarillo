@@ -14,6 +14,8 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
+import es.enylrad.azucarillo.core.preferences.data.UserPreferences
+import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
@@ -120,6 +122,7 @@ class SyncRepository @Inject internal constructor(
     private val store: SyncStore,
     private val rotation: RotationRepository,
     private val notifier: LinkedPhoneNotifier,
+    private val preferences: UserPreferences,
 ) {
     private val auth: FirebaseAuth get() = requireNotNull(backend).auth
     private val db: FirebaseFirestore get() = requireNotNull(backend).db
@@ -162,6 +165,7 @@ class SyncRepository @Inject internal constructor(
 
     /** Starts uploading (child) or following (parent) for as long as the process lives. */
     fun start() {
+        scope.launch { dropRestoredMirror() }
         if (!available) return
         scope.launch {
             store.family.collectLatest { family ->
@@ -206,8 +210,7 @@ class SyncRepository @Inject internal constructor(
         val family = store.family.first() ?: return@withLock
         store.clear()
         if (!family.owner) {
-            mirrored = null
-            rotation.restore(RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan()))
+            clearMirror()
         }
         // Best effort: if there's no connection now, the server copy is only ciphertext anyway.
         scope.launch {
@@ -379,6 +382,22 @@ class SyncRepository @Inject internal constructor(
         batch.commit().await()
     }
 
+    /**
+     * A parent's phone restored from a backup keeps its role and the child's data, but not the
+     * family key (it never leaves the phone), so it's back on the join screen holding a mirror it
+     * can no longer follow. Delete it, as unlinking would have. Only a parent's phone gets here:
+     * the join screen lets nobody record data of their own.
+     */
+    private suspend fun dropRestoredMirror() = mutex.withLock {
+        val orphan = store.family.first() == null && preferences.role.first() == AppRole.Parent
+        if (orphan && rotation.snapshot() != NO_DATA) clearMirror()
+    }
+
+    private suspend fun clearMirror() {
+        mirrored = null
+        rotation.restore(NO_DATA)
+    }
+
     private suspend fun leaveFamily(code: PairingCode) {
         val uid = auth.currentUser?.uid ?: return
         familyRef(code).collection(MEMBERS).document(uid).delete().await()
@@ -482,5 +501,8 @@ class SyncRepository @Inject internal constructor(
         val NETWORK_TIMEOUT = 20.seconds
         val RETRY_FIRST = 30.seconds
         val RETRY_MAX = 15.minutes
+
+        /** What a parent's phone holds when it follows no family: nothing of the child's. */
+        val NO_DATA = RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan())
     }
 }

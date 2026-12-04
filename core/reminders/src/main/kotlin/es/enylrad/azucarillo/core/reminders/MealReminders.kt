@@ -11,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
+import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Meal
@@ -39,7 +40,9 @@ import es.enylrad.azucarillo.core.designsystem.R as DesignR
  *
  * - **Child's phone:** at the meal's time, while reminders are on: time to inject.
  * - **A parent's phone:** the meal's time plus the parent's margin, while their alerts are on: it
- *   fetches the latest data first, then warns if the meal still has no injection recorded.
+ *   fetches the latest data first, then warns if the meal still has no injection recorded. Until
+ *   it follows a family (just installed, or restored from a backup) it has no child to watch, so
+ *   nothing rings.
  */
 @Singleton
 class MealReminders @Inject constructor(
@@ -54,10 +57,10 @@ class MealReminders @Inject constructor(
     private val setup: Flow<ReminderSetup> = combine(
         repository.mealPlan,
         sync.parentMode,
+        preferences.role,
         preferences.parentAlerts,
-    ) { plan, parent, alerts ->
-        ReminderSetup(plan, alerts.takeIf { parent })
-    }
+        ReminderSetup::of,
+    )
 
     /** Follows the setup for as long as the process lives, rescheduling on every change. */
     fun start() {
@@ -170,6 +173,22 @@ class MealReminders @Inject constructor(
 
 /** What rings on this phone: the meal plan, plus the alerts on a parent's phone (null on the child's). */
 internal data class ReminderSetup(val plan: MealPlan, val parentAlerts: ParentAlerts?) {
+
+    companion object {
+        /**
+         * The setup for a phone [following] a family or not, with its [role]. A parent's phone that
+         * follows none has no child to watch: its alerts stay off, and the child's meal reminders,
+         * which may have come with a backup, never ring there.
+         */
+        fun of(plan: MealPlan, following: Boolean, role: AppRole?, alerts: ParentAlerts): ReminderSetup {
+            val parentAlerts = when {
+                following -> alerts
+                role == AppRole.Parent -> ParentAlerts(on = false)
+                else -> null
+            }
+            return ReminderSetup(plan, parentAlerts)
+        }
+    }
 
     /**
      * When each meal's alarm rings; meals without one are missing. The child's phone rings at the

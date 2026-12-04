@@ -1,5 +1,6 @@
 package es.enylrad.azucarillo.core.reminders
 
+import es.enylrad.azucarillo.core.preferences.model.AppRole
 import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
@@ -41,6 +42,19 @@ class ReminderSetupTest {
     @Test
     fun `a parent's phone rings at none while its alerts are off`() {
         assertEquals(emptyMap(), ReminderSetup(plan, ParentAlerts(on = false)).alarmTimes())
+    }
+
+    @Test
+    fun `a parent's phone that follows no family rings at none`() {
+        assertEquals(emptyMap(), ReminderSetup.of(plan, following = false, AppRole.Parent, ParentAlerts()).alarmTimes())
+    }
+
+    @Test
+    fun `the role decides whose alarms ring`() {
+        val child = ReminderSetup.of(plan, following = false, AppRole.Child, ParentAlerts())
+        assertEquals(ReminderSetup(plan, parentAlerts = null), child)
+        val parent = ReminderSetup.of(plan, following = true, AppRole.Parent, ParentAlerts(marginMinutes = 30))
+        assertEquals(ParentAlerts(marginMinutes = 30), parent.parentAlerts)
     }
 
     @Test

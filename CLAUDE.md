@@ -188,7 +188,8 @@ a reinstall.
   scanning it.
 - **A parent's phone only looks** (`SyncRepository.parentMode`): its data is a mirror of the
   child's, so home, control and settings hide every action that changes it, and the child's meal
-  reminders don't ring there. Unlinking deletes the mirror.
+  reminders don't ring there. Unlinking deletes the mirror, and so does starting a parent's phone
+  that follows no family (restored from a backup, which never carries the family key).
 - **A parent's phone warns about a missed injection** (`MealReminders`, Settings → Alerts): an
   alarm at each of the child's meal times plus the parent's wait (30, 60 or 90 minutes) fetches
   the latest data, then notifies if that meal still has no injection. It runs on the parent's
