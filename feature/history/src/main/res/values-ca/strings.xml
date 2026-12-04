@@ -21,8 +21,6 @@
         <item quantity="many">Usat %1$d vegades en este període</item>
     </plurals>
     <string name="control_site_row">%1$s · %2$s · %3$s</string>
-    <string name="control_today">Hui</string>
-    <string name="control_yesterday">Ahir</string>
     <string name="control_body_description">Mapa del cos amb les punxades del període. Toca un punt per a veure quan es va usar.</string>
     <string name="control_edit">Corregir o esborrar</string>
     <string name="control_tab_map">Mapa</string>

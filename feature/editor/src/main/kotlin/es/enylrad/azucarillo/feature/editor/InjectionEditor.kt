@@ -60,10 +60,9 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
-import java.time.LocalDate
+import es.enylrad.azucarillo.core.ui.text.dayLabel
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * Dialog to correct a recorded injection, for when the child marked the wrong point, zone, meal or
@@ -121,7 +120,7 @@ private fun EditorDialog(
                 stringResource(
                     R.string.editor_recorded,
                     dayLabel(original.day, state.today),
-                    original.at.format(TIME),
+                    timeLabel(original.at),
                     original.site.describe(),
                 ),
                 style = AzucarilloTheme.typography.bodySmall,
@@ -273,7 +272,7 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
                 stringResource(
                     R.string.editor_delete_text,
                     dayLabel(original.day, state.today),
-                    original.at.format(TIME),
+                    timeLabel(original.at),
                     stringResource(original.meal.nameRes),
                     original.site.describe(),
                 ),
@@ -282,15 +281,6 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
         }
     }
 }
-
-@Composable
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> stringResource(R.string.editor_today)
-    today.minusDays(1) -> stringResource(R.string.editor_yesterday)
-    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-}
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 
 private val TemplateHeight = 170.dp
 

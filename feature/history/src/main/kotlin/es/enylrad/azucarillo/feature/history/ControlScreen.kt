@@ -72,10 +72,11 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import es.enylrad.azucarillo.core.ui.text.dayLabel
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
@@ -319,7 +320,7 @@ private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, 
                         stringResource(
                             R.string.control_site_row,
                             dayLabel(injection.day, state.today),
-                            injection.at.format(TIME),
+                            timeLabel(injection.at),
                             stringResource(injection.meal.nameRes),
                         ),
                         style = AzucarilloTheme.typography.bodySmall,
@@ -389,7 +390,7 @@ private fun DayCard(day: LocalDate, today: LocalDate, injections: List<Injection
         injections.forEach { injection ->
             val accent = accentColors(injection.site.zone.accent, AzucarilloTheme.colors.isDark)
             EditableRow(onClick = onEdit?.let { { it(injection) } }) {
-                AzText(injection.at.format(TIME), style = AzucarilloTheme.typography.numeric, color = accent.main)
+                AzText(timeLabel(injection.at), style = AzucarilloTheme.typography.numeric, color = accent.main)
                 Column(Modifier.weight(1f)) {
                     AzText(stringResource(injection.meal.nameRes), style = AzucarilloTheme.typography.label)
                     AzText(
@@ -440,14 +441,6 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
     }
 }
 
-@Composable
-private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> stringResource(R.string.control_today)
-    today.minusDays(1) -> stringResource(R.string.control_yesterday)
-    else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-}
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private const val MAX_SITE_ROWS = 8
 
 private val ControlTab.labelRes: Int

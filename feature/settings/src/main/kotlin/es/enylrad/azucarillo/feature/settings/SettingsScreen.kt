@@ -61,11 +61,11 @@ import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
 import es.enylrad.azucarillo.feature.settings.backup.BackupSettingsSection
 import es.enylrad.azucarillo.feature.update.settings.UpdateSettingsSection
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun SettingsScreen(
@@ -318,7 +318,7 @@ private fun MealRow(
     ) {
         AzListRow(
             title = stringResource(meal.nameRes),
-            subtitle = stringResource(R.string.settings_meal_time, time.format(TIME)),
+            subtitle = stringResource(R.string.settings_meal_time, timeLabel(time)),
             icon = meal.icon,
             onClick = onEditTime,
             trailing = {},
@@ -380,5 +380,3 @@ private fun Context.openAppLanguageSettings() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }
-
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")

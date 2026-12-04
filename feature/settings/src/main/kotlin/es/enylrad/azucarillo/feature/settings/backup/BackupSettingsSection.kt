@@ -32,6 +32,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
+import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.settings.R
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -219,7 +220,7 @@ private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -
 @Composable
 private fun whenLabel(time: LocalDateTime): String {
     val today = LocalDate.now()
-    val clock = time.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val clock = timeLabel(time)
     return when (time.toLocalDate()) {
         today -> stringResource(R.string.backup_today, clock)
         today.minusDays(1) -> stringResource(R.string.backup_yesterday, clock)
