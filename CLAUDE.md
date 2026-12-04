@@ -339,10 +339,11 @@ here, ask the owner before inventing one.
 - **Modern, typed APIs:** `kotlin.time.Duration` instead of millisecond `Long` overloads, KTX
   helpers (`toDrawable()`), lambda `Modifier.offset {}` for animated values, the SplashScreen API.
 - **Warnings are fixed, not silenced.** Lint, ktlint and compiler warnings get fixed; no unused
-  imports, parameters or code are left behind. ktlint misses imports of extension properties such
-  as `androidx.compose.ui.unit.dp`, so check imports by hand before committing. An error only the
-  IDE shows (Android Studio's bundled Kotlin older than the project's) is explained, not hidden
-  with `@OptIn`.
+  imports, parameters or code are left behind. ktlint's `no-unused-imports` (turned on in
+  `.editorconfig`) only matches names: an import whose name also appears elsewhere, such as a
+  named argument (`size = ...`), slips past it. Run Android Studio's Optimize Imports on the
+  changed files before committing. An error only the IDE shows (Android Studio's bundled Kotlin
+  older than the project's) is explained, not hidden with `@OptIn`.
 - **When something is fixed, sweep the whole project** for the same pattern before calling it
   done.
 - **Strings.** All user-visible text lives in string resources of the module that shows it:

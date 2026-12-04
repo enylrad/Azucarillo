@@ -23,6 +23,9 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_class-signature = disabled
 # Same for functions: a long signature stays one parameter per line, with the body opening beside it.
 ktlint_standard_function-signature = disabled
+# Off by default in ktlint 1.x. It matches names, so an import whose name also appears as a named
+# argument slips past it: Android Studio's Optimize Imports still has the last word.
+ktlint_standard_no-unused-imports = enabled
 
 [*.{xml,json,yml,yaml,toml}]
 indent_size = 4
