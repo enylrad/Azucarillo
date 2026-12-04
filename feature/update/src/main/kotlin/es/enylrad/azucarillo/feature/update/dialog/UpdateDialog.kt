@@ -1,9 +1,6 @@
 package es.enylrad.azucarillo.feature.update.dialog
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +19,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzProgressBar
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.update.model.UpdateState
@@ -80,7 +78,7 @@ private fun UpdateDialog(state: UpdateState, onUpdate: () -> Unit, onHide: () ->
             AnimatedContent(
                 targetState = state,
                 contentKey = { it::class },
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { azCrossfade() },
                 label = "updateProgress",
             ) { current ->
                 Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {

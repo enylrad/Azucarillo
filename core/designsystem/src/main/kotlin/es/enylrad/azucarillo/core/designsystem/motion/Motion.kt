@@ -25,7 +25,6 @@ import kotlin.time.times
 
 /** Shared motion timings, so the whole app moves with one rhythm. */
 object AzMotion {
-    const val FAST = 160
     const val MEDIUM = 300
     const val SLOW = 450
 

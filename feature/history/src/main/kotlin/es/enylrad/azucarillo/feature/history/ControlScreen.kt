@@ -2,10 +2,6 @@ package es.enylrad.azucarillo.feature.history
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,6 +55,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
@@ -124,7 +121,7 @@ private fun ControlContent(
         )
         AnimatedContent(
             targetState = state.tab,
-            transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+            transitionSpec = { azCrossfade() },
             label = "controlTab",
         ) { tab ->
             Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
@@ -196,7 +193,7 @@ private fun HistoryTab(
     MonthPicker(state, onPreviousMonth, onNextMonth, Modifier.azEntrance(1))
     AnimatedContent(
         targetState = state.month to state.byDay,
-        transitionSpec = { fadeIn(tween(AzMotion.MEDIUM)) togetherWith fadeOut(tween(AzMotion.FAST)) },
+        transitionSpec = { azCrossfade() },
         contentKey = { it.first },
         label = "historyMonth",
     ) { (_, days) ->

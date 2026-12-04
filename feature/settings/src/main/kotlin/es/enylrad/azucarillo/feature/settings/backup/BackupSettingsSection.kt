@@ -3,9 +3,6 @@ package es.enylrad.azucarillo.feature.settings.backup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +27,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -151,7 +149,7 @@ private fun autoSubtitle(state: BackupUiState): String {
 private fun BackupStatus(message: BackupMessage?) {
     AnimatedContent(
         targetState = message,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { azCrossfade() },
         label = "backupStatus",
     ) { current ->
         val style = AzucarilloTheme.typography.bodySmall

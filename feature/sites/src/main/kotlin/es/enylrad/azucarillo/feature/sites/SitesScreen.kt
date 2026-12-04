@@ -1,9 +1,6 @@
 package es.enylrad.azucarillo.feature.sites
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +32,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
@@ -109,7 +107,7 @@ private fun SitesContent(
             )
             AnimatedContent(
                 targetState = state.zone,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { azCrossfade() },
                 label = "sitesZone",
             ) { zone ->
                 Templates(zone, state, onSiteClick)
