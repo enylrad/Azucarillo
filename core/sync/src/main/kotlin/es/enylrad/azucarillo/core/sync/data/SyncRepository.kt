@@ -26,6 +26,7 @@ import es.enylrad.azucarillo.core.sync.model.Sealed
 import es.enylrad.azucarillo.core.sync.model.SharedDataError
 import es.enylrad.azucarillo.core.sync.model.SharedDataException
 import es.enylrad.azucarillo.core.sync.model.SyncDocuments
+import es.enylrad.azucarillo.core.sync.model.SyncPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -279,23 +280,21 @@ class SyncRepository @Inject internal constructor(
         val documents = SyncDocuments.split(rotation.snapshot(), LocalDateTime.now())
         val data = familyRef(code).collection(DATA)
         val remote = data.get().await().documents.map { it.id }.toSet()
+        val plan = SyncPlan.uploadPlan(documents, remote, uploaded)
         val batch = db.batch()
-        documents.forEach { (id, plain) ->
-            // Months that didn't change aren't rewritten; the state always is, as a sign of life.
-            if (id !in remote || uploaded[id] != plain.contentHashCode()) {
-                val sealed = FamilyCrypto.seal(code.key, plain, aad(code, id))
-                batch.set(
-                    data.document(id),
-                    mapOf(
-                        FIELD_FORMAT to SyncDocuments.FORMAT,
-                        FIELD_NONCE to Blob.fromBytes(sealed.nonce),
-                        FIELD_DATA to Blob.fromBytes(sealed.data),
-                        FIELD_UPDATED_AT to FieldValue.serverTimestamp(),
-                    ),
-                )
-            }
+        plan.write.forEach { id ->
+            val sealed = FamilyCrypto.seal(code.key, documents.getValue(id), SyncPlan.aad(code, id))
+            batch.set(
+                data.document(id),
+                mapOf(
+                    FIELD_FORMAT to SyncDocuments.FORMAT,
+                    FIELD_NONCE to Blob.fromBytes(sealed.nonce),
+                    FIELD_DATA to Blob.fromBytes(sealed.data),
+                    FIELD_UPDATED_AT to FieldValue.serverTimestamp(),
+                ),
+            )
         }
-        (remote - documents.keys).filter(SyncDocuments::isDocumentId).forEach { batch.delete(data.document(it)) }
+        plan.delete.forEach { batch.delete(data.document(it)) }
         batch.commit().await()
         uploaded.clear()
         documents.forEach { (id, plain) -> uploaded[id] = plain.contentHashCode() }
@@ -317,18 +316,16 @@ class SyncRepository @Inject internal constructor(
                     .map { LinkedPhone(it.id, it.getString(FIELD_NAME), thisPhone = it.id == thisUid) }
                 viewers.value = phones
                 // The cache may lack phones the server has; comparing with it would report them as new.
-                if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones)
+                if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones, thisUid)
             }
         }
     }
 
-    private suspend fun noticeNewPhones(phones: List<LinkedPhone>) {
-        val others = phones.filterNot { it.thisPhone }
-        val ids = others.mapTo(mutableSetOf()) { it.id }
-        // The first time, right after linking, every other phone was already there: nothing to warn about.
-        val known = store.knownPhones()
-        if (known != null) others.filter { it.id !in known }.forEach(notifier::newPhone)
-        if (ids != known) store.setKnownPhones(ids)
+    private suspend fun noticeNewPhones(phones: List<LinkedPhone>, thisUid: String) {
+        val ids = phones.mapTo(mutableSetOf()) { it.id }
+        val plan = SyncPlan.newPhones(ids, thisUid, store.knownPhones())
+        phones.filter { it.id in plan.notify }.forEach(notifier::newPhone)
+        plan.remember?.let { store.setKnownPhones(it) }
     }
 
     private suspend fun follow(code: PairingCode) = coroutineScope {
@@ -352,31 +349,23 @@ class SyncRepository @Inject internal constructor(
 
     /** Opens the family's documents and writes them into this phone's database. */
     private suspend fun mirror(code: PairingCode, snapshot: QuerySnapshot) {
-        val sealed = snapshot.documents.filter { SyncDocuments.isDocumentId(it.id) }
-        // Nothing yet: the child's phone hasn't uploaded since it started sharing.
-        if (sealed.none { it.id == SyncDocuments.STATE }) return
-        val plain = sealed.associate { it.id to open(code, it) }
-        if (plain[SyncDocuments.STATE] == null) throw SyncException(SyncError.Unreadable)
-        val documents = plain.filterValues { it != null }.mapValues { it.value!! }
-        val digest = documents.entries.sortedBy { it.key }.fold(0) { acc, (id, bytes) ->
-            31 * (31 * acc + id.hashCode()) + bytes.contentHashCode()
-        }
-        if (digest == mirrored) return
-        val shared = try {
-            SyncDocuments.merge(documents)
+        val sealed = snapshot.documents.associate { it.id to it.sealed() }
+        val opened = try {
+            SyncPlan.openShared(code, sealed, mirrored) ?: return
         } catch (e: SharedDataException) {
             val error = if (e.error == SharedDataError.NewerFormat) SyncError.NewerVersion else SyncError.Unreadable
             throw SyncException(error, e)
         }
-        rotation.restore(shared.snapshot)
-        shared.updatedAt?.let { store.setLastSync(it) }
-        mirrored = digest
+        rotation.restore(opened.shared.snapshot)
+        opened.shared.updatedAt?.let { store.setLastSync(it) }
+        mirrored = opened.digest
     }
 
-    private fun open(code: PairingCode, document: DocumentSnapshot): ByteArray? {
-        val nonce = document.getBlob(FIELD_NONCE)?.toBytes() ?: return null
-        val data = document.getBlob(FIELD_DATA)?.toBytes() ?: return null
-        return FamilyCrypto.open(code.key, Sealed(nonce, data), aad(code, document.id))
+    /** The sealed fields of [this] document; null when any is missing. */
+    private fun DocumentSnapshot.sealed(): Sealed? {
+        val nonce = getBlob(FIELD_NONCE)?.toBytes() ?: return null
+        val data = getBlob(FIELD_DATA)?.toBytes() ?: return null
+        return Sealed(nonce, data)
     }
 
     private suspend fun deleteFamily(code: PairingCode) {
@@ -462,8 +451,6 @@ class SyncRepository @Inject internal constructor(
     }
 
     private fun familyRef(code: PairingCode): DocumentReference = db.collection(FAMILIES).document(code.familyId)
-
-    private fun aad(code: PairingCode, id: String) = "${code.familyId}/$id"
 
     private fun snapshots(
         listen: (EventListener<QuerySnapshot>) -> ListenerRegistration,
