@@ -4,9 +4,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
 /**
- * Updates are distributed without Google Play: each version is a GitHub Release of the private
- * repository with its signed APK (see scripts/publish-release.ps1), read with a fine-grained,
- * read-only token the user enters in Settings.
+ * Updates are distributed without Google Play: each version is a GitHub Release of the public
+ * repository with its signed APK (see scripts/publish-release.ps1), read without any credentials.
  */
 const val UPDATE_REPOSITORY = "enylrad/Azucarillo"
 
@@ -28,12 +27,10 @@ data class AppRelease(
 )
 
 enum class UpdateError {
-    NO_TOKEN,
+    /** GitHub turned the request away for now: too many requests from this network. */
+    RATE_LIMITED,
 
-    /** GitHub rejected the token: expired, revoked or mistyped. */
-    BAD_TOKEN,
-
-    /** No release with an APK, or the token can't see the repository. */
+    /** No release with an APK has been published. */
     NOT_FOUND,
     NETWORK,
     DOWNLOAD,

@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Throttled and silent without a token, so it is cheap to call on every start.
+        // Throttled, so it is cheap to call on every start.
         appUpdates.check(manual = false)
     }
 

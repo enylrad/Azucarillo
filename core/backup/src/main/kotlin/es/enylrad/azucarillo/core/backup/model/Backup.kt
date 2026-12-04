@@ -24,8 +24,8 @@ import java.time.LocalTime
 
 /**
  * A copy of everything the family set up and recorded: the history, the rotation, the meal plan and
- * the theme. Never the updater's token. Values are stored by name, like the app's own stores, so a
- * backup keeps loading when enums are reordered.
+ * the theme. Values are stored by name, like the app's own stores, so a backup keeps loading when
+ * enums are reordered.
  *
  * The file format is versioned by [format]; a later version must keep reading format 1.
  */
