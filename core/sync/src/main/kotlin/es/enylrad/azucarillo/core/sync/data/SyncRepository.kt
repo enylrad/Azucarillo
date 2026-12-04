@@ -189,8 +189,8 @@ class SyncRepository @Inject internal constructor(
             online {
                 val uid = signIn()
                 val family = familyRef(code)
-                family.set(mapOf("owner" to uid, "createdAt" to FieldValue.serverTimestamp())).await()
-                family.collection(PRIVATE).document(JOIN).set(mapOf("secret" to code.joinSecret)).await()
+                family.set(mapOf(FIELD_OWNER to uid, FIELD_CREATED_AT to FieldValue.serverTimestamp())).await()
+                family.collection(PRIVATE).document(JOIN).set(mapOf(FIELD_SECRET to code.joinSecret)).await()
             }
         } catch (e: SyncException) {
             // Don't leave a half-made family behind (best effort, like stop()).
@@ -232,9 +232,9 @@ class SyncRepository @Inject internal constructor(
             online {
                 val uid = signIn()
                 val details = buildMap<String, Any> {
-                    put("secret", code.joinSecret)
-                    put("joinedAt", FieldValue.serverTimestamp())
-                    name?.trim()?.take(NAME_MAX)?.takeIf { it.isNotEmpty() }?.let { put("name", it) }
+                    put(FIELD_SECRET, code.joinSecret)
+                    put(FIELD_JOINED_AT, FieldValue.serverTimestamp())
+                    name?.trim()?.take(NAME_MAX)?.takeIf { it.isNotEmpty() }?.let { put(FIELD_NAME, it) }
                 }
                 try {
                     familyRef(code).collection(MEMBERS).document(uid).set(details).await()
@@ -287,10 +287,10 @@ class SyncRepository @Inject internal constructor(
                 batch.set(
                     data.document(id),
                     mapOf(
-                        "v" to SyncDocuments.FORMAT,
-                        "nonce" to Blob.fromBytes(sealed.nonce),
-                        "data" to Blob.fromBytes(sealed.data),
-                        "updatedAt" to FieldValue.serverTimestamp(),
+                        FIELD_FORMAT to SyncDocuments.FORMAT,
+                        FIELD_NONCE to Blob.fromBytes(sealed.nonce),
+                        FIELD_DATA to Blob.fromBytes(sealed.data),
+                        FIELD_UPDATED_AT to FieldValue.serverTimestamp(),
                     ),
                 )
             }
@@ -313,8 +313,8 @@ class SyncRepository @Inject internal constructor(
             val membersRef = familyRef(code).collection(MEMBERS)
             snapshots { membersRef.addSnapshotListener(MetadataChanges.INCLUDE, it) }.collect { members ->
                 val phones = members.documents
-                    .sortedBy { it.getTimestamp("joinedAt") }
-                    .map { LinkedPhone(it.id, it.getString("name"), thisPhone = it.id == thisUid) }
+                    .sortedBy { it.getTimestamp(FIELD_JOINED_AT) }
+                    .map { LinkedPhone(it.id, it.getString(FIELD_NAME), thisPhone = it.id == thisUid) }
                 viewers.value = phones
                 // The cache may lack phones the server has; comparing with it would report them as new.
                 if (noticeNew && !members.metadata.isFromCache) noticeNewPhones(phones)
@@ -374,8 +374,8 @@ class SyncRepository @Inject internal constructor(
     }
 
     private fun open(code: PairingCode, document: DocumentSnapshot): ByteArray? {
-        val nonce = document.getBlob("nonce")?.toBytes() ?: return null
-        val data = document.getBlob("data")?.toBytes() ?: return null
+        val nonce = document.getBlob(FIELD_NONCE)?.toBytes() ?: return null
+        val data = document.getBlob(FIELD_DATA)?.toBytes() ?: return null
         return FamilyCrypto.open(code.key, Sealed(nonce, data), aad(code, document.id))
     }
 
@@ -505,6 +505,17 @@ class SyncRepository @Inject internal constructor(
         const val JOIN = "join"
         const val MEMBERS = "members"
         const val DATA = "data"
+
+        // Document fields. The access rules (firebase/firestore.rules) check them by these names.
+        const val FIELD_OWNER = "owner"
+        const val FIELD_CREATED_AT = "createdAt"
+        const val FIELD_SECRET = "secret"
+        const val FIELD_JOINED_AT = "joinedAt"
+        const val FIELD_NAME = "name"
+        const val FIELD_FORMAT = "v"
+        const val FIELD_NONCE = "nonce"
+        const val FIELD_DATA = "data"
+        const val FIELD_UPDATED_AT = "updatedAt"
         const val NAME_MAX = 40
         val DEBOUNCE = 1500.milliseconds
         val NETWORK_TIMEOUT = 20.seconds
