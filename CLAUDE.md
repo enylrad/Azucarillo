@@ -386,6 +386,18 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 - **Smoke test without publishing:** `scripts\publish-release.ps1 -SmokeTestOnly`.
 - A debug build can't be installed over a release build (different signatures): uninstall first.
 
+**Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
+when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck` and `assembleDebug`. Turn
+them on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+While the repository is private the hooks are the only gate. If it goes public, add a GitHub
+Actions workflow that runs the same checks on every pull request, plus a ruleset on `develop` and
+`master` that requires it and blocks direct pushes.
+
 Before opening a pull request, the unit tests and `assembleDebug` pass. Changes to the rotation,
 templates or body map are also checked on the emulator: the highlighted side and point must match
 the child's real left and right.

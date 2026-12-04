@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuses a push unless what develop must always hold passes: unit tests, ktlint and the debug build.
+. "$(dirname "$0")/gradle.sh"
+echo "pre-push: tests, ktlint and the debug build"
+if ! gradle testDebugUnitTest :core:common:test ktlintCheck :app:assembleDebug; then
+    echo "pre-push: checks failed; nothing was pushed." >&2
+    exit 1
+fi
