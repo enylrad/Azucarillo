@@ -185,7 +185,9 @@ keeps a backup of `keystore/` and `keystore.properties`.
 
 Phone stores that hold a credential are left out of Android backups (`backup_rules.xml`,
 `data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
-The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
+**Nothing goes to Google's cloud backup**: the app's own backup files keep the data. The rotation
+and the injection history do travel in a device-to-device transfer (cable or Wi-Fi, local), so a
+new phone set up from the old one keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
 a reinstall. So is the updater's store (`datastore/updater.preferences_pb`), which only tracks this
 install's checks; versions before 0.5.0 kept a GitHub token there, deleted on the first start.

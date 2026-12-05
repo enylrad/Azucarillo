@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Auto Backup before Android 12; see data_extraction_rules.xml for Android 12 and later. -->
 <full-backup-content>
+    <!--
+        Only moving to a new phone by cable or Wi-Fi, never Google's cloud: the app's own backup
+        files (core:backup) keep the data instead.
+    -->
+    <!-- The DataStore files, under the names their modules give them (UserPreferences, RotationStore.FILE_NAME). -->
+    <include domain="file" path="datastore" requireFlags="deviceToDeviceTransfer" />
+    <!-- The injection history: InjectionDatabase.FILE_NAME and the journal files Room keeps beside it. -->
+    <include domain="database" path="injections.db" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="injections.db-wal" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="injections.db-shm" requireFlags="deviceToDeviceTransfer" />
     <!-- The updater's checks belong to this install; versions before 0.5.0 also kept a GitHub token here. -->
     <exclude domain="file" path="datastore/updater.preferences_pb" />
     <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
