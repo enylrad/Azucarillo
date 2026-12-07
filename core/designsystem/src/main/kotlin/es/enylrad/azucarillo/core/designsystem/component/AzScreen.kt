@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -93,30 +94,7 @@ fun AzScreen(
             }
         }
         if (bottomBar != null) {
-            val colors = AzucarilloTheme.colors
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                    // Fades the content into the background so the bar reads as its own layer.
-                    .background(
-                        Brush.verticalGradient(
-                            0f to colors.backgroundBottom.copy(alpha = 0f),
-                            BAR_FADE_END to colors.backgroundBottom.copy(alpha = BAR_FADE_ALPHA),
-                            1f to colors.backgroundBottom,
-                        ),
-                    )
-                    .navigationBarsPadding()
-                    .padding(
-                        start = AzSpacing.xLarge,
-                        end = AzSpacing.xLarge,
-                        top = AzSpacing.largePlus,
-                        bottom = AzSpacing.smallPlus,
-                    ),
-            ) {
-                bottomBar()
-            }
+            PinnedBar(onHeightChange = { barHeight = with(density) { it.toDp() } }, content = bottomBar)
         }
         AzToastHost(
             message = toast,
@@ -126,6 +104,38 @@ fun AzScreen(
             onAction = onToastAction,
             bottomOffset = if (bottomBar != null) barHeight else 0.dp,
         )
+    }
+}
+
+/**
+ * [AzScreen]'s bottom bar, pinned above the navigation bar. It reports its height in pixels to
+ * [onHeightChange], so the content can leave room to scroll out from under it.
+ */
+@Composable
+private fun BoxScope.PinnedBar(onHeightChange: (Int) -> Unit, content: @Composable () -> Unit) {
+    val colors = AzucarilloTheme.colors
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .onSizeChanged { onHeightChange(it.height) }
+            // Fades the content into the background so the bar reads as its own layer.
+            .background(
+                Brush.verticalGradient(
+                    0f to colors.backgroundBottom.copy(alpha = 0f),
+                    BAR_FADE_END to colors.backgroundBottom.copy(alpha = BAR_FADE_ALPHA),
+                    1f to colors.backgroundBottom,
+                ),
+            )
+            .navigationBarsPadding()
+            .padding(
+                start = AzSpacing.xLarge,
+                end = AzSpacing.xLarge,
+                top = AzSpacing.largePlus,
+                bottom = AzSpacing.smallPlus,
+            ),
+    ) {
+        content()
     }
 }
 

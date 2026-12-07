@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
@@ -83,26 +85,11 @@ fun AzButton(
         tween(AzMotion.MEDIUM),
         label = "buttonContent",
     )
-    val background = when (style) {
-        AzButtonStyle.Primary, AzButtonStyle.Danger ->
-            Modifier
-                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
-                .clip(shape)
-                .background(accent.gradient)
-
-        AzButtonStyle.Secondary ->
-            Modifier
-                .clip(shape)
-                .background(colors.glassStrong)
-                .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
-
-        AzButtonStyle.Ghost -> Modifier.clip(shape)
-    }
     Box(
         modifier = modifier
             .alpha(contentAlpha)
             .pressScale(interaction)
-            .then(background)
+            .then(style.background(accent, colors.glassStrong, shape, enabled))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -115,22 +102,46 @@ fun AzButton(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            AnimatedContent(
-                targetState = loading,
-                transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
-                label = "buttonLoading",
-            ) { isLoading ->
-                if (isLoading) {
-                    AzSpinner(size = SpinnerSize, color = contentColor)
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (icon != null) AzIcon(icon, contentDescription = null, size = AzIconSize.xSmall)
-                        AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
-                    }
-                }
+            LabelOrSpinner(text, icon, loading, contentColor)
+        }
+    }
+}
+
+/** What sits behind the label in this style; [glassFill] is the secondary style's. */
+private fun AzButtonStyle.background(accent: AccentColors, glassFill: Color, shape: Shape, enabled: Boolean): Modifier =
+    when (this) {
+        AzButtonStyle.Primary, AzButtonStyle.Danger ->
+            Modifier
+                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
+                .clip(shape)
+                .background(accent.gradient)
+
+        AzButtonStyle.Secondary ->
+            Modifier
+                .clip(shape)
+                .background(glassFill)
+                .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
+
+        AzButtonStyle.Ghost -> Modifier.clip(shape)
+    }
+
+/** The icon and label, or a spinner of the same size while [loading]. */
+@Composable
+private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, contentColor: Color) {
+    AnimatedContent(
+        targetState = loading,
+        transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
+        label = "buttonLoading",
+    ) { isLoading ->
+        if (isLoading) {
+            AzSpinner(size = SpinnerSize, color = contentColor)
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) AzIcon(icon, contentDescription = null, size = AzIconSize.xSmall)
+                AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
             }
         }
     }

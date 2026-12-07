@@ -26,8 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -55,7 +57,6 @@ fun AzTextField(
     val colors = AzucarilloTheme.colors
     val accent = AzucarilloTheme.accent
     val danger = AzucarilloTheme.danger
-    val shape = AzucarilloTheme.shapes.control
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val edge by animateColorAsState(
@@ -86,28 +87,13 @@ fun AzTextField(
             interactionSource = interaction,
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shape)
-                        .background(colors.glassStrong)
-                        .border(if (focused || error != null) AzStroke.focused else AzStroke.thin, edge, shape)
-                        .padding(
-                            start = AzSpacing.large,
-                            end = if (trailing != null) AzSpacing.xSmall else AzSpacing.large,
-                            top = AzSpacing.mediumPlus,
-                            bottom = AzSpacing.mediumPlus,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        if (value.isEmpty() && placeholder != null) {
-                            AzText(placeholder, color = colors.textMuted, maxLines = 1)
-                        }
-                        inner()
-                    }
-                    trailing?.invoke()
-                }
+                DecorationBox(
+                    edge = edge,
+                    edgeWidth = if (focused || error != null) AzStroke.focused else AzStroke.thin,
+                    placeholder = placeholder.takeIf { value.isEmpty() },
+                    trailing = trailing,
+                    inner = inner,
+                )
             },
         )
         val shownError = rememberWhileShowing(error, showing = error != null)
@@ -118,5 +104,40 @@ fun AzTextField(
         ) {
             AzText(shownError.orEmpty(), style = AzucarilloTheme.typography.bodySmall, color = danger.main)
         }
+    }
+}
+
+/** The field's glass box around the typed text ([inner]), with the [placeholder] behind it while it is empty. */
+@Composable
+private fun DecorationBox(
+    edge: Color,
+    edgeWidth: Dp,
+    placeholder: String?,
+    trailing: (@Composable () -> Unit)?,
+    inner: @Composable () -> Unit,
+) {
+    val colors = AzucarilloTheme.colors
+    val shape = AzucarilloTheme.shapes.control
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.glassStrong)
+            .border(edgeWidth, edge, shape)
+            .padding(
+                start = AzSpacing.large,
+                end = if (trailing != null) AzSpacing.xSmall else AzSpacing.large,
+                top = AzSpacing.mediumPlus,
+                bottom = AzSpacing.mediumPlus,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) {
+            if (placeholder != null) {
+                AzText(placeholder, color = colors.textMuted, maxLines = 1)
+            }
+            inner()
+        }
+        trailing?.invoke()
     }
 }
