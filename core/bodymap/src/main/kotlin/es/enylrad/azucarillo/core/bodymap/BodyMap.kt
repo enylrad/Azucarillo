@@ -23,6 +23,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
@@ -31,6 +33,8 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import es.enylrad.azucarillo.core.rotation.model.usageBySite
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import kotlin.math.atan2
 
 /**
@@ -266,4 +270,22 @@ private fun DrawScope.drawSilhouette(mapper: Mapper, fill: Color, outline: Color
         lineTo(bottom.x, bottom.y)
     }
     drawPath(crotch, outline, style = stroke)
+}
+
+@PreviewLightDark
+@Composable
+private fun BodyMapPreview() {
+    AzPreviewColumn {
+        BodyMap(highlight = PreviewRotation.state.nextSite(Zone.ABDOMEN))
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BodyMapRecencyPreview() {
+    val today = PreviewRotation.today
+    val dots = usageBySite(PreviewRotation.injections).mapValues { (_, usage) -> recencyColor(usage.recency(today)) }
+    AzPreviewColumn {
+        BodyMap(dots = dots, showLabels = false)
+    }
 }

@@ -28,7 +28,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import es.enylrad.azucarillo.core.designsystem.component.AzText
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
@@ -37,6 +39,7 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.template
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import kotlin.math.min
 
 /**
@@ -225,6 +228,30 @@ private fun DrawScope.drawSite(
             end = Offset(center.x + arm, center.y + arm),
             strokeWidth = radius * 0.14f,
             cap = StrokeCap.Round,
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SiteTemplateRotationPreview() {
+    val state = PreviewRotation.state
+    AzPreviewColumn {
+        Zone.entries.forEach { zone ->
+            val next = state.nextSite(zone)
+            SiteTemplate(zone = zone, mark = rotationMarks(next, state.disabled), activeSide = next?.side)
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LabeledSiteTemplatePreview() {
+    AzPreviewColumn {
+        LabeledSiteTemplate(
+            zone = Zone.ARMS,
+            mark = selectionMarks(PreviewRotation.state.nextSite(Zone.ARMS)),
+            labelStyle = AzucarilloTheme.typography.label,
         )
     }
 }
