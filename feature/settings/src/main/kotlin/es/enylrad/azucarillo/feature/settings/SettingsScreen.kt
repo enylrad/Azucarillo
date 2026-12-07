@@ -144,29 +144,13 @@ private fun SettingsContent(
         }
 
         SectionHeader(stringResource(R.string.settings_reminders), Modifier.azEntrance(2))
-        AzCard(Modifier.azEntrance(3)) {
-            AzSwitchRow(
-                title = stringResource(R.string.settings_reminders_switch),
-                subtitle = stringResource(R.string.settings_reminders_summary),
-                icon = Icons.Rounded.Notifications,
-                checked = mealPlan.remindersOn,
-                onCheckedChange = onRemindersChange,
-            )
-            AnimatedVisibility(mealPlan.remindersOn) {
-                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
-                    Spacer(Modifier.height(AzSpacing.xxSmall))
-                    Meal.entries.forEach { meal ->
-                        MealRow(
-                            meal = meal,
-                            time = mealPlan.timeOf(meal),
-                            enabled = mealPlan.reminderOf(meal),
-                            onEnabledChange = { onMealReminderChange(meal, it) },
-                            onEditTime = { editingMeal = meal },
-                        )
-                    }
-                }
-            }
-        }
+        Reminders(
+            mealPlan = mealPlan,
+            onRemindersChange = onRemindersChange,
+            onMealReminderChange = onMealReminderChange,
+            onEditTime = { editingMeal = it },
+            modifier = Modifier.azEntrance(3),
+        )
 
         Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(4))
         General(versionName, language, Modifier.azEntrance(5))
@@ -187,6 +171,40 @@ private fun SettingsContent(
                 editingMeal = null
             },
         )
+    }
+}
+
+/** The meal reminders switch and, while it is on, each meal's own switch and time. */
+@Composable
+private fun Reminders(
+    mealPlan: MealPlan,
+    onRemindersChange: (Boolean) -> Unit,
+    onMealReminderChange: (Meal, Boolean) -> Unit,
+    onEditTime: (Meal) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        AzSwitchRow(
+            title = stringResource(R.string.settings_reminders_switch),
+            subtitle = stringResource(R.string.settings_reminders_summary),
+            icon = Icons.Rounded.Notifications,
+            checked = mealPlan.remindersOn,
+            onCheckedChange = onRemindersChange,
+        )
+        AnimatedVisibility(mealPlan.remindersOn) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
+                Spacer(Modifier.height(AzSpacing.xxSmall))
+                Meal.entries.forEach { meal ->
+                    MealRow(
+                        meal = meal,
+                        time = mealPlan.timeOf(meal),
+                        enabled = mealPlan.reminderOf(meal),
+                        onEnabledChange = { onMealReminderChange(meal, it) },
+                        onEditTime = { onEditTime(meal) },
+                    )
+                }
+            }
+        }
     }
 }
 
