@@ -85,8 +85,8 @@ private fun SitesContent(
             label = { stringResource(it.labelRes) },
             modifier = Modifier.azEntrance(1),
         )
-        SitesCard(state, onSiteClick, Modifier.azEntrance(2))
-        SitesActions(state, onEnableAll, onResetRequested, Modifier.azEntrance(3))
+        TemplatesCard(state, onSiteClick, Modifier.azEntrance(2))
+        Actions(state, onEnableAll, onResetRequested, Modifier.azEntrance(3))
     }
     if (state.confirmReset) {
         ResetDialog(state.zone, onResetDismissed, onResetConfirmed)
@@ -95,7 +95,7 @@ private fun SitesContent(
 
 /** The mode's hint, the zone's templates and how many of its points are on. */
 @Composable
-private fun SitesCard(state: SitesUiState, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
+private fun TemplatesCard(state: SitesUiState, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
     AzCard(modifier.fillMaxWidth(), glow = true) {
         AzText(
             text = stringResource(
@@ -129,7 +129,7 @@ private fun SitesCard(state: SitesUiState, onSiteClick: (Site) -> Unit, modifier
 }
 
 @Composable
-private fun SitesActions(
+private fun Actions(
     state: SitesUiState,
     onEnableAll: () -> Unit,
     onResetRequested: () -> Unit,
