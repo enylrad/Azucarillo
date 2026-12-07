@@ -81,37 +81,43 @@ private fun UpdateDialog(state: UpdateState, onUpdate: () -> Unit, onHide: () ->
                 transitionSpec = { azCrossfade() },
                 label = "updateProgress",
             ) { current ->
-                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
-                    when (current) {
-                        is UpdateState.Downloading -> {
-                            val percent = (current.progress * PERCENT).toInt()
-                            AzProgressBar(progress = current.progress)
-                            AzText(
-                                text = stringResource(R.string.update_downloading, percent),
-                                style = AzucarilloTheme.typography.caption,
-                                color = AzucarilloTheme.colors.textSecondary,
-                            )
-                        }
-
-                        is UpdateState.Installing -> {
-                            AzProgressBar(progress = null)
-                            AzText(
-                                text = stringResource(R.string.update_installing),
-                                style = AzucarilloTheme.typography.caption,
-                                color = AzucarilloTheme.colors.textSecondary,
-                            )
-                        }
-
-                        is UpdateState.Failed -> AzText(
-                            text = stringResource(current.error.messageRes()),
-                            style = AzucarilloTheme.typography.bodySmall,
-                            color = AzucarilloTheme.danger.main,
-                        )
-
-                        else -> Unit
-                    }
-                }
+                UpdateProgress(current)
             }
+        }
+    }
+}
+
+/** How the download or the install is going, or why it failed; nothing before it starts. */
+@Composable
+private fun UpdateProgress(state: UpdateState) {
+    Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
+        when (state) {
+            is UpdateState.Downloading -> {
+                val percent = (state.progress * PERCENT).toInt()
+                AzProgressBar(progress = state.progress)
+                AzText(
+                    text = stringResource(R.string.update_downloading, percent),
+                    style = AzucarilloTheme.typography.caption,
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
+            }
+
+            is UpdateState.Installing -> {
+                AzProgressBar(progress = null)
+                AzText(
+                    text = stringResource(R.string.update_installing),
+                    style = AzucarilloTheme.typography.caption,
+                    color = AzucarilloTheme.colors.textSecondary,
+                )
+            }
+
+            is UpdateState.Failed -> AzText(
+                text = stringResource(state.error.messageRes()),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.danger.main,
+            )
+
+            else -> Unit
         }
     }
 }
