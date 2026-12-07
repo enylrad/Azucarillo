@@ -81,7 +81,6 @@ private fun JoinContent(
     onBack: () -> Unit,
 ) {
     AppAccent(AzAccent.Arms)
-    val colors = AzucarilloTheme.colors
     AzScreen(
         title = stringResource(R.string.join_title),
         onBack = onBack,
@@ -96,67 +95,88 @@ private fun JoinContent(
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
-                color = colors.textSecondary,
+                color = AzucarilloTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
             )
         }
-        AzCard(Modifier.azEntrance(1)) {
-            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
-                AzTextField(
-                    value = state.name,
-                    onValueChange = onNameChange,
-                    label = stringResource(R.string.join_name),
-                    placeholder = stringResource(R.string.join_name_placeholder),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done,
-                    ),
-                    enabled = !state.busy,
-                )
-                AzText(
-                    stringResource(R.string.join_name_hint),
-                    style = AzucarilloTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-                AzButton(
-                    text = stringResource(R.string.join_scan),
-                    onClick = onScan,
-                    icon = Icons.Rounded.QrCodeScanner,
-                    loading = state.busy,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AnimatedVisibility(state.problem != null) {
-                    state.problem?.let {
-                        AzText(
-                            stringResource(it.textRes()),
-                            style = AzucarilloTheme.typography.bodySmall,
-                            color = AzucarilloTheme.danger.main,
-                        )
-                    }
-                }
-            }
-        }
+        ScanCard(state, onNameChange, onScan, Modifier.azEntrance(1))
         if (debug) {
-            // Emulators can't scan another emulator's screen: debug builds also take the code as text.
-            AzCard(Modifier.azEntrance(2)) {
-                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
-                    AzTextField(
-                        value = state.typedCode,
-                        onValueChange = onTypedCodeChange,
-                        label = stringResource(R.string.join_debug_code),
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                        enabled = !state.busy,
-                    )
-                    AzButton(
-                        text = stringResource(R.string.join_debug_submit),
-                        onClick = onTypedCodeSubmit,
-                        style = AzButtonStyle.Secondary,
-                        enabled = !state.busy && state.typedCode.isNotBlank(),
-                    )
-                }
-            }
+            TypedCodeCard(state, onTypedCodeChange, onTypedCodeSubmit, Modifier.azEntrance(2))
         }
         PrivacyNote(Modifier.azEntrance(3))
+    }
+}
+
+/** The parent's name and the button that scans the child's code, with what went wrong last time. */
+@Composable
+private fun ScanCard(
+    state: JoinUiState,
+    onNameChange: (String) -> Unit,
+    onScan: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
+            AzTextField(
+                value = state.name,
+                onValueChange = onNameChange,
+                label = stringResource(R.string.join_name),
+                placeholder = stringResource(R.string.join_name_placeholder),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+                enabled = !state.busy,
+            )
+            AzText(
+                stringResource(R.string.join_name_hint),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+            )
+            AzButton(
+                text = stringResource(R.string.join_scan),
+                onClick = onScan,
+                icon = Icons.Rounded.QrCodeScanner,
+                loading = state.busy,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AnimatedVisibility(state.problem != null) {
+                state.problem?.let {
+                    AzText(
+                        stringResource(it.textRes()),
+                        style = AzucarilloTheme.typography.bodySmall,
+                        color = AzucarilloTheme.danger.main,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Emulators can't scan another emulator's screen: debug builds also take the code as text. */
+@Composable
+private fun TypedCodeCard(
+    state: JoinUiState,
+    onTypedCodeChange: (String) -> Unit,
+    onTypedCodeSubmit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
+            AzTextField(
+                value = state.typedCode,
+                onValueChange = onTypedCodeChange,
+                label = stringResource(R.string.join_debug_code),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                enabled = !state.busy,
+            )
+            AzButton(
+                text = stringResource(R.string.join_debug_submit),
+                onClick = onTypedCodeSubmit,
+                style = AzButtonStyle.Secondary,
+                enabled = !state.busy && state.typedCode.isNotBlank(),
+            )
+        }
     }
 }
 
