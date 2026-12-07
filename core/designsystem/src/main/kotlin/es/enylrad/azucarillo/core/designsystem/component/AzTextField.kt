@@ -87,7 +87,7 @@ fun AzTextField(
             interactionSource = interaction,
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
-                FieldBox(
+                DecorationBox(
                     edge = edge,
                     edgeWidth = if (focused || error != null) AzStroke.focused else AzStroke.thin,
                     placeholder = placeholder.takeIf { value.isEmpty() },
@@ -109,7 +109,7 @@ fun AzTextField(
 
 /** The field's glass box around the typed text ([inner]), with the [placeholder] behind it while it is empty. */
 @Composable
-private fun FieldBox(
+private fun DecorationBox(
     edge: Color,
     edgeWidth: Dp,
     placeholder: String?,

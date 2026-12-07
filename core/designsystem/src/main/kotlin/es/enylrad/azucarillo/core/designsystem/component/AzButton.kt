@@ -89,7 +89,7 @@ fun AzButton(
         modifier = modifier
             .alpha(contentAlpha)
             .pressScale(interaction)
-            .buttonBackground(style, accent, colors.glassStrong, shape, enabled)
+            .then(style.background(accent, colors.glassStrong, shape, enabled))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -102,35 +102,32 @@ fun AzButton(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            ButtonContent(text, icon, loading, contentColor)
+            LabelOrSpinner(text, icon, loading, contentColor)
         }
     }
 }
 
-/** What sits behind the label for each [AzButtonStyle]; [glassFill] is the secondary style's. */
-private fun Modifier.buttonBackground(
-    style: AzButtonStyle,
-    accent: AccentColors,
-    glassFill: Color,
-    shape: Shape,
-    enabled: Boolean,
-): Modifier = when (style) {
-    AzButtonStyle.Primary, AzButtonStyle.Danger ->
-        glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
-            .clip(shape)
-            .background(accent.gradient)
+/** What sits behind the label in this style; [glassFill] is the secondary style's. */
+private fun AzButtonStyle.background(accent: AccentColors, glassFill: Color, shape: Shape, enabled: Boolean): Modifier =
+    when (this) {
+        AzButtonStyle.Primary, AzButtonStyle.Danger ->
+            Modifier
+                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
+                .clip(shape)
+                .background(accent.gradient)
 
-    AzButtonStyle.Secondary ->
-        clip(shape)
-            .background(glassFill)
-            .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
+        AzButtonStyle.Secondary ->
+            Modifier
+                .clip(shape)
+                .background(glassFill)
+                .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
 
-    AzButtonStyle.Ghost -> clip(shape)
-}
+        AzButtonStyle.Ghost -> Modifier.clip(shape)
+    }
 
 /** The icon and label, or a spinner of the same size while [loading]. */
 @Composable
-private fun ButtonContent(text: String, icon: ImageVector?, loading: Boolean, contentColor: Color) {
+private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, contentColor: Color) {
     AnimatedContent(
         targetState = loading,
         transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
