@@ -22,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +38,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -254,6 +258,26 @@ internal fun AzRowLayout(
             }
         }
         trailing()
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzScreenPreview() {
+    AzPreviewScreen {
+        AzScreen(
+            title = "Screen title",
+            onBack = {},
+            backDescription = "Back",
+            actions = { AzIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = {}) },
+            bottomBar = { AzButton("Main action", onClick = {}) },
+        ) {
+            SectionHeader("Section")
+            AzCard {
+                AzListRow(title = "A row", subtitle = "With a subtitle", icon = Icons.Rounded.Schedule, onClick = {})
+                AzListRow(title = "Another row", trailing = { AzSwitch(checked = true) })
+            }
+        }
     }
 }
 

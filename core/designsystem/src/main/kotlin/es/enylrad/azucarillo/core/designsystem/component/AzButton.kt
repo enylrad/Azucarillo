@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -33,11 +36,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -197,6 +202,29 @@ fun AzIconButton(
             } else {
                 AzIcon(icon, contentDescription, tint = tint, size = size * ICON_SHARE)
             }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzButtonPreview() {
+    AzPreviewColumn {
+        AzButtonStyle.entries.forEach { style -> AzButton(style.name, onClick = {}, style = style) }
+        AzButton("With an icon", onClick = {}, icon = Icons.Rounded.Check)
+        AzButton("Disabled", onClick = {}, enabled = false)
+        AzButton("Loading", onClick = {}, loading = true)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzIconButtonPreview() {
+    AzPreviewColumn {
+        Row(horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium)) {
+            AzIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = {})
+            AzIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = {}, enabled = false)
+            AzIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = {}, loading = true)
         }
     }
 }

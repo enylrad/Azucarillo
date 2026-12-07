@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Vaccines
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,7 +15,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.LocalContentColor
@@ -55,4 +59,17 @@ fun AzIcon(
         modifier = modifier.size(size),
         colorFilter = ColorFilter.tint(tint.takeOrElse { LocalContentColor.current }),
     )
+}
+
+@PreviewLightDark
+@Composable
+private fun AzTextPreview() {
+    val typography = AzucarilloTheme.typography
+    AzPreviewColumn {
+        AzText("Headline", style = typography.headline)
+        AzText("Title", style = typography.title)
+        AzText("Body")
+        AzText("Small body, secondary", style = typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
+        AzIcon(Icons.Rounded.Vaccines, contentDescription = null, tint = AzucarilloTheme.accent.main)
+    }
 }

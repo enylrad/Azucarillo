@@ -17,9 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -76,6 +78,23 @@ fun AzDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzDialogPreview() {
+    AzPreviewColumn {
+        AzDialog(
+            onDismissRequest = {},
+            title = "Erase everything?",
+            actions = {
+                AzButton("Cancel", onClick = {}, style = AzButtonStyle.Ghost)
+                AzButton("Erase", onClick = {}, style = AzButtonStyle.Danger)
+            },
+        ) {
+            AzText("It can't be undone.", color = AzucarilloTheme.colors.textSecondary)
         }
     }
 }

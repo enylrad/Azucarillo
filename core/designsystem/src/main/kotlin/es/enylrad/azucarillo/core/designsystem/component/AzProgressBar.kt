@@ -19,9 +19,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 /** Thin glowing progress track. A null [progress] is indeterminate: a highlight sweeps along it. */
@@ -55,6 +57,15 @@ fun AzProgressBar(progress: Float?, modifier: Modifier = Modifier) {
                 .clip(AzucarilloTheme.shapes.pill)
                 .background(fill),
         )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzProgressBarPreview() {
+    AzPreviewColumn {
+        AzProgressBar(progress = 0.6f)
+        AzProgressBar(progress = null)
     }
 }
 

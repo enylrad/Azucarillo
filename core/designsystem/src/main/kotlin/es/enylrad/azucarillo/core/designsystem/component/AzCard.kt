@@ -17,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -75,6 +77,16 @@ fun AzCard(
             .padding(contentPadding),
         content = content,
     )
+}
+
+@PreviewLightDark
+@Composable
+private fun AzCardPreview() {
+    AzPreviewColumn {
+        AzCard { AzText("A plain card") }
+        AzCard(glow = true) { AzText("The card that matters most, glowing") }
+        AzCard(opaque = true, onClick = {}) { AzText("An opaque card you can tap") }
+    }
 }
 
 /** The edge fades from the glass border into the accent (glowing card) or into nothing. */
