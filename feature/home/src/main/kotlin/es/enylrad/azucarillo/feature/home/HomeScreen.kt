@@ -73,6 +73,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
@@ -180,50 +181,7 @@ private fun Header(
         horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
     ) {
         Mascot(mood = mood, size = HeaderMascotSize, celebrateKey = state.celebration.takeIf { it > 0 })
-        AzCard(
-            Modifier
-                .weight(1f)
-                .semantics(mergeDescendants = true) { heading() },
-            contentPadding = PaddingValues(horizontal = AzSpacing.medium, vertical = AzSpacing.small),
-        ) {
-            val left = Meal.entries.size - state.mealsDoneToday.size
-            AzText(
-                text = when {
-                    state.justMarked != null -> stringResource(R.string.home_bubble_done)
-                    state.readOnly && state.allDoneToday -> stringResource(R.string.home_bubble_all_done_parent)
-                    state.readOnly -> pluralStringResource(R.plurals.home_bubble_left_parent, left, left)
-                    state.allDoneToday -> stringResource(R.string.home_bubble_all_done)
-                    else -> pluralStringResource(R.plurals.home_bubble_left, left, left)
-                },
-                style = AzucarilloTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-            )
-            if (state.streak > 0) {
-                Spacer(Modifier.height(AzSpacing.xxSmall))
-                ProvideAccent(AzAccent.Gold) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
-                    ) {
-                        AzIcon(
-                            Icons.Rounded.LocalFireDepartment,
-                            contentDescription = null,
-                            tint = AzucarilloTheme.accent.main,
-                            size = AzIconSize.xSmall,
-                        )
-                        AzText(
-                            pluralStringResource(R.plurals.home_streak, state.streak, state.streak),
-                            style = AzucarilloTheme.typography.label,
-                            color = AzucarilloTheme.accent.main,
-                        )
-                    }
-                }
-            }
-            // A parent's phone says how fresh the child's data is.
-            if (state.readOnly) {
-                Spacer(Modifier.height(AzSpacing.xxSmall))
-                FollowingNote()
-            }
-        }
+        SpeechBubble(state, Modifier.weight(1f))
         Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
             AzIconButton(
                 Icons.Rounded.Insights,
@@ -236,6 +194,59 @@ private fun Header(
                 stringResource(R.string.home_open_settings),
                 onOpenSettings,
                 size = TopButtonSize,
+            )
+        }
+    }
+}
+
+/** The mascot's speech bubble: the day's progress, the streak and, on a parent's phone, how fresh the data is. */
+@Composable
+private fun SpeechBubble(state: HomeUiState, modifier: Modifier = Modifier) {
+    AzCard(
+        modifier.semantics(mergeDescendants = true) { heading() },
+        contentPadding = PaddingValues(horizontal = AzSpacing.medium, vertical = AzSpacing.small),
+    ) {
+        val left = Meal.entries.size - state.mealsDoneToday.size
+        AzText(
+            text = when {
+                state.justMarked != null -> stringResource(R.string.home_bubble_done)
+                state.readOnly && state.allDoneToday -> stringResource(R.string.home_bubble_all_done_parent)
+                state.readOnly -> pluralStringResource(R.plurals.home_bubble_left_parent, left, left)
+                state.allDoneToday -> stringResource(R.string.home_bubble_all_done)
+                else -> pluralStringResource(R.plurals.home_bubble_left, left, left)
+            },
+            style = AzucarilloTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+        )
+        if (state.streak > 0) {
+            Spacer(Modifier.height(AzSpacing.xxSmall))
+            Streak(state.streak)
+        }
+        // A parent's phone says how fresh the child's data is.
+        if (state.readOnly) {
+            Spacer(Modifier.height(AzSpacing.xxSmall))
+            FollowingNote()
+        }
+    }
+}
+
+/** How many days in a row every meal had its injection, in gold. */
+@Composable
+private fun Streak(days: Int) {
+    ProvideAccent(AzAccent.Gold) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall),
+        ) {
+            AzIcon(
+                Icons.Rounded.LocalFireDepartment,
+                contentDescription = null,
+                tint = AzucarilloTheme.accent.main,
+                size = AzIconSize.xSmall,
+            )
+            AzText(
+                pluralStringResource(R.plurals.home_streak, days, days),
+                style = AzucarilloTheme.typography.label,
+                color = AzucarilloTheme.accent.main,
             )
         }
     }
@@ -357,39 +368,8 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AzSpacing.medium),
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(NumberBadgeSize)
-                    .glow(CircleShape, accent.glow.copy(alpha = BADGE_GLOW_ALPHA), BadgeGlowRadius)
-                    .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
-            ) {
-                AzText(site.number.toString(), style = AzucarilloTheme.typography.display, color = colors.onAccent)
-            }
-            // One line each, shrinking only if needed: a word like IZQUIERDA must never break.
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
-                val headline = AzucarilloTheme.typography.headline
-                val fit = TextAutoSize.StepBased(minFontSize = HeadlineMinSize, maxFontSize = headline.fontSize)
-                AzText(stringResource(site.zone.nameRes), style = headline, maxLines = 1, autoSize = fit)
-                AzText(
-                    stringResource(site.side.loudNameRes),
-                    style = headline,
-                    color = accent.main,
-                    maxLines = 1,
-                    autoSize = fit,
-                )
-                AzText(
-                    stringResource(R.string.home_point, site.number),
-                    style = AzucarilloTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = PointMinSize,
-                        maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize,
-                    ),
-                )
-            }
+            NumberBadge(site.number, accent)
+            SiteName(site, accent, Modifier.weight(1f))
             BodyMap(
                 modifier = Modifier.width(BodyPreviewWidth),
                 highlight = site,
@@ -405,6 +385,48 @@ private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
                 .height(TemplateHeight),
             activeSide = site.side,
             contentDescription = site.describe(),
+        )
+    }
+}
+
+/** The point's number in a glowing circle of the zone's [accent]. */
+@Composable
+private fun NumberBadge(number: Int, accent: AccentColors) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(NumberBadgeSize)
+            .glow(CircleShape, accent.glow.copy(alpha = BADGE_GLOW_ALPHA), BadgeGlowRadius)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
+    ) {
+        AzText(number.toString(), style = AzucarilloTheme.typography.display, color = AzucarilloTheme.colors.onAccent)
+    }
+}
+
+/** Zone, side and point, one line each, shrinking only if needed: a word like IZQUIERDA must never break. */
+@Composable
+private fun SiteName(site: Site, accent: AccentColors, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
+        val headline = AzucarilloTheme.typography.headline
+        val fit = TextAutoSize.StepBased(minFontSize = HeadlineMinSize, maxFontSize = headline.fontSize)
+        AzText(stringResource(site.zone.nameRes), style = headline, maxLines = 1, autoSize = fit)
+        AzText(
+            stringResource(site.side.loudNameRes),
+            style = headline,
+            color = accent.main,
+            maxLines = 1,
+            autoSize = fit,
+        )
+        AzText(
+            stringResource(R.string.home_point, site.number),
+            style = AzucarilloTheme.typography.bodySmall,
+            color = AzucarilloTheme.colors.textSecondary,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = PointMinSize,
+                maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize,
+            ),
         )
     }
 }
