@@ -85,73 +85,90 @@ private fun SitesContent(
             label = { stringResource(it.labelRes) },
             modifier = Modifier.azEntrance(1),
         )
-        AzCard(Modifier.fillMaxWidth().azEntrance(2), glow = true) {
-            AzText(
-                text = stringResource(
-                    when (state.mode) {
-                        SitesMode.Toggle -> R.string.sites_toggle_hint
-                        SitesMode.ChooseNext -> R.string.sites_next_hint
-                    },
-                ),
-                style = AzucarilloTheme.typography.bodySmall,
-                color = AzucarilloTheme.colors.textSecondary,
-            )
-            AnimatedContent(
-                targetState = state.zone,
-                transitionSpec = { azCrossfade() },
-                label = "sitesZone",
-            ) { zone ->
-                Templates(zone, state, onSiteClick)
-            }
-            AzText(
-                text = pluralStringResource(
-                    R.plurals.sites_enabled_count,
-                    state.enabledCount,
-                    state.enabledCount,
-                    Site.all(state.zone).size,
-                ),
-                style = AzucarilloTheme.typography.label,
-                color = AzucarilloTheme.accent.main,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
-            AzButton(
-                text = stringResource(R.string.sites_enable_all),
-                onClick = onEnableAll,
-                icon = Icons.Rounded.DoneAll,
-                style = AzButtonStyle.Secondary,
-                enabled = state.disabled.any { it.zone == state.zone },
-                modifier = Modifier.weight(1f),
-            )
-            AzButton(
-                text = stringResource(R.string.sites_reset),
-                onClick = onResetRequested,
-                icon = Icons.Rounded.RestartAlt,
-                style = AzButtonStyle.Secondary,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        SitesCard(state, onSiteClick, Modifier.azEntrance(2))
+        SitesActions(state, onEnableAll, onResetRequested, Modifier.azEntrance(3))
     }
     if (state.confirmReset) {
-        ProvideAccent(AzAccent.Danger) {
-            AzDialog(
-                onDismissRequest = onResetDismissed,
-                title = stringResource(R.string.sites_reset_title),
-                actions = {
-                    AzButton(stringResource(R.string.sites_cancel), onResetDismissed, style = AzButtonStyle.Ghost)
-                    AzButton(
-                        stringResource(R.string.sites_reset_confirm),
-                        onResetConfirmed,
-                        style = AzButtonStyle.Danger,
-                    )
+        ResetDialog(state.zone, onResetDismissed, onResetConfirmed)
+    }
+}
+
+/** The mode's hint, the zone's templates and how many of its points are on. */
+@Composable
+private fun SitesCard(state: SitesUiState, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
+    AzCard(modifier.fillMaxWidth(), glow = true) {
+        AzText(
+            text = stringResource(
+                when (state.mode) {
+                    SitesMode.Toggle -> R.string.sites_toggle_hint
+                    SitesMode.ChooseNext -> R.string.sites_next_hint
                 },
-            ) {
-                AzText(
-                    stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)),
-                    color = AzucarilloTheme.colors.textSecondary,
-                )
-            }
+            ),
+            style = AzucarilloTheme.typography.bodySmall,
+            color = AzucarilloTheme.colors.textSecondary,
+        )
+        AnimatedContent(
+            targetState = state.zone,
+            transitionSpec = { azCrossfade() },
+            label = "sitesZone",
+        ) { zone ->
+            Templates(zone, state, onSiteClick)
+        }
+        AzText(
+            text = pluralStringResource(
+                R.plurals.sites_enabled_count,
+                state.enabledCount,
+                state.enabledCount,
+                Site.all(state.zone).size,
+            ),
+            style = AzucarilloTheme.typography.label,
+            color = AzucarilloTheme.accent.main,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun SitesActions(
+    state: SitesUiState,
+    onEnableAll: () -> Unit,
+    onResetRequested: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
+        AzButton(
+            text = stringResource(R.string.sites_enable_all),
+            onClick = onEnableAll,
+            icon = Icons.Rounded.DoneAll,
+            style = AzButtonStyle.Secondary,
+            enabled = state.disabled.any { it.zone == state.zone },
+            modifier = Modifier.weight(1f),
+        )
+        AzButton(
+            text = stringResource(R.string.sites_reset),
+            onClick = onResetRequested,
+            icon = Icons.Rounded.RestartAlt,
+            style = AzButtonStyle.Secondary,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ResetDialog(zone: Zone, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    ProvideAccent(AzAccent.Danger) {
+        AzDialog(
+            onDismissRequest = onDismiss,
+            title = stringResource(R.string.sites_reset_title),
+            actions = {
+                AzButton(stringResource(R.string.sites_cancel), onDismiss, style = AzButtonStyle.Ghost)
+                AzButton(stringResource(R.string.sites_reset_confirm), onConfirm, style = AzButtonStyle.Danger)
+            },
+        ) {
+            AzText(
+                stringResource(R.string.sites_reset_text, stringResource(zone.nameRes)),
+                color = AzucarilloTheme.colors.textSecondary,
+            )
         }
     }
 }
