@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +49,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -56,6 +58,7 @@ import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
@@ -377,6 +380,68 @@ private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, on
     }
 }
 
+/** [SettingsContent] for a child's or a [parent]'s phone, with no-op callbacks and without the stateful sections. */
+@Composable
+private fun PreviewSettingsContent(
+    parent: Boolean,
+    mealPlan: MealPlan = PreviewRotation.mealPlan,
+    parentAlerts: ParentAlerts = ParentAlerts(),
+) {
+    AzPreviewScreen {
+        SettingsContent(
+            parent = parent,
+            versionName = PREVIEW_VERSION,
+            themeMode = ThemeMode.System,
+            onThemeModeChange = {},
+            mealPlan = mealPlan,
+            onRemindersChange = {},
+            parentAlerts = parentAlerts,
+            onParentAlertsChange = {},
+            onParentAlertMarginChange = {},
+            onMealReminderChange = { _, _ -> },
+            onMealTimeChange = { _, _ -> },
+            onOpenSites = {},
+            onBack = {},
+            sharingSection = {},
+            backupSection = {},
+            updateSection = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentPreview() {
+    PreviewSettingsContent(parent = false)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentRemindersPreview() {
+    val reminders = PreviewRotation.mealPlan.copy(remindersOn = true, reminders = mapOf(Meal.MID_MORNING to false))
+    PreviewSettingsContent(parent = false, mealPlan = reminders)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentParentPreview() {
+    PreviewSettingsContent(parent = true)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentParentAlertsOffPreview() {
+    PreviewSettingsContent(parent = true, parentAlerts = ParentAlerts(on = false))
+}
+
+@PreviewLightDark
+@Composable
+private fun TimeDialogPreview() {
+    AzPreviewScreen {
+        TimeDialog(Meal.LUNCH, PreviewRotation.mealPlan.timeOf(Meal.LUNCH), onDismiss = {}, onConfirm = {})
+    }
+}
+
 private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.System -> R.string.settings_theme_system
     ThemeMode.Light -> R.string.settings_theme_light
@@ -394,3 +459,6 @@ private fun Context.openAppLanguageSettings() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }
+
+/** The version a preview shows; made up, so previews don't change on every release. */
+private const val PREVIEW_VERSION = "1.0.0"
