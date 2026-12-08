@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
@@ -28,6 +29,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -35,6 +37,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 
 @Composable
 internal fun SitesScreen(onBack: () -> Unit, viewModel: SitesViewModel = hiltViewModel()) {
@@ -188,6 +191,60 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
         activeSide = activeSide,
         onSiteClick = onSiteClick,
     )
+}
+
+/** [zone] in [mode], with the preview rotation's turned-off points and next point. */
+private fun previewState(zone: Zone, mode: SitesMode): SitesUiState = SitesUiState(
+    loading = false,
+    zone = zone,
+    mode = mode,
+    disabled = PreviewRotation.disabled,
+    next = PreviewRotation.state.nextSite(zone),
+)
+
+/** [SitesContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewSitesContent(state: SitesUiState) {
+    AzPreviewScreen {
+        SitesContent(
+            state = state,
+            onBack = {},
+            onZoneSelected = {},
+            onModeSelected = {},
+            onSiteClick = {},
+            onEnableAll = {},
+            onResetRequested = {},
+            onResetDismissed = {},
+            onResetConfirmed = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SitesContentTogglePreview() {
+    PreviewSitesContent(previewState(Zone.ABDOMEN, SitesMode.Toggle))
+}
+
+@PreviewLightDark
+@Composable
+private fun SitesContentChooseNextPreview() {
+    PreviewSitesContent(previewState(Zone.LEGS, SitesMode.ChooseNext))
+}
+
+/** Every point of the arms is on, so "All on" is disabled. */
+@PreviewLightDark
+@Composable
+private fun SitesContentAllOnPreview() {
+    PreviewSitesContent(previewState(Zone.ARMS, SitesMode.Toggle))
+}
+
+@PreviewLightDark
+@Composable
+private fun ResetDialogPreview() {
+    AzPreviewScreen {
+        ResetDialog(Zone.ABDOMEN, onDismiss = {}, onConfirm = {})
+    }
 }
 
 private val SitesMode.labelRes: Int
