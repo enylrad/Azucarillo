@@ -85,6 +85,8 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
   why, how to review it, how it was tested, screenshots in light and dark for any visible change,
   and the line for the release notes. Never `gh pr create --fill`.
+- **A new or changed screen or component carries its previews** (see *Design → Previews*): a pull
+  request that adds or changes one adds or updates them, in light and dark.
 - **A visible change carries screenshots:** any pull request that changes what a screen shows has
   before and after, in light and dark, in its *Screenshots* table, taken on the emulator with
   sample data (never the child's real data). `gh` can't upload images, so an AI assistant takes
@@ -283,7 +285,8 @@ Rules:
   screens all draw from it, so a point is always in the same place.
 - **Screens** follow route → stateless content: the public/route composable gets its ViewModel
   with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
-  which is the one previews and tests use.
+  which is the one previews and tests use. Every content composable has previews (*Design →
+  Previews*).
 - **ViewModels** expose `StateFlow` or Compose state and take events; they never hold a `Context`
   and return text as `UiText` or resource ids, not as built strings.
 - **Navigation** is type-safe: each feature declares `@Serializable` routes and a
@@ -343,6 +346,15 @@ here, ask the owner before inventing one.
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
 - **Glows** use `Modifier.glow` (a blurred drop shadow), never `Modifier.shadow`.
 - Icons come from `material-icons-extended` (just vector shapes), tinted through `AzIcon`.
+- **Previews.** Every screen's stateless content, its dialogs and every public component of
+  `core:designsystem` and `core:bodymap` has previews in light and dark (`@PreviewLightDark`), one
+  per meaningful state (empty, with data, error…). Small private pieces are seen inside their
+  screen's preview. Previews are private, sit beside the composable, are named
+  `<Composable>Preview` or `<Composable><State>Preview`, and wrap their content in
+  `AzPreviewScreen` (a screen: the theme and the background, since screens are transparent) or
+  `AzPreviewColumn` (components, stacked). They show made-up data, never the
+  child's: `PreviewRotation` in `core:rotation` for injections, rotation and meal plan, and the
+  file's own private values for a feature's state.
 
 ## Code and text
 

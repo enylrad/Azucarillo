@@ -44,5 +44,6 @@ match the child's real left and right. -->
 - [ ] One topic, about 400 hand-written lines at most
 - [ ] Every commit builds on its own and follows Conventional Commits
 - [ ] Self-reviewed the whole diff: no debug leftovers, commented-out code or unused imports
+- [ ] New or changed screens and components have previews in light and dark
 - [ ] New text in `values`, `values-es` and `values-ca`
 - [ ] Saved data still loads (backup format, Room migration with a test), or nothing stored changed
