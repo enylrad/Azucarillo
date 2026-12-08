@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -71,6 +72,8 @@ fun Modifier.pressScale(
  * screen builds up top to bottom instead of popping in at once.
  */
 fun Modifier.azEntrance(index: Int = 0): Modifier = composed {
+    // A preview draws one still frame: the item in place, not the invisible start of its entrance.
+    if (LocalInspectionMode.current) return@composed Modifier
     val alpha = remember { Animatable(0f) }
     val offset = remember { Animatable(1f) }
     val distance = with(LocalDensity.current) { EntranceDistance.toPx() }

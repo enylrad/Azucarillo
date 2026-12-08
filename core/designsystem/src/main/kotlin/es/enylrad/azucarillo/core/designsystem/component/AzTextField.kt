@@ -29,9 +29,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -139,5 +141,16 @@ private fun DecorationBox(
             inner()
         }
         trailing?.invoke()
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzTextFieldPreview() {
+    AzPreviewColumn {
+        AzTextField(value = "", onValueChange = {}, label = "Empty", placeholder = "A placeholder")
+        AzTextField(value = "Some text", onValueChange = {}, label = "Filled")
+        AzTextField(value = "Wrong", onValueChange = {}, label = "With an error", error = "That doesn't work.")
+        AzTextField(value = "Can't change", onValueChange = {}, label = "Disabled", enabled = false)
     }
 }
