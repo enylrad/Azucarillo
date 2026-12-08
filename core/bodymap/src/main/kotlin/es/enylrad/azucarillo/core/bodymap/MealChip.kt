@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -37,6 +40,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import es.enylrad.azucarillo.core.rotation.model.Meal
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 
 /** How big a [MealChip] is: room for a two-line name under a round icon. */
 enum class MealChipSize(val width: Dp, val circle: Dp, val label: TextUnit, val icon: Dp, val glows: Boolean) {
@@ -109,6 +113,22 @@ fun MealChip(
             textAlign = TextAlign.Center,
             maxLines = 2,
         )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MealChipPreview() {
+    val done = PreviewRotation.injections.filter { it.day == PreviewRotation.today }.map { it.meal }.toSet()
+    val selected = Meal.entries.first { it !in done }
+    AzPreviewColumn {
+        MealChipSize.entries.forEach { size ->
+            Row {
+                Meal.entries.forEach { meal ->
+                    MealChip(meal, selected = meal == selected, onClick = {}, done = meal in done, size = size)
+                }
+            }
+        }
     }
 }
 
