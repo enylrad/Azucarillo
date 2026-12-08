@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -73,6 +74,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
@@ -82,9 +84,11 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import es.enylrad.azucarillo.core.rotation.model.InjectionReceipt
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import es.enylrad.azucarillo.feature.pairing.following.FollowingNote
 
@@ -472,6 +476,64 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
             .height(InjectedButtonHeight)
             .semantics { stateDescription = forMeal },
     )
+}
+
+/**
+ * Home at lunch on the preview day, from the same rotation, plan and history every preview shares.
+ * A function, not a property, so the app never builds it when it loads this file.
+ */
+private fun previewState(): HomeUiState = homeUiState(
+    rotation = PreviewRotation.state,
+    plan = PreviewRotation.mealPlan,
+    injections = PreviewRotation.injections,
+    today = PreviewRotation.today,
+    now = PreviewRotation.mealPlan.timeOf(Meal.LUNCH),
+    local = HomeLocal(),
+)
+
+/** [HomeContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewHomeContent(state: HomeUiState) {
+    AzPreviewScreen {
+        HomeContent(
+            state = state,
+            onZoneSelected = {},
+            onMealSelected = {},
+            onInjected = {},
+            onUndo = {},
+            onToastDismissed = {},
+            onEditorClosed = {},
+            onOpenSettings = {},
+            onOpenControl = {},
+            onOpenSites = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeContentPreview() {
+    PreviewHomeContent(previewState())
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeContentJustMarkedPreview() {
+    val receipt = InjectionReceipt(PreviewRotation.injections.last(), previousCursor = 0)
+    PreviewHomeContent(previewState().copy(justMarked = receipt))
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeContentAllDonePreview() {
+    PreviewHomeContent(previewState().copy(mealsDoneToday = Meal.entries.toSet()))
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeContentNoSitesPreview() {
+    val state = previewState()
+    PreviewHomeContent(state.copy(next = state.next + (state.zone to null)))
 }
 
 private val HeaderMascotSize = 52.dp
