@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -59,6 +60,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
@@ -70,11 +72,14 @@ import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Recency
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.model.usageBySite
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.core.ui.text.dayLabel
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.editor.InjectionEditor
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -423,6 +428,73 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
             )
         }
     }
+}
+
+/**
+ * The preview week, as the map and history tabs see it on the preview day. A function, not a property, so the app
+ * never builds it when it loads this file.
+ */
+private fun previewState(): ControlUiState {
+    val newestFirst = PreviewRotation.injections.reversed()
+    val today = PreviewRotation.today
+    val month = YearMonth.from(today)
+    return ControlUiState(
+        loading = false,
+        today = today,
+        injections = newestFirst,
+        usage = usageBySite(newestFirst),
+        month = month,
+        monthInjections = newestFirst.filter { YearMonth.from(it.day) == month },
+        firstDay = newestFirst.lastOrNull()?.day,
+    )
+}
+
+/** [ControlContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewControlContent(state: ControlUiState) {
+    AzPreviewScreen {
+        ControlContent(
+            state = state,
+            onBack = {},
+            onTabSelected = {},
+            onPeriodSelected = {},
+            onSiteClick = {},
+            onPreviousMonth = {},
+            onNextMonth = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ControlContentMapPreview() {
+    val state = previewState()
+    PreviewControlContent(state.copy(selected = state.injections.first().site))
+}
+
+@PreviewLightDark
+@Composable
+private fun ControlContentHistoryPreview() {
+    PreviewControlContent(previewState().copy(tab = ControlTab.History))
+}
+
+@PreviewLightDark
+@Composable
+private fun ControlContentHistoryEmptyPreview() {
+    val empty = previewState().copy(
+        tab = ControlTab.History,
+        injections = emptyList(),
+        usage = emptyMap(),
+        monthInjections = emptyList(),
+        firstDay = null,
+    )
+    PreviewControlContent(empty)
+}
+
+@PreviewLightDark
+@Composable
+private fun ControlContentParentPreview() {
+    PreviewControlContent(previewState().copy(tab = ControlTab.History, readOnly = true))
 }
 
 private const val MAX_SITE_ROWS = 8
