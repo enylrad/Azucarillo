@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -38,6 +39,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzTextField
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
@@ -201,6 +203,47 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     }
 }
 
+/** [JoinContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewJoinContent(state: JoinUiState, debug: Boolean = false) {
+    AzPreviewScreen {
+        JoinContent(
+            state = state,
+            debug = debug,
+            onNameChange = {},
+            onScan = {},
+            onTypedCodeChange = {},
+            onTypedCodeSubmit = {},
+            onBack = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentPreview() {
+    PreviewJoinContent(JoinUiState())
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentBusyPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, busy = true))
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentProblemPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, problem = JoinProblem.Offline))
+}
+
+/** A debug build, which also takes the code as text. */
+@PreviewLightDark
+@Composable
+private fun JoinContentDebugPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, typedCode = PREVIEW_TYPED_CODE), debug = true)
+}
+
 private fun JoinProblem.textRes(): Int = when (this) {
     JoinProblem.NotACode -> R.string.join_error_not_code
     JoinProblem.InvalidCode -> R.string.join_error_invalid
@@ -221,3 +264,6 @@ private fun Context.scanQr(onCode: (String) -> Unit, onFailed: () -> Unit) {
 }
 
 private fun Context.isDebuggable(): Boolean = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+private const val PREVIEW_PARENT_NAME = "Mum"
+private const val PREVIEW_TYPED_CODE = "azucarillo://pair?v=1&family=preview"
