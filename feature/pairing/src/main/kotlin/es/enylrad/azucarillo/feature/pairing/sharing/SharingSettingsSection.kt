@@ -44,6 +44,27 @@ import es.enylrad.azucarillo.feature.pairing.join.PrivacyNote
 fun SharingSettingsSection(modifier: Modifier = Modifier) {
     val viewModel: SharingViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    SharingSettingsContent(
+        state = state,
+        onStart = viewModel::onStart,
+        onToggleCode = viewModel::onToggleCode,
+        onAsk = viewModel::onAsk,
+        onConfirm = viewModel::onConfirm,
+        onDismiss = viewModel::onDismiss,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SharingSettingsContent(
+    state: SharingUiState,
+    onStart: () -> Unit,
+    onToggleCode: () -> Unit,
+    onAsk: (SharingConfirm) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val status = state.status
     if (status == SyncStatus.Unavailable) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
@@ -55,24 +76,24 @@ fun SharingSettingsSection(modifier: Modifier = Modifier) {
                 when (status) {
                     SyncStatus.Unavailable -> Unit
 
-                    SyncStatus.Off -> SharingOff(state, onStart = viewModel::onStart)
+                    SyncStatus.Off -> SharingOff(state, onStart = onStart)
 
                     is SyncStatus.Sharing -> SharingOn(
                         status = status,
                         state = state,
-                        onToggleCode = viewModel::onToggleCode,
-                        onNewCode = { viewModel.onAsk(SharingConfirm.NewCode) },
-                        onStop = { viewModel.onAsk(SharingConfirm.Stop) },
+                        onToggleCode = onToggleCode,
+                        onNewCode = { onAsk(SharingConfirm.NewCode) },
+                        onStop = { onAsk(SharingConfirm.Stop) },
                     )
 
-                    is SyncStatus.Following -> Following(status, onUnlink = { viewModel.onAsk(SharingConfirm.Unlink) })
+                    is SyncStatus.Following -> Following(status, onUnlink = { onAsk(SharingConfirm.Unlink) })
                 }
                 PrivacyNote()
             }
         }
     }
     state.confirm?.let { confirm ->
-        ConfirmDialog(confirm, onConfirm = viewModel::onConfirm, onDismiss = viewModel::onDismiss)
+        ConfirmDialog(confirm, onConfirm = onConfirm, onDismiss = onDismiss)
     }
 }
 

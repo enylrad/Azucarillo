@@ -44,6 +44,12 @@ fun FollowingNote(modifier: Modifier = Modifier) {
             value = Instant.now()
         }
     }
+    FollowingNoteContent(following, now, modifier)
+}
+
+/** How fresh [following]'s data is as of [now], and any problem receiving it. */
+@Composable
+private fun FollowingNoteContent(following: SyncStatus.Following, now: Instant, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AzSpacing.hairline)) {
         AzText(
             following.lastUpdate?.let { stringResource(R.string.following_updated, relative(it, now)) }
