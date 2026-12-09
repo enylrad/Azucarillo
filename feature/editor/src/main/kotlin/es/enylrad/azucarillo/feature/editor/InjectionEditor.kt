@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
@@ -28,6 +29,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -35,6 +37,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.core.ui.text.dayLabel
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import java.time.LocalTime
@@ -182,5 +185,62 @@ private fun DeleteDialog(state: EditorUiState, onDismiss: () -> Unit, onConfirm:
                 color = AzucarilloTheme.colors.textSecondary,
             )
         }
+    }
+}
+
+/**
+ * The editor opened on the preview day's latest injection, as the view model loads it. A function, not a property,
+ * so the app never builds it when it loads this file.
+ */
+private fun previewState(): EditorUiState {
+    val injection = PreviewRotation.injections.last()
+    return EditorUiState(
+        loading = false,
+        original = injection,
+        today = PreviewRotation.today,
+        zone = injection.site.zone,
+        site = injection.site,
+        meal = injection.meal,
+        time = injection.at.toLocalTime(),
+    )
+}
+
+/** [EditorDialog] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewEditorDialog(state: EditorUiState) {
+    AzPreviewScreen {
+        EditorDialog(
+            state = state,
+            onDismiss = {},
+            onZoneSelected = {},
+            onSiteSelected = {},
+            onMealSelected = {},
+            onTimeChanged = {},
+            onSave = {},
+            onDeleteRequested = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun EditorDialogPreview() {
+    PreviewEditorDialog(previewState())
+}
+
+/** Another zone chosen and no point of it picked yet, so it can't be saved. */
+@PreviewLightDark
+@Composable
+private fun EditorDialogNoSitePreview() {
+    val state = previewState()
+    val otherZone = Zone.entries.first { it != state.zone }
+    PreviewEditorDialog(state.copy(zone = otherZone, site = null))
+}
+
+@PreviewLightDark
+@Composable
+private fun DeleteDialogPreview() {
+    AzPreviewScreen {
+        DeleteDialog(previewState(), onDismiss = {}, onConfirm = {})
     }
 }
