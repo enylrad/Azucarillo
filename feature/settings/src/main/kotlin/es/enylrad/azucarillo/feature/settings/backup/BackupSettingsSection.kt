@@ -16,8 +16,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.enylrad.azucarillo.core.backup.data.AutoBackupState
 import es.enylrad.azucarillo.core.backup.model.Backup
 import es.enylrad.azucarillo.core.backup.model.BackupError
 import es.enylrad.azucarillo.core.backup.model.BackupFiles
@@ -29,10 +32,14 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSwitchRow
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
+import es.enylrad.azucarillo.core.preferences.model.ThemeMode
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.settings.R
 import java.time.LocalDate
@@ -229,5 +236,59 @@ private fun whenLabel(time: LocalDateTime): String {
     }
 }
 
+/** The daily copy on, into a made-up folder, last made yesterday. */
+private fun previewAutoOn(): AutoBackupState = AutoBackupState(
+    folder = "content://preview/backups".toUri(),
+    folderName = "Backups",
+    lastBackup = LocalDateTime.now().minusDays(1),
+)
+
+/** [BackupSettingsContent] in [state], with no-op callbacks. */
+@Composable
+private fun PreviewBackupSettingsContent(state: BackupUiState) {
+    AzPreviewColumn {
+        BackupSettingsContent(state = state, onExport = {}, onImport = {}, onAutoChange = {}, onChooseFolder = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BackupSettingsContentPreview() {
+    PreviewBackupSettingsContent(BackupUiState())
+}
+
+/** The daily copy on, just after restoring the preview history. */
+@PreviewLightDark
+@Composable
+private fun BackupSettingsContentRestoredPreview() {
+    val restored = BackupMessage.Restored(PreviewRotation.injections.size)
+    PreviewBackupSettingsContent(BackupUiState(auto = previewAutoOn(), message = restored))
+}
+
+@PreviewLightDark
+@Composable
+private fun BackupSettingsContentAutoFailedPreview() {
+    PreviewBackupSettingsContent(BackupUiState(auto = previewAutoOn().copy(failed = true)))
+}
+
+@PreviewLightDark
+@Composable
+private fun BackupSettingsContentImportFailedPreview() {
+    PreviewBackupSettingsContent(BackupUiState(message = BackupMessage.ImportFailed(BackupError.NewerFormat)))
+}
+
+@PreviewLightDark
+@Composable
+private fun RestoreDialogPreview() {
+    val now = LocalDateTime.now()
+    val backup = Backup.of(PreviewRotation.snapshot, ThemeMode.System, PREVIEW_APP_VERSION, now)
+    AzPreviewScreen {
+        RestoreDialog(backup, onConfirm = {}, onDismiss = {})
+    }
+}
+
 /** Some providers label a .json file as plain text or as bytes, so the picker offers those too. */
 private val IMPORT_TYPES = arrayOf(BackupFiles.MIME, "text/*", "application/octet-stream")
+
+/** The version the previewed backup was made with; made up, so previews don't change on every release. */
+private const val PREVIEW_APP_VERSION = "1.0.0"
