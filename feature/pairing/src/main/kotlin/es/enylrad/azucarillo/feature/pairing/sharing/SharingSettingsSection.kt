@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,6 +26,8 @@ import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -32,8 +35,13 @@ import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.sync.data.LinkedPhone
 import es.enylrad.azucarillo.core.sync.data.SyncError
 import es.enylrad.azucarillo.core.sync.data.SyncStatus
+import es.enylrad.azucarillo.core.sync.model.FamilyCrypto
+import es.enylrad.azucarillo.core.sync.model.PairingCode
 import es.enylrad.azucarillo.feature.pairing.R
 import es.enylrad.azucarillo.feature.pairing.join.PrivacyNote
+import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.toJavaDuration
 
 /**
  * The sharing block of the Settings screen. On the child's phone: share with the parents, show
@@ -262,6 +270,77 @@ private fun SyncError.sharingText(): Int = when (this) {
     SyncError.Offline -> R.string.sharing_problem_offline
     else -> R.string.sharing_problem_failed
 }
+
+/** A made-up family: its QR scans, but no phone could join with it. */
+private val previewCode = PairingCode("preview-family", "preview-secret", ByteArray(FamilyCrypto.KEY_BYTES))
+
+private val previewViewers = listOf(
+    LinkedPhone(id = "mum", name = "Mum", thisPhone = false),
+    LinkedPhone(id = "dad", name = "Dad", thisPhone = true),
+)
+
+/** [SharingSettingsContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewSharingSettingsContent(state: SharingUiState) {
+    AzPreviewColumn {
+        SharingSettingsContent(
+            state = state,
+            onStart = {},
+            onToggleCode = {},
+            onAsk = {},
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SharingSettingsContentOffPreview() {
+    PreviewSharingSettingsContent(SharingUiState(status = SyncStatus.Off))
+}
+
+@PreviewLightDark
+@Composable
+private fun SharingSettingsContentStartFailedPreview() {
+    PreviewSharingSettingsContent(SharingUiState(status = SyncStatus.Off, startFailed = true))
+}
+
+@PreviewLightDark
+@Composable
+private fun SharingSettingsContentSharingPreview() {
+    val lastSync = LocalDateTime.now().minus(PreviewSyncAge.toJavaDuration())
+    val status = SyncStatus.Sharing(previewCode, previewViewers, lastSync, problem = null)
+    PreviewSharingSettingsContent(SharingUiState(status = status, showCode = true))
+}
+
+/** Nobody follows yet, nothing was sent, and there's no connection. */
+@PreviewLightDark
+@Composable
+private fun SharingSettingsContentSharingProblemPreview() {
+    val status = SyncStatus.Sharing(previewCode, viewers = emptyList(), lastSync = null, problem = SyncError.Offline)
+    PreviewSharingSettingsContent(SharingUiState(status = status))
+}
+
+/** A parent's phone. */
+@PreviewLightDark
+@Composable
+private fun SharingSettingsContentFollowingPreview() {
+    val lastUpdate = LocalDateTime.now().minus(PreviewSyncAge.toJavaDuration())
+    val status = SyncStatus.Following(previewViewers, lastUpdate, problem = null)
+    PreviewSharingSettingsContent(SharingUiState(status = status))
+}
+
+@PreviewLightDark
+@Composable
+private fun ConfirmDialogPreview() {
+    AzPreviewScreen {
+        ConfirmDialog(SharingConfirm.Stop, onConfirm = {}, onDismiss = {})
+    }
+}
+
+/** How long ago the previews last synced. */
+private val PreviewSyncAge = 5.minutes
 
 /** The QR code stays scannable without filling a tablet's screen. */
 private val QrMaxWidth = 320.dp
