@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,13 +21,16 @@ import es.enylrad.azucarillo.core.designsystem.component.AzDialog
 import es.enylrad.azucarillo.core.designsystem.component.AzProgressBar
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.update.model.UpdateError
 import es.enylrad.azucarillo.core.update.model.UpdateState
 import es.enylrad.azucarillo.core.update.model.release
 import es.enylrad.azucarillo.core.update.model.releaseNotes
 import es.enylrad.azucarillo.feature.update.R
 import es.enylrad.azucarillo.feature.update.common.messageRes
+import es.enylrad.azucarillo.feature.update.common.previewRelease
 
 /**
  * Shows the update dialog over whatever screen is open whenever the updater raises it.
@@ -122,6 +126,41 @@ private fun UpdateProgress(state: UpdateState) {
     }
 }
 
+/** [UpdateDialog] in [state], with no-op callbacks. */
+@Composable
+private fun PreviewUpdateDialog(state: UpdateState) {
+    AzPreviewScreen {
+        UpdateDialog(state, onUpdate = {}, onHide = {}, onPostpone = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateDialogPreview() {
+    PreviewUpdateDialog(UpdateState.Available(previewRelease))
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateDialogDownloadingPreview() {
+    PreviewUpdateDialog(UpdateState.Downloading(previewRelease, progress = PREVIEW_PROGRESS))
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateDialogInstallingPreview() {
+    PreviewUpdateDialog(UpdateState.Installing(previewRelease))
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateDialogFailedPreview() {
+    PreviewUpdateDialog(UpdateState.Failed(UpdateError.DOWNLOAD, previewRelease))
+}
+
 /** Long release notes scroll instead of pushing the buttons off screen. */
 private val NotesMaxHeight = 320.dp
 private const val PERCENT = 100
+
+/** How far the previewed download has got. */
+private const val PREVIEW_PROGRESS = 0.4f

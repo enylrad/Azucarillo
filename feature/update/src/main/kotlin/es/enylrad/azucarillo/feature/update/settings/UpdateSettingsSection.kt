@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
@@ -23,12 +24,15 @@ import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
+import es.enylrad.azucarillo.core.update.model.UpdateError
 import es.enylrad.azucarillo.core.update.model.UpdateState
 import es.enylrad.azucarillo.core.update.model.isBusy
 import es.enylrad.azucarillo.feature.update.R
 import es.enylrad.azucarillo.feature.update.common.messageRes
+import es.enylrad.azucarillo.feature.update.common.previewRelease
 
 /** The updater block of the Settings screen: what it does and a manual check. */
 @Composable
@@ -122,4 +126,42 @@ private fun UpdateStatus(state: UpdateState) {
             UpdateState.Idle, is UpdateState.Downloading, is UpdateState.Installing -> Unit
         }
     }
+}
+
+/** [UpdateSettingsContent] in [state], with no-op events. */
+@Composable
+private fun PreviewUpdateSettingsContent(state: UpdateState) {
+    AzPreviewColumn {
+        UpdateSettingsContent(state = state, onEvent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateSettingsContentPreview() {
+    PreviewUpdateSettingsContent(UpdateState.Idle)
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateSettingsContentCheckingPreview() {
+    PreviewUpdateSettingsContent(UpdateState.Checking)
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateSettingsContentUpToDatePreview() {
+    PreviewUpdateSettingsContent(UpdateState.UpToDate)
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateSettingsContentAvailablePreview() {
+    PreviewUpdateSettingsContent(UpdateState.Available(previewRelease))
+}
+
+@PreviewLightDark
+@Composable
+private fun UpdateSettingsContentFailedPreview() {
+    PreviewUpdateSettingsContent(UpdateState.Failed(UpdateError.NETWORK))
 }
