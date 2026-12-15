@@ -96,6 +96,14 @@ fun selectionMarks(selected: Site?): (Site) -> SiteMark {
     }
 }
 
+/** [selectionMarks] for the fingertips: the [selected] one beats in the fingers' color. */
+@Composable
+fun fingerSelectionMarks(selected: Fingertip?): (Fingertip) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val color = accentColors(AzAccent.Fingers, colors.isDark).main
+    return { fingertip -> if (fingertip == selected) colors.chosenMark(color) else colors.plainMark() }
+}
+
 /** The color of each [Recency] on the control map, from hot (today) to cold (never). */
 @Composable
 fun recencyColor(recency: Recency): Color {

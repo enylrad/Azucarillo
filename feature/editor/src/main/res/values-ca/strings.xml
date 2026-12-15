@@ -15,4 +15,9 @@
     <string name="editor_delete_title">Esborrar esta punxada?</string>
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. No es pot desfer.</string>
     <string name="editor_delete_confirm">Esborrar</string>
+    <string name="measurement_editor_title">Corregir mesurament</string>
+    <string name="measurement_editor_finger">Toca el dit</string>
+    <string name="measurement_editor_delete">Esborrar mesurament</string>
+    <string name="measurement_editor_delete_title">Esborrar este mesurament?</string>
+    <string name="measurement_editor_delete_text">%1$s, %2$s · %3$s. No es pot desfer.</string>
 </resources>
