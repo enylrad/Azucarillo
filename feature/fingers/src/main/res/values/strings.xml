@@ -2,6 +2,8 @@
 <resources>
     <string name="fingers_title">Blood sugar check</string>
     <string name="fingers_back">Back</string>
+    <string name="fingers_open_history">My checks</string>
+    <string name="fingers_open_history_parent">Checks</string>
     <string name="fingers_next_title">YOUR NEXT FINGER</string>
     <string name="fingers_next_title_parent">NEXT FINGER</string>
     <string name="fingers_hand">%1$s HAND</string>

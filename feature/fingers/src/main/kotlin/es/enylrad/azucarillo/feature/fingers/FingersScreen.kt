@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonDefaults
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
+import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.Confetti
@@ -52,6 +54,7 @@ import es.enylrad.azucarillo.core.rotation.preview.PreviewFingers
 internal fun FingersScreen(
     onBack: () -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenHistory: () -> Unit,
     viewModel: FingersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -62,6 +65,7 @@ internal fun FingersScreen(
         onUndo = viewModel::onUndo,
         onToastDismissed = viewModel::onToastDismissed,
         onOpenSetup = onOpenSetup,
+        onOpenHistory = onOpenHistory,
     )
 }
 
@@ -73,6 +77,7 @@ private fun FingersContent(
     onUndo: () -> Unit,
     onToastDismissed: () -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     AppAccent(AzAccent.Fingers)
     val canMark = !state.loading && !state.readOnly && state.next != null
@@ -81,6 +86,7 @@ private fun FingersContent(
             title = stringResource(R.string.fingers_title),
             onBack = onBack,
             backDescription = stringResource(R.string.fingers_back),
+            actions = { if (!state.loading) HistoryButton(state.readOnly, onOpenHistory) },
             toast = state.justMarked?.let {
                 stringResource(R.string.fingers_done_toast, it.measurement.fingertip.describe())
             },
@@ -101,6 +107,15 @@ private fun FingersContent(
         }
         Confetti(trigger = state.celebration.takeIf { it > 0 })
     }
+}
+
+@Composable
+private fun HistoryButton(readOnly: Boolean, onClick: () -> Unit) {
+    AzIconButton(
+        Icons.Rounded.Insights,
+        stringResource(if (readOnly) R.string.fingers_open_history_parent else R.string.fingers_open_history),
+        onClick,
+    )
 }
 
 /** The finger that goes next, by name and on the hands. It stays put: only what changes is animated. */
@@ -204,6 +219,7 @@ private fun PreviewFingersContent(state: FingersUiState) {
             onUndo = {},
             onToastDismissed = {},
             onOpenSetup = {},
+            onOpenHistory = {},
         )
     }
 }

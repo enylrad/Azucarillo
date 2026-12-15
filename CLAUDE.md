@@ -27,7 +27,8 @@ family's diabetes team gave them:
 - **Blood sugar checks:** a second rotation, apart from the injections, says which finger to prick:
   index left, index right, then the middle, ring and little fingers and the thumb. It follows the
   same rules (fingers can be turned off, marking can be undone) but neither rotation moves the
-  other, and a check counts for no meal. It records the finger and the time, never the reading.
+  other, and a check counts for no meal. It records the finger and the time, never the reading, and
+  has its own map and history, apart from Control.
 
 Constraints that shape every feature:
 
@@ -276,9 +277,10 @@ feature/sites        Injection points: turn points on or off, choose the next on
 feature/pairing      Sharing with the parents: the first-run choice (child's phone or a parent's),
                      the child's QR and "My parents" block in Settings, a parent's scanner.
 feature/history      Control: a map tab (body and templates colored by recency) and a history
-                     tab by month.
+                     tab by month. The blood sugar checks' history, with the hands as its map,
+                     shares everything else with it (`HistoryContent`, `HistoryViewModel`).
 feature/editor       The dialogs to fix or delete a recorded injection (embedded by home and control) or
-                     a blood sugar check.
+                     a blood sugar check (embedded by its history).
 feature/settings     Settings: points, reminders, theme, language, version, backup, the updater
                      block.
 feature/update       Updater UI: the update dialog and the Settings block.
