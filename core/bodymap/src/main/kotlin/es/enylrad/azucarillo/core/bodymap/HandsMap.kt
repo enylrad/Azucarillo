@@ -67,7 +67,7 @@ fun HandsMap(
             val mapper = Mapper(HandGeometry.bounds, size)
             Side.entries.forEach { side ->
                 drawHand(side, mapper, colors.body, colors.bodyOutline) { fingertip ->
-                    accent.main.copy(alpha = LIT_ALPHA * (lights[fingertip]?.value ?: 0f))
+                    accent.fill.copy(alpha = LIT_ALPHA * (lights[fingertip]?.value ?: 0f))
                 }
             }
             val radius = mapper.scale * HandGeometry.POINT_RADIUS

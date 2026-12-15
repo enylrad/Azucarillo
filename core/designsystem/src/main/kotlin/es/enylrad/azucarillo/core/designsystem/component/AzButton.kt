@@ -88,10 +88,7 @@ fun AzButton(
     val contentAlpha by animateEnabledAlphaAsState(enabled, label = "buttonAlpha")
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
-        when {
-            filled -> accent.onFill
-            else -> accent.main
-        },
+        if (filled) colors.onAccent else accent.label,
         tween(AzMotion.MEDIUM),
         label = "buttonContent",
     )
@@ -112,7 +109,7 @@ fun AzButton(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            LabelOrSpinner(text, icon, loading, contentColor)
+            LabelOrSpinner(text, icon, loading, contentColor, iconColor = if (filled) contentColor else accent.main)
         }
     }
 }
@@ -137,7 +134,13 @@ private fun AzButtonStyle.background(accent: AccentColors, glassFill: Color, sha
 
 /** The icon and label, or a spinner of the same size while [loading]. */
 @Composable
-private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, contentColor: Color) {
+private fun LabelOrSpinner(
+    text: String,
+    icon: ImageVector?,
+    loading: Boolean,
+    contentColor: Color,
+    iconColor: Color,
+) {
     AnimatedContent(
         targetState = loading,
         transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
@@ -150,7 +153,7 @@ private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, c
                 horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) AzIcon(icon, contentDescription = null, size = AzIconSize.xSmall)
+                if (icon != null) AzIcon(icon, contentDescription = null, tint = iconColor, size = AzIconSize.xSmall)
                 AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
             }
         }

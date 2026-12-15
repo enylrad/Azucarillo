@@ -311,7 +311,7 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
                         .clip(shape)
                         .background(
                             if (isSelected) {
-                                Brush.verticalGradient(listOf(accent.main, accent.glow))
+                                Brush.verticalGradient(listOf(accent.fill, accent.fillEnd))
                             } else {
                                 Brush.verticalGradient(listOf(colors.glassStrong, colors.glass))
                             },
@@ -408,7 +408,7 @@ private fun NumberBadge(number: Int, accent: AccentColors) {
             .size(NumberBadgeSize)
             .glow(CircleShape, accent.glow.copy(alpha = BADGE_GLOW_ALPHA), BadgeGlowRadius)
             .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
+            .background(Brush.linearGradient(listOf(accent.fill, accent.fillEnd))),
     ) {
         AzSwap(number) { shown ->
             AzText(

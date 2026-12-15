@@ -64,7 +64,7 @@ fun AzCard(
             .then(clickable)
             .glow(
                 shape = shape,
-                color = if (glow) accent.glow.copy(alpha = GLOW_ALPHA) else colors.cardShadow,
+                color = if (glow) accent.glow.copy(alpha = colors.cardGlowAlpha) else colors.cardShadow,
                 radius = if (glow) GlowRadius else ShadowRadius,
                 offsetY = if (glow) GlowOffset else ShadowOffset,
             )
@@ -98,6 +98,5 @@ private val ShadowRadius = 18.dp
 private val ShadowOffset = 4.dp
 
 /** The halo of the one card that matters most on a screen. */
-private const val GLOW_ALPHA = 0.45f
 private val GlowRadius = 32.dp
 private val GlowOffset = 6.dp
