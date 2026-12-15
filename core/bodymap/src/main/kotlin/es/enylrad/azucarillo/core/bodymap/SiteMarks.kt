@@ -56,7 +56,7 @@ fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
 @Composable
 fun fingerRotationMarks(next: Fingertip?, disabled: Set<Fingertip>): (Fingertip) -> SiteMark {
     val colors = AzucarilloTheme.colors
-    val color = accentColors(AzAccent.Fingers, colors.isDark).main
+    val color = accentColors(AzAccent.Fingers, colors.isDark).fill
     return { fingertip ->
         colors.rotationMark(
             color = color,
@@ -81,8 +81,7 @@ fun enabledMarks(disabled: Set<Site>): (Site) -> SiteMark {
 @Composable
 fun fingerEnabledMarks(disabled: Set<Fingertip>): (Fingertip) -> SiteMark {
     val colors = AzucarilloTheme.colors
-    val accent = accentColors(AzAccent.Fingers, colors.isDark)
-    val on = SiteMark(accent.main, accent.onFill)
+    val on = SiteMark(accentColors(AzAccent.Fingers, colors.isDark).fill, colors.onAccent)
     return { fingertip -> if (fingertip in disabled) colors.offMark() else on }
 }
 
@@ -100,7 +99,7 @@ fun selectionMarks(selected: Site?): (Site) -> SiteMark {
 @Composable
 fun fingerSelectionMarks(selected: Fingertip?): (Fingertip) -> SiteMark {
     val colors = AzucarilloTheme.colors
-    val color = accentColors(AzAccent.Fingers, colors.isDark).main
+    val color = accentColors(AzAccent.Fingers, colors.isDark).fill
     return { fingertip -> if (fingertip == selected) colors.chosenMark(color) else colors.plainMark() }
 }
 
@@ -110,9 +109,9 @@ fun recencyColor(recency: Recency): Color {
     val colors = AzucarilloTheme.colors
     val dark = colors.isDark
     return when (recency) {
-        Recency.TODAY -> accentColors(AzAccent.Danger, dark).main
-        Recency.THIS_WEEK -> accentColors(AzAccent.Gold, dark).main
-        Recency.OLDER -> accentColors(AzAccent.Legs, dark).main
+        Recency.TODAY -> accentColors(AzAccent.Danger, dark).fill
+        Recency.THIS_WEEK -> accentColors(AzAccent.Gold, dark).fill
+        Recency.OLDER -> accentColors(AzAccent.Legs, dark).fill
         Recency.NEVER -> colors.glassStrong
     }
 }
@@ -134,7 +133,7 @@ private fun AzColors.plainMark() = SiteMark(glassStrong, textPrimary)
 /** The site that goes next, or the one picked: it beats in its zone's [color]. */
 private fun AzColors.chosenMark(color: Color) = SiteMark(color, onAccent, pulse = true)
 
-private fun Site.zoneColor(dark: Boolean): Color = accentColors(zone.accent, dark).main
+private fun Site.zoneColor(dark: Boolean): Color = accentColors(zone.accent, dark).fill
 
 /** A site already used this round is a faded version of its zone's color. */
 private const val DONE_ALPHA = 0.35f
