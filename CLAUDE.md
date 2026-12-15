@@ -333,7 +333,7 @@ here, ask the owner before inventing one.
 - **Style: candy + glow.** A softly animated gradient background (violet night in dark, peach and
   pink in light); content on rounded cards; primary actions glow in the accent color; heavy,
   big type.
-- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; blood
+- **One accent per zone:** orange for the tummy, sky blue for the arms, green for the legs; blood
   red for the blood sugar checks; violet as the brand color, gold for achievements, red for
   destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides
   it locally, as the danger dialog does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in

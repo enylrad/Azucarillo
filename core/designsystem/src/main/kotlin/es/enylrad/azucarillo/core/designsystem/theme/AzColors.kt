@@ -127,7 +127,7 @@ data class AccentColors(val main: Color, val glow: Color) {
 internal fun AzAccent.colors(dark: Boolean): AccentColors = with(AzPalette) {
     when (this@colors) {
         AzAccent.Brand -> if (dark) AccentColors(Violet300, Violet500) else AccentColors(Violet600, Violet400)
-        AzAccent.Abdomen -> if (dark) AccentColors(Pink400, Pink500) else AccentColors(Pink600, Pink300)
+        AzAccent.Abdomen -> if (dark) AccentColors(Orange400, Orange500) else AccentColors(Orange600, Orange300)
         AzAccent.Arms -> if (dark) AccentColors(Sky300, Sky500) else AccentColors(Sky600, Sky400)
         AzAccent.Legs -> if (dark) AccentColors(Green300, Green500) else AccentColors(Green600, Green400)
         AzAccent.Fingers -> if (dark) AccentColors(Blood400, Blood500) else AccentColors(Blood600, Blood500)

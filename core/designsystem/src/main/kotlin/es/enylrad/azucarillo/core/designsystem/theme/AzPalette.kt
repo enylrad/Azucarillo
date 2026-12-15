@@ -44,11 +44,11 @@ internal object AzPalette {
     val Violet600 = Color(0xFF7B4DFF)
     val Violet700 = Color(0xFF5B3DD6)
 
-    // Pink: the tummy.
-    val Pink300 = Color(0xFFFF7DB8)
-    val Pink400 = Color(0xFFFF6FB0)
-    val Pink500 = Color(0xFFFF3D94)
-    val Pink600 = Color(0xFFF0358A)
+    // Orange: the tummy. Halfway between Blood and Gold, so it reads as neither.
+    val Orange300 = Color(0xFFFF9A5C)
+    val Orange400 = Color(0xFFFF9142)
+    val Orange500 = Color(0xFFFF6F1F)
+    val Orange600 = Color(0xFFE85D04)
 
     // Sky: the arms.
     val Sky300 = Color(0xFF5CD2FF)
