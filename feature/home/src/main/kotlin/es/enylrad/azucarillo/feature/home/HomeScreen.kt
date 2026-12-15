@@ -71,6 +71,7 @@ import es.enylrad.azucarillo.core.designsystem.component.Confetti
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
@@ -335,7 +336,10 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
     }
 }
 
-/** The star of the screen: where the next injection goes, on the body and on the template. */
+/**
+ * The star of the screen: where the next injection goes, on the body and on the template. The card
+ * slides when the zone changes; within a zone it stays put and only what changes is animated.
+ */
 @Composable
 private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modifier: Modifier = Modifier) {
     AzCard(modifier.fillMaxWidth(), glow = true) {
@@ -346,6 +350,7 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
                 (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
                     .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
             },
+            contentKey = { (zone, site) -> zone to (site == null) },
             label = "nextSite",
         ) { (zone, site) ->
             if (site == null) {
@@ -404,8 +409,25 @@ private fun NumberBadge(number: Int, accent: AccentColors) {
             .clip(CircleShape)
             .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
     ) {
-        AzText(number.toString(), style = AzucarilloTheme.typography.display, color = AzucarilloTheme.colors.onAccent)
+        Swap(number) { shown ->
+            AzText(
+                shown.toString(),
+                style = AzucarilloTheme.typography.display,
+                color = AzucarilloTheme.colors.onAccent,
+            )
+        }
     }
+}
+
+/** Cross-fades [content] in its place when [value] changes. */
+@Composable
+private fun <T> Swap(value: T, content: @Composable (T) -> Unit) {
+    AnimatedContent(
+        targetState = value,
+        transitionSpec = { azCrossfade() },
+        contentAlignment = Alignment.Center,
+        label = "swap",
+    ) { shown -> content(shown) }
 }
 
 /** Zone, side and point, one line each, shrinking only if needed: a word like IZQUIERDA must never break. */
@@ -415,23 +437,30 @@ private fun SiteName(site: Site, accent: AccentColors, modifier: Modifier = Modi
         val headline = AzucarilloTheme.typography.headline
         val fit = TextAutoSize.StepBased(minFontSize = HeadlineMinSize, maxFontSize = headline.fontSize)
         AzText(stringResource(site.zone.nameRes), style = headline, maxLines = 1, autoSize = fit)
-        AzText(
-            stringResource(site.side.loudNameRes),
-            style = headline,
-            color = accent.main,
-            maxLines = 1,
-            autoSize = fit,
-        )
-        AzText(
-            stringResource(R.string.home_point, site.number),
-            style = AzucarilloTheme.typography.bodySmall,
-            color = AzucarilloTheme.colors.textSecondary,
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = PointMinSize,
-                maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize,
-            ),
-        )
+        // As wide as the column, so a longer or shorter word fades in place without sliding sideways.
+        Swap(site.side) { side ->
+            AzText(
+                stringResource(side.loudNameRes),
+                modifier = Modifier.fillMaxWidth(),
+                style = headline,
+                color = accent.main,
+                maxLines = 1,
+                autoSize = fit,
+            )
+        }
+        Swap(site.number) { number ->
+            AzText(
+                stringResource(R.string.home_point, number),
+                modifier = Modifier.fillMaxWidth(),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = PointMinSize,
+                    maxFontSize = AzucarilloTheme.typography.bodySmall.fontSize,
+                ),
+            )
+        }
     }
 }
 
@@ -544,7 +573,7 @@ private const val ZONE_GLOW_ALPHA = 0.55f
 private val ZoneGlowRadius = 20.dp
 private const val ZONE_EDGE_ALPHA = 0.35f
 
-/** The next site swaps in sideways, a third of the way, and pops a little as it lands. */
+/** Another zone's next site swaps in sideways, a third of the way, and pops a little as it lands. */
 private const val NEXT_SITE_SLIDE_SHARE = 1f / 3
 private const val NEXT_SITE_POP_SCALE = 0.92f
 private val NumberBadgeSize = 68.dp

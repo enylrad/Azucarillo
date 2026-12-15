@@ -24,6 +24,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.util.lerp
 import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -63,6 +64,7 @@ fun BodyMap(
     val rightLabel = stringResource(R.string.bodymap_right_short)
     val labelColor = colors.textSecondary
     val pulse by rememberSitePulse()
+    val lights = rememberLights(highlight)
     Canvas(
         modifier = modifier
             .aspectRatio(BODY_BOUNDS.width / BODY_BOUNDS.height)
@@ -75,11 +77,15 @@ fun BodyMap(
         Zone.entries.forEach { zone ->
             val accent = accentColors(zone.accent, dark)
             Side.entries.forEach { side ->
-                val active = highlight != null && highlight.zone == zone && highlight.side == side
+                // Added up, so the side stays lit when the light moves between two of its points.
+                val light = lights.filterKeys { it.zone == zone && it.side == side }.values
+                    .fold(0f) { sum, state -> sum + state.value }.coerceAtMost(1f)
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
-                val alpha = if (active) AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse) else AREA_ALPHA
-                drawArea(area, mapper, accent.main.copy(alpha = alpha))
-                if (active) drawArea(area, mapper, accent.main, Stroke(width = mapper.scale * AREA_OUTLINE))
+                val activeAlpha = AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse)
+                drawArea(area, mapper, accent.main.copy(alpha = lerp(AREA_ALPHA, activeAlpha, light)))
+                if (light > 0f) {
+                    drawArea(area, mapper, accent.main.fade(light), Stroke(width = mapper.scale * AREA_OUTLINE))
+                }
             }
         }
         val dotPx = mapper.scale * dotRadius
@@ -87,13 +93,14 @@ fun BodyMap(
         dots.forEach { (site, color) ->
             drawOutlinedCircle(color, colors.bodyOutline, dotPx, mapper.toPx(bodyPosition(site)), dotOutline)
         }
-        if (highlight != null) {
-            val center = mapper.toPx(bodyPosition(highlight))
-            val accent = accentColors(highlight.zone.accent, dark)
+        lights.forEach { (site, state) ->
+            val light = state.value
+            val center = mapper.toPx(bodyPosition(site))
+            val accent = accentColors(site.zone.accent, dark)
             val radius = mapper.scale * HIGHLIGHT_RADIUS
-            drawPulseRing(HighlightRing, accent.glow, radius, center, spread = pulse)
-            drawCircle(colors.siteHalo, radius = radius * HIGHLIGHT_HALO, center = center)
-            drawCircle(accent.main, radius = radius, center = center)
+            drawPulseRing(HighlightRing, accent.glow, radius, center, spread = pulse, light = light)
+            drawCircle(colors.siteHalo.fade(light), radius = radius * HIGHLIGHT_HALO, center = center)
+            drawCircle(accent.main.fade(light), radius = radius, center = center)
         }
         // Too small to read when the body is tiny; the screen then names the side itself.
         if (!showLabels) return@Canvas
