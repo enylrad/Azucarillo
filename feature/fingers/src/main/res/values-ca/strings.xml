@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fingers_title">Mesurar el sucre</string>
+    <string name="fingers_back">Tornar</string>
+    <string name="fingers_next_title">EL TEU PRÒXIM DIT</string>
+    <string name="fingers_next_title_parent">EL SEU PRÒXIM DIT</string>
+    <string name="fingers_hand">MÀ %1$s</string>
+    <string name="fingers_measured">Ja m\'he mesurat!</string>
+    <string name="fingers_done_toast">Ben fet! %1$s</string>
+    <string name="fingers_undo">Desfer</string>
+    <string name="fingers_none">Tots els dits estan desactivats. Activa\'n algun per a seguir.</string>
+    <string name="fingers_none_parent">Tots els dits estan desactivats en el seu mòbil.</string>
+</resources>

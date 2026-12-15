@@ -270,6 +270,7 @@ core/sync            Sharing with the parents' phones: end-to-end encryption, th
 core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
+feature/fingers      Blood sugar checks: the next finger on the two hands and its "Done" button.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
 feature/pairing      Sharing with the parents: the first-run choice (child's phone or a parent's),
                      the child's QR and "My parents" block in Settings, a parent's scanner.

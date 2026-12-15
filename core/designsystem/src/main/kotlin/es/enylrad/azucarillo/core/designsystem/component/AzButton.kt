@@ -64,6 +64,11 @@ enum class AzButtonStyle {
     Ghost,
 }
 
+object AzButtonDefaults {
+    /** A screen's main action: taller than a normal button, easy to hit. */
+    val MainHeight = 60.dp
+}
+
 /** Pill button. [loading] swaps the label for a spinner without changing the button's size. */
 @Composable
 fun AzButton(

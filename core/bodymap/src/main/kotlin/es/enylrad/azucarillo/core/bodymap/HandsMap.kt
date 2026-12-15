@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -115,9 +116,8 @@ private fun DrawScope.drawHand(
     fingers.values.forEach { finger -> drawFinger(finger, mapper, outline, grow = OUTLINE) }
     fingers.forEach { (fingertip, finger) ->
         drawFinger(finger, mapper, fill)
-        drawFinger(finger, mapper, tint(fingertip))
+        drawFingerTint(finger, mapper, tint(fingertip))
     }
-    // The palm goes last, so a tinted finger ends where the palm begins.
     areas.forEach { drawArea(it, mapper, fill) }
     val line = Stroke(width = mapper.scale * OUTLINE, cap = StrokeCap.Round)
     PalmLines.forEach { (start, bend, end) ->
@@ -148,6 +148,14 @@ private fun DrawScope.drawFinger(
     drawLine(color, mapper.toPx(finger.base), mapper.toPx(finger.tip), strokeWidth = width, cap = StrokeCap.Round)
 }
 
+/** A [color] over the whole finger that fades away towards the palm, so it never ends in a hard edge. */
+private fun DrawScope.drawFingerTint(finger: HandGeometry.FingerShape, mapper: Mapper, color: Color) {
+    val tip = mapper.toPx(finger.tip)
+    val base = mapper.toPx(finger.base)
+    val fade = Brush.linearGradient(listOf(color, color.copy(alpha = 0f)), start = tip, end = base)
+    drawLine(fade, base, tip, strokeWidth = finger.width * mapper.scale, cap = StrokeCap.Round)
+}
+
 /** The left palm's lines, as start, bend and end: around the thumb, across the middle and under the fingers. */
 private val PalmLines = listOf(
     Triple(Offset(-5.9f, 8f), Offset(-3.9f, 8.4f), Offset(-4.3f, 11.1f)),
@@ -169,7 +177,7 @@ private const val OUTLINE = 0.12f
 private const val PALM_CORNER = 1.5f
 
 /** How strongly the finger that goes next is tinted. */
-private const val LIT_ALPHA = 0.45f
+private const val LIT_ALPHA = 0.6f
 
 /** How far from a fingertip, in drawing units, a tap still counts: wide, since the closest one wins. */
 private const val TAP_REACH = 1.6f

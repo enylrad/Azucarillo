@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fingers_title">Blood sugar check</string>
+    <string name="fingers_back">Back</string>
+    <string name="fingers_next_title">YOUR NEXT FINGER</string>
+    <string name="fingers_next_title_parent">NEXT FINGER</string>
+    <string name="fingers_hand">%1$s HAND</string>
+    <string name="fingers_measured">Done, I\'ve checked!</string>
+    <string name="fingers_done_toast">Great job! %1$s</string>
+    <string name="fingers_undo">Undo</string>
+    <string name="fingers_none">Every finger is turned off. Turn one on to keep going.</string>
+    <string name="fingers_none_parent">Every finger is turned off on their phone.</string>
+</resources>

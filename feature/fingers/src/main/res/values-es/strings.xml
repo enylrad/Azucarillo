@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fingers_title">Medir el azúcar</string>
+    <string name="fingers_back">Volver</string>
+    <string name="fingers_next_title">TU SIGUIENTE DEDO</string>
+    <string name="fingers_next_title_parent">SU SIGUIENTE DEDO</string>
+    <string name="fingers_hand">MANO %1$s</string>
+    <string name="fingers_measured">¡Ya me he medido!</string>
+    <string name="fingers_done_toast">¡Bien hecho! %1$s</string>
+    <string name="fingers_undo">Deshacer</string>
+    <string name="fingers_none">Todos los dedos están desactivados. Activa alguno para seguir.</string>
+    <string name="fingers_none_parent">Todos los dedos están desactivados en su móvil.</string>
+</resources>

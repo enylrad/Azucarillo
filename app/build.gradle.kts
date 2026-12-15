@@ -80,6 +80,7 @@ dependencies {
     implementation(projects.core.sync)
     implementation(projects.core.update)
     implementation(projects.feature.editor)
+    implementation(projects.feature.fingers)
     implementation(projects.feature.history)
     implementation(projects.feature.home)
     implementation(projects.feature.pairing)
