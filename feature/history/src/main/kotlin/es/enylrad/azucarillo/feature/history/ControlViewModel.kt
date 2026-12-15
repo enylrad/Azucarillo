@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.model.Injection
+import es.enylrad.azucarillo.core.rotation.model.PointUsage
 import es.enylrad.azucarillo.core.rotation.model.Site
-import es.enylrad.azucarillo.core.rotation.model.SiteUsage
 import es.enylrad.azucarillo.core.rotation.model.Zone
 import es.enylrad.azucarillo.core.rotation.model.usageBySite
 import es.enylrad.azucarillo.core.sync.data.SyncRepository
@@ -40,7 +40,7 @@ internal data class ControlUiState(
     val period: Period = Period.Week,
     /** Injections in the period, newest first. */
     val injections: List<Injection> = emptyList(),
-    val usage: Map<Site, SiteUsage> = emptyMap(),
+    val usage: Map<Site, PointUsage> = emptyMap(),
     val selected: Site? = null,
     val tab: ControlTab = ControlTab.Map,
     /** The month the history tab shows. */
