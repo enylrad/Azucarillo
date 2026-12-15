@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -63,6 +64,8 @@ fun SiteTemplate(
     val accent = accentColors(zone.accent, colors.isDark)
     val measurer = rememberTextMeasurer()
     val pulse by rememberSitePulse()
+    val marks = sites.associateWith { site -> key(site) { rememberAnimatedMark(mark(site)) } }
+    val sideLights = rememberLights(activeSide)
     Canvas(
         modifier = modifier
             .contentDescription(contentDescription)
@@ -74,8 +77,8 @@ fun SiteTemplate(
             Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.main) }
             if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.main)
         }
-        if (activeSide != null) {
-            translucentLayer(ACTIVE_SIDE_ALPHA) { drawPaper(template, activeSide, sites, mapper, accent.main) }
+        sideLights.forEach { (side, light) ->
+            translucentLayer(ACTIVE_SIDE_ALPHA * light.value) { drawPaper(template, side, sites, mapper, accent.main) }
         }
         if (template == Template.ABDOMEN) {
             val navel = mapper.toPx(TemplateGeometry.navel)
@@ -85,7 +88,7 @@ fun SiteTemplate(
         sites.forEach { site ->
             val center = mapper.toPx(TemplateGeometry.position(site))
             val number = MarkLabel(site.number.toString(), measurer)
-            drawMark(mark(site), center, radius, pulse, accent.glow, colors.siteRim, number)
+            drawMark(marks.getValue(site), center, radius, pulse, accent.glow, colors.siteRim, number)
         }
     }
 }
