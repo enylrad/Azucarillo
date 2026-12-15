@@ -66,8 +66,10 @@ Constraints that shape every feature:
   git push -u origin feature/<name>
   gh pr create --base develop          # fill in the template; --draft while it isn't ready
   ```
-- **The owner approves and merges every pull request.** AI assistants open pull requests when asked
-  and answer review comments with new commits; they never approve, merge or turn on auto-merge.
+- **The review happens in the pull request, not locally.** When a piece of work is ready, AI
+  assistants commit it, push its branch and open the pull request without waiting to be asked.
+- **The owner approves and merges every pull request.** AI assistants answer review comments with
+  new commits, pushed to the same branch; they never approve, merge or turn on auto-merge.
 - `gh` must act as the `enylrad` account: `$env:GH_TOKEN = gh auth token -u enylrad`.
 - Keep a branch focused: one feature, its tests and its strings. Unrelated refactors get their own
   branch.
@@ -110,7 +112,8 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **One commit per logical change.** Don't mix a feature with an unrelated refactor.
 - **No attribution lines.** No `Co-Authored-By`, no "Generated with…", no mention of an AI tool, in
   commits or pull requests.
-- Commit and push only when asked. Never rewrite pushed history unless the owner asks for it.
+- Commit and push finished work to its own branch without asking. Never rewrite pushed
+  history unless the owner asks for it.
 
 Examples:
 
