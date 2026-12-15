@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import es.enylrad.azucarillo.core.rotation.data.InjectionDao
 import es.enylrad.azucarillo.core.rotation.data.InjectionDatabase
+import es.enylrad.azucarillo.core.rotation.data.MeasurementDao
 import es.enylrad.azucarillo.core.rotation.data.RotationStore
 import java.time.Clock
 import java.time.Instant
@@ -36,6 +37,9 @@ internal object RotationModule {
 
     @Provides
     fun provideInjectionDao(database: InjectionDatabase): InjectionDao = database.injections()
+
+    @Provides
+    fun provideMeasurementDao(database: InjectionDatabase): MeasurementDao = database.measurements()
 
     /** The device clock and time zone, read on every use so a change of zone takes effect. */
     @Provides
