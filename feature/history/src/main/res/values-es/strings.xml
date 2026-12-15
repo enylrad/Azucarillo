@@ -28,4 +28,14 @@
     <string name="control_month_previous">Mes anterior</string>
     <string name="control_month_next">Mes siguiente</string>
     <string name="control_month_empty">No hay pinchazos este mes.</string>
+    <string name="measurements_title">Mis mediciones</string>
+    <string name="measurements_title_parent">Sus mediciones</string>
+    <plurals name="measurements_total">
+        <item quantity="one">%1$d medición</item>
+        <item quantity="other">%1$d mediciones</item>
+        <item quantity="many">%1$d mediciones</item>
+    </plurals>
+    <string name="measurements_row">%1$s · %2$s</string>
+    <string name="measurements_hands_description">Las dos manos con las mediciones del periodo. Toca un dedo para ver cuándo se usó.</string>
+    <string name="measurements_month_empty">No hay mediciones este mes.</string>
 </resources>
