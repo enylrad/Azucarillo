@@ -95,7 +95,8 @@ fun ProvideAccent(accent: AzAccent, content: @Composable () -> Unit) {
     val target = accent.colors(LocalAzColors.current.isDark)
     val main by animateColorAsState(target.main, tween(ACCENT_FADE_MILLIS), label = "accentMain")
     val glow by animateColorAsState(target.glow, tween(ACCENT_FADE_MILLIS), label = "accentGlow")
-    CompositionLocalProvider(LocalAccent provides AccentColors(main, glow), content = content)
+    val onFill by animateColorAsState(target.onFill, tween(ACCENT_FADE_MILLIS), label = "accentOnFill")
+    CompositionLocalProvider(LocalAccent provides AccentColors(main, glow, onFill), content = content)
 }
 
 private const val ACCENT_FADE_MILLIS = 700
