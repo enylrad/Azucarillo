@@ -45,6 +45,8 @@ data class AzColors(
     val siteHalo: Color,
     /** The faint light rim around every point of a template. */
     val siteRim: Color,
+    /** The glint on the blood drop button. */
+    val dropShine: Color,
     /** A QR code's light and dark modules: black on white in both themes, so any camera reads it. */
     val qrLight: Color,
     val qrDark: Color,
@@ -74,6 +76,7 @@ internal val DarkColors = AzColors(
     cardSheen = AzPalette.White.copy(alpha = 0.05f),
     siteHalo = AzPalette.White,
     siteRim = AzPalette.White.copy(alpha = 0.35f),
+    dropShine = AzPalette.White.copy(alpha = 0.6f),
     qrLight = AzPalette.White,
     qrDark = AzPalette.Black,
 )
@@ -102,15 +105,17 @@ internal val LightColors = AzColors(
     cardSheen = AzPalette.White.copy(alpha = 0.25f),
     siteHalo = AzPalette.White,
     siteRim = AzPalette.White.copy(alpha = 0.35f),
+    dropShine = AzPalette.White.copy(alpha = 0.6f),
     qrLight = AzPalette.White,
     qrDark = AzPalette.Black,
 )
 
 /**
  * Meaning-based accents: the brand color, one per body zone (so the whole screen tints with the
- * zone the kid picks), gold for rewards and red for destructive actions.
+ * zone the kid picks), blood red for the fingers' blood sugar checks, gold for rewards and red for
+ * destructive actions.
  */
-enum class AzAccent { Brand, Abdomen, Arms, Legs, Gold, Danger }
+enum class AzAccent { Brand, Abdomen, Arms, Legs, Fingers, Gold, Danger }
 
 /** One accent resolved for the current theme: [main] for fills and text, [glow] for halos. */
 @Immutable
@@ -125,6 +130,7 @@ internal fun AzAccent.colors(dark: Boolean): AccentColors = with(AzPalette) {
         AzAccent.Abdomen -> if (dark) AccentColors(Pink400, Pink500) else AccentColors(Pink600, Pink300)
         AzAccent.Arms -> if (dark) AccentColors(Sky300, Sky500) else AccentColors(Sky600, Sky400)
         AzAccent.Legs -> if (dark) AccentColors(Green300, Green500) else AccentColors(Green600, Green400)
+        AzAccent.Fingers -> if (dark) AccentColors(Blood400, Blood500) else AccentColors(Blood600, Blood500)
         AzAccent.Gold -> if (dark) AccentColors(Gold300, Gold500) else AccentColors(Gold600, Gold400)
         AzAccent.Danger -> if (dark) AccentColors(Red400, Red500) else AccentColors(Red600, Red400)
     }

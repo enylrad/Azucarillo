@@ -332,9 +332,9 @@ here, ask the owner before inventing one.
 - **Style: candy + glow.** A softly animated gradient background (violet night in dark, peach and
   pink in light); content on rounded cards; primary actions glow in the accent color; heavy,
   big type.
-- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; violet
-  as the brand color, gold for achievements, red for destructive actions. A screen sets the
-  app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
+- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; blood
+  red for the blood sugar checks; violet as the brand color, gold for achievements, red for
+  destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
   does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
@@ -353,7 +353,8 @@ here, ask the owner before inventing one.
 - **Building blocks** (`core:designsystem/component`): `AzScreen`, `AzTopBar`, `AzCard`,
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
   `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
-  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
+  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`, `AzDropButton`; and in `core:bodymap`,
+  `BodyMap` and `SiteTemplate`. Add
   a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
