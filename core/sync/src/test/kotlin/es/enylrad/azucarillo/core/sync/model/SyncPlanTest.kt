@@ -29,6 +29,7 @@ class SyncPlanTest {
         ),
         state = RotationState(selectedZone = Zone.LEGS),
         mealPlan = MealPlan(),
+        fingers = null,
     )
 
     @Test

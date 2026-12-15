@@ -1,10 +1,15 @@
 package es.enylrad.azucarillo.core.sync.model
 
+import es.enylrad.azucarillo.core.rotation.data.FingerSnapshot
+import es.enylrad.azucarillo.core.rotation.data.FingerState
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
+import es.enylrad.azucarillo.core.rotation.model.Finger
+import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.rotation.model.Measurement
 import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
@@ -114,12 +119,19 @@ class SyncDocumentsTest {
             reminders = Meal.entries.associateWith { it != Meal.MID_MORNING },
             remindersOn = true,
         ),
+        fingers = FingerSnapshot(
+            measurements = listOf(
+                Measurement(4, LocalDateTime.of(2026, 10, 31, 7, 50), Fingertip(Finger.INDEX, Side.LEFT)),
+                Measurement(5, LocalDateTime.of(2026, 12, 1, 20, 40), Fingertip(Finger.INDEX, Side.RIGHT)),
+            ),
+            state = FingerState(cursor = 2, disabled = setOf(Fingertip(Finger.THUMB, Side.RIGHT))),
+        ),
     )
 
     @Test
-    fun `the data splits into state and one document per month`() {
+    fun `the data splits into state and one document per month, with injections or checks`() {
         val docs = SyncDocuments.split(snapshot, now)
-        assertEquals(setOf("state", "m-2026-11", "m-2026-12"), docs.keys)
+        assertEquals(setOf("state", "m-2026-10", "m-2026-11", "m-2026-12"), docs.keys)
         assertTrue(docs.keys.all(SyncDocuments::isDocumentId))
     }
 
@@ -132,6 +144,11 @@ class SyncDocumentsTest {
         assertEquals(
             snapshot.injections.map { Triple(it.at, it.meal, it.site) }.sortedBy { it.first },
             shared.snapshot.injections.map { Triple(it.at, it.meal, it.site) }.sortedBy { it.first },
+        )
+        assertEquals(snapshot.fingers?.state, shared.snapshot.fingers?.state)
+        assertEquals(
+            snapshot.fingers?.measurements?.map { it.copy(id = 0) },
+            shared.snapshot.fingers?.measurements?.sortedBy { it.at },
         )
     }
 
@@ -179,6 +196,7 @@ class SyncDocumentsTest {
         assertEquals(setOf(Site(Zone.LEGS, Side.RIGHT, 7)), shared.state.disabled)
         assertEquals(LocalTime.of(21, 0), shared.mealPlan.timeOf(Meal.DINNER))
         assertEquals(Site(Zone.ABDOMEN, Side.LEFT, 2), shared.injections.single().site)
+        assertNull(shared.fingers)
     }
 
     private fun gzip(text: String): ByteArray = java.io.ByteArrayOutputStream().also { out ->

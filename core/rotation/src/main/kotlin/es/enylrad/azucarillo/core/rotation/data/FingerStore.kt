@@ -40,6 +40,14 @@ internal class FingerStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Replaces the whole state, for restoring a backup. */
+    suspend fun replace(state: FingerState) {
+        dataStore.edit { prefs ->
+            prefs[CURSOR] = FingerRound.normalize(state.cursor)
+            prefs[DISABLED] = state.disabled.map { it.key }.toSet()
+        }
+    }
+
     private fun Preferences.toState() = FingerState(
         cursor = FingerRound.normalize(this[CURSOR] ?: 0),
         disabled = this[DISABLED].orEmpty().mapNotNull(Fingertip::fromKey).toSet(),
