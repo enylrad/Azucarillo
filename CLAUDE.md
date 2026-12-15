@@ -435,6 +435,9 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 ```
 
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **Room migration tests:** `./gradlew.bat :core:rotation:connectedDebugAndroidTest`, with
+  `ANDROID_SERIAL` set to the emulator's (`emulator-5554`) so no real phone is touched. They need
+  a device, so neither the hooks nor CI run them: run them whenever the schema changes.
 - **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
 - **Android Lint:** `./gradlew.bat lintDebug`. Errors fail the build; fix them, never with a baseline.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`.

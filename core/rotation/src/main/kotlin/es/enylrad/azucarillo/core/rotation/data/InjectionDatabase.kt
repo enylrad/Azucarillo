@@ -1,5 +1,6 @@
 package es.enylrad.azucarillo.core.rotation.data
 
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -100,9 +101,17 @@ internal interface InjectionDao {
     suspend fun onDay(day: Long): List<InjectionEntity>
 }
 
-@Database(entities = [InjectionEntity::class], version = 1, exportSchema = true)
+/** Everything recorded: the injections and, since version 2, the blood sugar checks. */
+@Database(
+    entities = [InjectionEntity::class, MeasurementEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    exportSchema = true,
+)
 internal abstract class InjectionDatabase : RoomDatabase() {
     abstract fun injections(): InjectionDao
+
+    abstract fun measurements(): MeasurementDao
 
     companion object {
         const val FILE_NAME = "injections.db"
