@@ -335,8 +335,8 @@ here, ask the owner before inventing one.
   big type.
 - **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; blood
   red for the blood sugar checks; violet as the brand color, gold for achievements, red for
-  destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
-  does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
+  destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides
+  it locally, as the danger dialog does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
 - **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
@@ -355,8 +355,7 @@ here, ask the owner before inventing one.
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
   `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
   `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`, `AzDropButton`; and in `core:bodymap`,
-  `BodyMap`, `SiteTemplate` and `HandsMap`. Add
-  a new component there rather than styling one-offs inside a feature.
+  `BodyMap`, `SiteTemplate` and `HandsMap`. Add a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
 - **Glows** use `Modifier.glow` (a blurred drop shadow), never `Modifier.shadow`.
