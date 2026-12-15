@@ -88,19 +88,19 @@ internal fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hil
     ControlContent(
         state = state,
         onBack = onBack,
-        onTabSelected = viewModel::onTabSelected,
-        onPeriodSelected = viewModel::onPeriodSelected,
-        onSiteClick = viewModel::onSiteClick,
-        onPreviousMonth = viewModel::onPreviousMonth,
-        onNextMonth = viewModel::onNextMonth,
+        onTabSelected = viewModel.actions.onTabSelected,
+        onPeriodSelected = viewModel.actions.onPeriodSelected,
+        onSiteClick = viewModel.actions.onPointClick,
+        onPreviousMonth = viewModel.actions.onPreviousMonth,
+        onNextMonth = viewModel.actions.onNextMonth,
     )
 }
 
 @Composable
 private fun ControlContent(
-    state: ControlUiState,
+    state: HistoryUiState<Injection, Site>,
     onBack: () -> Unit,
-    onTabSelected: (ControlTab) -> Unit,
+    onTabSelected: (HistoryTab) -> Unit,
     onPeriodSelected: (Period) -> Unit,
     onSiteClick: (Site) -> Unit,
     onPreviousMonth: () -> Unit,
@@ -118,7 +118,7 @@ private fun ControlContent(
     ) {
         if (state.loading) return@AzScreen
         AzSegmented(
-            options = ControlTab.entries,
+            options = HistoryTab.entries,
             selected = state.tab,
             onSelect = onTabSelected,
             label = { stringResource(it.labelRes) },
@@ -131,8 +131,8 @@ private fun ControlContent(
         ) { tab ->
             Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
                 when (tab) {
-                    ControlTab.Map -> MapTab(state, onPeriodSelected, onSiteClick, onEdit)
-                    ControlTab.History -> HistoryTab(state, onPreviousMonth, onNextMonth, onEdit)
+                    HistoryTab.Map -> MapTab(state, onPeriodSelected, onSiteClick, onEdit)
+                    HistoryTab.History -> HistoryTab(state, onPreviousMonth, onNextMonth, onEdit)
                 }
             }
         }
@@ -145,7 +145,7 @@ private fun ControlContent(
 /** The body map and templates of the chosen period, colored by recency. */
 @Composable
 private fun MapTab(
-    state: ControlUiState,
+    state: HistoryUiState<Injection, Site>,
     onPeriodSelected: (Period) -> Unit,
     onSiteClick: (Site) -> Unit,
     onEdit: ((Injection) -> Unit)?,
@@ -173,10 +173,10 @@ private fun MapTab(
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
                 AzText(
-                    pluralStringResource(R.plurals.control_total, state.injections.size, state.injections.size),
+                    pluralStringResource(R.plurals.control_total, state.uses.size, state.uses.size),
                     style = AzucarilloTheme.typography.headline,
                 )
-                Zone.entries.forEach { zone -> ZoneCount(zone, state.countIn(zone)) }
+                Zone.entries.forEach { zone -> ZoneCount(zone, state.uses.count { it.site.zone == zone }) }
                 Legend()
             }
         }
@@ -190,7 +190,7 @@ private fun MapTab(
 /** One month of injections, day by day, with arrows to move between months. */
 @Composable
 private fun HistoryTab(
-    state: ControlUiState,
+    state: HistoryUiState<Injection, Site>,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onEdit: ((Injection) -> Unit)?,
@@ -213,7 +213,7 @@ private fun HistoryTab(
 
 @Composable
 private fun MonthPicker(
-    state: ControlUiState,
+    state: HistoryUiState<Injection, Site>,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -234,8 +234,8 @@ private fun MonthPicker(
                 AzText(
                     pluralStringResource(
                         R.plurals.control_total,
-                        state.monthInjections.size,
-                        state.monthInjections.size,
+                        state.monthUses.size,
+                        state.monthUses.size,
                     ),
                     style = AzucarilloTheme.typography.bodySmall,
                     color = AzucarilloTheme.colors.textSecondary,
@@ -253,7 +253,7 @@ private fun MonthPicker(
 
 /** Colors each site by how recently it was used in the period, with its use count. */
 @Composable
-private fun recencyMarks(state: ControlUiState): (Site) -> SiteMark {
+private fun recencyMarks(state: HistoryUiState<Injection, Site>): (Site) -> SiteMark {
     val colors = AzucarilloTheme.colors
     val byRecency = Recency.entries.associateWith { recencyColor(it) }
     return { site ->
@@ -307,10 +307,14 @@ private fun Legend() {
 
 /** Details of the tapped site: how many times and when it was used in the period. */
 @Composable
-private fun SelectedSite(state: ControlUiState, onEdit: ((Injection) -> Unit)?, modifier: Modifier = Modifier) {
+private fun SelectedSite(
+    state: HistoryUiState<Injection, Site>,
+    onEdit: ((Injection) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     AnimatedVisibility(visible = state.selected != null, modifier = modifier) {
         val site = state.selected ?: return@AnimatedVisibility
-        val list = state.selectedInjections
+        val list = state.selectedUses
         AzCard(Modifier.fillMaxWidth()) {
             AzText(site.describe(), style = AzucarilloTheme.typography.title)
             AzText(
@@ -434,24 +438,24 @@ private fun EditableRow(onClick: (() -> Unit)?, content: @Composable RowScope.()
  * The preview week, as the map and history tabs see it on the preview day. A function, not a property, so the app
  * never builds it when it loads this file.
  */
-private fun previewState(): ControlUiState {
+private fun previewState(): HistoryUiState<Injection, Site> {
     val newestFirst = PreviewRotation.injections.reversed()
     val today = PreviewRotation.today
     val month = YearMonth.from(today)
-    return ControlUiState(
+    return HistoryUiState(
         loading = false,
         today = today,
-        injections = newestFirst,
+        uses = newestFirst,
         usage = usageBySite(newestFirst),
         month = month,
-        monthInjections = newestFirst.filter { YearMonth.from(it.day) == month },
+        monthUses = newestFirst.filter { YearMonth.from(it.day) == month },
         firstDay = newestFirst.lastOrNull()?.day,
     )
 }
 
 /** [ControlContent] with [state] and no-op callbacks, as each preview needs it. */
 @Composable
-private fun PreviewControlContent(state: ControlUiState) {
+private fun PreviewControlContent(state: HistoryUiState<Injection, Site>) {
     AzPreviewScreen {
         ControlContent(
             state = state,
@@ -469,23 +473,23 @@ private fun PreviewControlContent(state: ControlUiState) {
 @Composable
 private fun ControlContentMapPreview() {
     val state = previewState()
-    PreviewControlContent(state.copy(selected = state.injections.first().site))
+    PreviewControlContent(state.copy(selected = state.uses.first().site))
 }
 
 @PreviewLightDark
 @Composable
 private fun ControlContentHistoryPreview() {
-    PreviewControlContent(previewState().copy(tab = ControlTab.History))
+    PreviewControlContent(previewState().copy(tab = HistoryTab.History))
 }
 
 @PreviewLightDark
 @Composable
 private fun ControlContentHistoryEmptyPreview() {
     val empty = previewState().copy(
-        tab = ControlTab.History,
-        injections = emptyList(),
+        tab = HistoryTab.History,
+        uses = emptyList(),
         usage = emptyMap(),
-        monthInjections = emptyList(),
+        monthUses = emptyList(),
         firstDay = null,
     )
     PreviewControlContent(empty)
@@ -494,7 +498,7 @@ private fun ControlContentHistoryEmptyPreview() {
 @PreviewLightDark
 @Composable
 private fun ControlContentParentPreview() {
-    PreviewControlContent(previewState().copy(tab = ControlTab.History, readOnly = true))
+    PreviewControlContent(previewState().copy(tab = HistoryTab.History, readOnly = true))
 }
 
 private const val MAX_SITE_ROWS = 8
@@ -506,10 +510,10 @@ private const val MAX_SITE_ROWS = 8
  */
 private val WidestTimes = listOf(LocalTime.of(10, 0), LocalTime.of(22, 0))
 
-private val ControlTab.labelRes: Int
+private val HistoryTab.labelRes: Int
     get() = when (this) {
-        ControlTab.Map -> R.string.control_tab_map
-        ControlTab.History -> R.string.control_tab_history
+        HistoryTab.Map -> R.string.control_tab_map
+        HistoryTab.History -> R.string.control_tab_history
     }
 
 private val Period.labelRes: Int
