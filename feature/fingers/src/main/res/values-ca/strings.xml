@@ -2,6 +2,8 @@
 <resources>
     <string name="fingers_title">Mesurar el sucre</string>
     <string name="fingers_back">Tornar</string>
+    <string name="fingers_open_history">Mesuraments</string>
+    <string name="fingers_open_history_parent">Mesuraments</string>
     <string name="fingers_next_title">EL TEU PRÒXIM DIT</string>
     <string name="fingers_next_title_parent">EL SEU PRÒXIM DIT</string>
     <string name="fingers_hand">MÀ %1$s</string>

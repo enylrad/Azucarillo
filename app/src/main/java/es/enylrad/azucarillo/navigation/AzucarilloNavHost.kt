@@ -18,7 +18,9 @@ import es.enylrad.azucarillo.feature.fingers.fingersScreen
 import es.enylrad.azucarillo.feature.fingers.navigateToFingerSetup
 import es.enylrad.azucarillo.feature.fingers.navigateToFingers
 import es.enylrad.azucarillo.feature.history.controlScreen
+import es.enylrad.azucarillo.feature.history.measurementHistoryScreen
 import es.enylrad.azucarillo.feature.history.navigateToControl
+import es.enylrad.azucarillo.feature.history.navigateToMeasurementHistory
 import es.enylrad.azucarillo.feature.home.HomeRoute
 import es.enylrad.azucarillo.feature.home.homeScreen
 import es.enylrad.azucarillo.feature.settings.navigateToSettings
@@ -53,7 +55,9 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
         fingersScreen(
             onBack = { navController.popBackStack() },
             onOpenSetup = navController::navigateToFingerSetup,
+            onOpenHistory = navController::navigateToMeasurementHistory,
         )
+        measurementHistoryScreen(onBack = { navController.popBackStack() })
         fingerSetupScreen(onBack = { navController.popBackStack() })
         sitesScreen(onBack = { navController.popBackStack() })
         settingsScreen(

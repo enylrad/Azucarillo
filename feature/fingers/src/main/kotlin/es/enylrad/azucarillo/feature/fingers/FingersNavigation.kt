@@ -17,8 +17,10 @@ fun NavController.navigateToFingers() = navigate(FingersRoute) { launchSingleTop
 fun NavController.navigateToFingerSetup() = navigate(FingerSetupRoute) { launchSingleTop = true }
 
 /** Which finger to prick for the next blood sugar check, and marking it as done. */
-fun NavGraphBuilder.fingersScreen(onBack: () -> Unit, onOpenSetup: () -> Unit) {
-    composable<FingersRoute> { FingersScreen(onBack = onBack, onOpenSetup = onOpenSetup) }
+fun NavGraphBuilder.fingersScreen(onBack: () -> Unit, onOpenSetup: () -> Unit, onOpenHistory: () -> Unit) {
+    composable<FingersRoute> {
+        FingersScreen(onBack = onBack, onOpenSetup = onOpenSetup, onOpenHistory = onOpenHistory)
+    }
 }
 
 /** Turning fingers on and off, choosing the next one and starting over. */
