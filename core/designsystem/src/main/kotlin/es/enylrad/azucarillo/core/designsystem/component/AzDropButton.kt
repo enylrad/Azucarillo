@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 
@@ -90,7 +92,8 @@ internal val DropShape: Shape = GenericShape { size, _ ->
 private fun AzDropButtonPreview() {
     AzPreviewColumn {
         ProvideAccent(AzAccent.Fingers) {
-            AzDropButton(contentDescription = "Measure", onClick = {})
+            // Room for the whole glow, which a preview cuts at its edge.
+            AzDropButton(contentDescription = "Measure", onClick = {}, Modifier.padding(AzSpacing.xxLarge))
         }
     }
 }
