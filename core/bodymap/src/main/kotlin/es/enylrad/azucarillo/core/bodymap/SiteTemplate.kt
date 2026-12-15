@@ -72,8 +72,7 @@ fun SiteTemplate(
             .pointTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
     ) {
         val mapper = Mapper(bounds, size)
-        val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
-        translucentLayer(bodyAlpha) {
+        translucentLayer(colors.templateAlpha) {
             Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.fill) }
             if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.fill)
         }
@@ -210,10 +209,6 @@ private fun LabeledSiteTemplatePreview() {
         )
     }
 }
-
-/** The template's tint: a little stronger in the dark theme, where the same tint looks dimmer. */
-private const val BODY_ALPHA_DARK = 0.22f
-private const val BODY_ALPHA_LIGHT = 0.18f
 
 /** Extra tint laid over the paper of the side whose turn it is, on top of the template's own. */
 private const val ACTIVE_SIDE_ALPHA = 0.55f

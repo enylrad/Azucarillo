@@ -13,6 +13,8 @@ data class AzColors(
     val backgroundBottom: Color,
     /** The brand-tinted light blob drifting over the background, next to the accent ones. */
     val backgroundGlow: Color,
+    /** How bright the background's blobs are: more on the light theme, where they would wash out. */
+    val backgroundGlowAlpha: Float,
     /** Fill of cards: translucent so the background glow shows through. */
     val glass: Color,
     /** Fill of controls on cards (text fields, segmented tracks, chips). */
@@ -41,6 +43,13 @@ data class AzColors(
     val cardShadow: Color,
     /** Light catching the top of a card's glass. */
     val cardSheen: Color,
+    /**
+     * How strong a glowing card's halo is. It also shows through the glass, so the dark theme keeps it low for the
+     * text on the card to stand out.
+     */
+    val cardGlowAlpha: Float,
+    /** A template's tint: a little stronger on the dark theme, where the same tint looks dimmer. */
+    val templateAlpha: Float,
     /** The halo that sets the highlighted point apart from its zone on the body. */
     val siteHalo: Color,
     /** The faint light rim around every point of a template. */
@@ -57,6 +66,7 @@ internal val DarkColors = AzColors(
     backgroundTop = AzPalette.Night850,
     backgroundBottom = AzPalette.Night950,
     backgroundGlow = AzPalette.Violet700,
+    backgroundGlowAlpha = 0.32f,
     glass = AzPalette.White.copy(alpha = 0.10f),
     glassStrong = AzPalette.White.copy(alpha = 0.15f),
     glassBorder = AzPalette.White.copy(alpha = 0.20f),
@@ -74,6 +84,8 @@ internal val DarkColors = AzColors(
     mascotShadow = AzPalette.Black.copy(alpha = 0.35f),
     cardShadow = AzPalette.Black.copy(alpha = 0.3f),
     cardSheen = AzPalette.White.copy(alpha = 0.05f),
+    cardGlowAlpha = 0.25f,
+    templateAlpha = 0.22f,
     siteHalo = AzPalette.White,
     siteRim = AzPalette.White.copy(alpha = 0.35f),
     dropShine = AzPalette.White.copy(alpha = 0.6f),
@@ -86,6 +98,7 @@ internal val LightColors = AzColors(
     backgroundTop = AzPalette.Cream,
     backgroundBottom = AzPalette.Blush,
     backgroundGlow = AzPalette.Peach,
+    backgroundGlowAlpha = 0.45f,
     glass = AzPalette.White.copy(alpha = 0.70f),
     glassStrong = AzPalette.White.copy(alpha = 0.90f),
     glassBorder = AzPalette.White.copy(alpha = 0.50f),
@@ -103,6 +116,8 @@ internal val LightColors = AzColors(
     mascotShadow = AzPalette.Black.copy(alpha = 0.12f),
     cardShadow = AzPalette.Black.copy(alpha = 0.06f),
     cardSheen = AzPalette.White.copy(alpha = 0.25f),
+    cardGlowAlpha = 0.45f,
+    templateAlpha = 0.18f,
     siteHalo = AzPalette.White,
     siteRim = AzPalette.White.copy(alpha = 0.35f),
     dropShine = AzPalette.White.copy(alpha = 0.6f),
@@ -119,11 +134,18 @@ enum class AzAccent { Brand, Abdomen, Arms, Legs, Fingers, Gold, Danger }
 
 /**
  * One accent resolved for the current theme: [main] for text, icons and edges over the background, [fill]
- * and [fillEnd] for what is filled with the accent and written on in [AzColors.onAccent], and [glow] for halos.
+ * and [fillEnd] for what is filled with the accent and written on in [AzColors.onAccent], [glow] for halos and
+ * [label] for the text of a button without a fill.
  * The dark theme needs them apart: text has to be light to be read, and fills deep to be written on.
  */
 @Immutable
-data class AccentColors(val main: Color, val fill: Color, val fillEnd: Color, val glow: Color) {
+data class AccentColors(
+    val main: Color,
+    val fill: Color,
+    val fillEnd: Color,
+    val glow: Color,
+    val label: Color,
+) {
     /** The accent's fill, from [fill] on the left to [fillEnd] on the right, as on primary buttons. */
     val gradient: Brush get() = Brush.horizontalGradient(listOf(fill, fillEnd))
 }
@@ -132,13 +154,13 @@ internal fun AzAccent.colors(dark: Boolean): AccentColors = if (dark) darkColors
 
 private fun AzAccent.darkColors(): AccentColors = with(AzPalette) {
     when (this@darkColors) {
-        AzAccent.Brand -> AccentColors(main = Violet300, fill = Violet600, fillEnd = Violet700, glow = Violet500)
-        AzAccent.Abdomen -> AccentColors(main = Orange200, fill = Orange700, fillEnd = Orange800, glow = Orange500)
-        AzAccent.Arms -> AccentColors(main = Sky300, fill = Sky700, fillEnd = Sky800, glow = Sky500)
-        AzAccent.Legs -> AccentColors(main = Green300, fill = Green700, fillEnd = Green800, glow = Green500)
-        AzAccent.Fingers -> AccentColors(main = Blood200, fill = Blood500, fillEnd = Blood600, glow = Blood500)
-        AzAccent.Gold -> AccentColors(main = Gold300, fill = Gold700, fillEnd = Gold800, glow = Gold500)
-        AzAccent.Danger -> AccentColors(main = Red300, fill = Red600, fillEnd = Red700, glow = Red500)
+        AzAccent.Brand -> darkAccent(main = Violet300, fill = Violet600, fillEnd = Violet700, glow = Violet500)
+        AzAccent.Abdomen -> darkAccent(main = Orange200, fill = Orange700, fillEnd = Orange800, glow = Orange500)
+        AzAccent.Arms -> darkAccent(main = Sky300, fill = Sky700, fillEnd = Sky800, glow = Sky500)
+        AzAccent.Legs -> darkAccent(main = Green300, fill = Green700, fillEnd = Green800, glow = Green500)
+        AzAccent.Fingers -> darkAccent(main = Blood200, fill = Blood500, fillEnd = Blood600, glow = Blood500)
+        AzAccent.Gold -> darkAccent(main = Gold300, fill = Gold700, fillEnd = Gold800, glow = Gold500)
+        AzAccent.Danger -> darkAccent(main = Red300, fill = Red600, fillEnd = Red700, glow = Red500)
     }
 }
 
@@ -154,8 +176,13 @@ private fun AzAccent.lightColors(): AccentColors = with(AzPalette) {
     }
 }
 
+/** On the dark theme labels are white and the accent stays on the icon and the edge: as text it is hard to read. */
+private fun darkAccent(main: Color, fill: Color, fillEnd: Color, glow: Color) =
+    AccentColors(main = main, fill = fill, fillEnd = fillEnd, glow = glow, label = AzPalette.White)
+
 /** On the light theme one deep color does for both text and fills, and fills end in their halo's color. */
-private fun lightAccent(main: Color, glow: Color) = AccentColors(main = main, fill = main, fillEnd = glow, glow = glow)
+private fun lightAccent(main: Color, glow: Color) =
+    AccentColors(main = main, fill = main, fillEnd = glow, glow = glow, label = main)
 
 /** Resolves any accent for the current theme, for drawings that show several zones at once. */
 fun accentColors(accent: AzAccent, dark: Boolean): AccentColors = accent.colors(dark)

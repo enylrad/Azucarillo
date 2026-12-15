@@ -88,14 +88,7 @@ fun AzButton(
     val contentAlpha by animateEnabledAlphaAsState(enabled, label = "buttonAlpha")
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
-        when {
-            filled -> colors.onAccent
-
-            // Over the dark background the accent stays on the icon and the edge: as text it is hard to read.
-            colors.isDark -> colors.textPrimary
-
-            else -> accent.main
-        },
+        if (filled) colors.onAccent else accent.label,
         tween(AzMotion.MEDIUM),
         label = "buttonContent",
     )
