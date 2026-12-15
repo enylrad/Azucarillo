@@ -99,7 +99,7 @@ fun selectionMarks(selected: Site?): (Site) -> SiteMark {
 @Composable
 fun fingerSelectionMarks(selected: Fingertip?): (Fingertip) -> SiteMark {
     val colors = AzucarilloTheme.colors
-    val color = accentColors(AzAccent.Fingers, colors.isDark).main
+    val color = accentColors(AzAccent.Fingers, colors.isDark).fill
     return { fingertip -> if (fingertip == selected) colors.chosenMark(color) else colors.plainMark() }
 }
 
