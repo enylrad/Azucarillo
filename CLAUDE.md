@@ -107,7 +107,8 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **One commit per logical change.** Don't mix a feature with an unrelated refactor.
 - **No attribution lines.** No `Co-Authored-By`, no "Generated with…", no mention of an AI tool, in
   commits or pull requests.
-- Commit and push finished work to its own branch without asking. Never rewrite pushed history unless the owner asks for it.
+- Commit and push finished work to its own branch without asking. Never rewrite pushed
+  history unless the owner asks for it.
 
 Examples:
 
