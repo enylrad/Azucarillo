@@ -10,4 +10,21 @@
     <string name="fingers_undo">Deshacer</string>
     <string name="fingers_none">Todos los dedos están desactivados. Activa alguno para seguir.</string>
     <string name="fingers_none_parent">Todos los dedos están desactivados en su móvil.</string>
+    <string name="fingers_choose">Elegir dedos</string>
+    <string name="finger_setup_title">Dedos para medir</string>
+    <string name="finger_setup_mode_toggle">Activar</string>
+    <string name="finger_setup_mode_next">Elegir siguiente</string>
+    <string name="finger_setup_toggle_hint">Toca un dedo para desactivarlo o activarlo; los desactivados se saltan. Decidid con vuestro equipo de diabetes cuáles usar.</string>
+    <string name="finger_setup_next_hint">Toca un dedo para que sea el siguiente, por si te mediste en otro.</string>
+    <string name="finger_setup_enable_all">Todos</string>
+    <string name="finger_setup_reset">Empezar</string>
+    <string name="finger_setup_reset_title">¿Empezar de nuevo?</string>
+    <string name="finger_setup_reset_text">Los dedos volverán a empezar por el índice izquierdo. El historial se conserva.</string>
+    <string name="finger_setup_reset_confirm">Empezar de nuevo</string>
+    <string name="finger_setup_cancel">Cancelar</string>
+    <plurals name="finger_setup_enabled_count">
+        <item quantity="one">%1$d de %2$d dedos activos</item>
+        <item quantity="other">%1$d de %2$d dedos activos</item>
+        <item quantity="many">%1$d de %2$d dedos activos</item>
+    </plurals>
 </resources>

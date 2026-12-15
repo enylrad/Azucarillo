@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -48,7 +49,11 @@ import es.enylrad.azucarillo.core.rotation.model.MeasurementReceipt
 import es.enylrad.azucarillo.core.rotation.preview.PreviewFingers
 
 @Composable
-internal fun FingersScreen(onBack: () -> Unit, viewModel: FingersViewModel = hiltViewModel()) {
+internal fun FingersScreen(
+    onBack: () -> Unit,
+    onOpenSetup: () -> Unit,
+    viewModel: FingersViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     FingersContent(
         state = state,
@@ -56,6 +61,7 @@ internal fun FingersScreen(onBack: () -> Unit, viewModel: FingersViewModel = hil
         onMeasured = viewModel::onMeasured,
         onUndo = viewModel::onUndo,
         onToastDismissed = viewModel::onToastDismissed,
+        onOpenSetup = onOpenSetup,
     )
 }
 
@@ -66,6 +72,7 @@ private fun FingersContent(
     onMeasured: () -> Unit,
     onUndo: () -> Unit,
     onToastDismissed: () -> Unit,
+    onOpenSetup: () -> Unit,
 ) {
     AppAccent(AzAccent.Fingers)
     val canMark = !state.loading && !state.readOnly && state.next != null
@@ -85,7 +92,11 @@ private fun FingersContent(
             if (state.loading) return@AzScreen
             // The scroll cuts whatever goes past its top, so the card leaves room there for its glow.
             AzCard(Modifier.padding(top = AzSpacing.xxLarge).fillMaxWidth().azEntrance(0), glow = true) {
-                if (state.next == null) NoFingers(state.readOnly) else NextFinger(state, state.next)
+                if (state.next == null) {
+                    NoFingers(onOpenSetup.takeUnless { state.readOnly })
+                } else {
+                    NextFinger(state, state.next)
+                }
             }
         }
         Confetti(trigger = state.celebration.takeIf { it > 0 })
@@ -143,8 +154,9 @@ private fun Headline(text: String, color: Color = Color.Unspecified) {
     )
 }
 
+/** Every finger is off; the child's phone can turn some on ([onOpenSetup] is null on a parent's). */
 @Composable
-private fun NoFingers(readOnly: Boolean) {
+private fun NoFingers(onOpenSetup: (() -> Unit)?) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -152,10 +164,13 @@ private fun NoFingers(readOnly: Boolean) {
     ) {
         Mascot(mood = MascotMood.Cheering, size = MascotSize)
         AzText(
-            stringResource(if (readOnly) R.string.fingers_none_parent else R.string.fingers_none),
+            stringResource(if (onOpenSetup == null) R.string.fingers_none_parent else R.string.fingers_none),
             style = AzucarilloTheme.typography.title,
             textAlign = TextAlign.Center,
         )
+        if (onOpenSetup != null) {
+            AzButton(stringResource(R.string.fingers_choose), onOpenSetup, icon = Icons.Rounded.Tune)
+        }
     }
 }
 
@@ -182,7 +197,14 @@ private fun previewState() = FingersUiState(
 @Composable
 private fun PreviewFingersContent(state: FingersUiState) {
     AzPreviewScreen {
-        FingersContent(state = state, onBack = {}, onMeasured = {}, onUndo = {}, onToastDismissed = {})
+        FingersContent(
+            state = state,
+            onBack = {},
+            onMeasured = {},
+            onUndo = {},
+            onToastDismissed = {},
+            onOpenSetup = {},
+        )
     }
 }
 

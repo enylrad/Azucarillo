@@ -77,6 +77,15 @@ fun enabledMarks(disabled: Set<Site>): (Site) -> SiteMark {
     }
 }
 
+/** [enabledMarks] for the fingertips: the ones that are on in the fingers' color, the rest crossed out. */
+@Composable
+fun fingerEnabledMarks(disabled: Set<Fingertip>): (Fingertip) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val accent = accentColors(AzAccent.Fingers, colors.isDark)
+    val on = SiteMark(accent.main, accent.onFill)
+    return { fingertip -> if (fingertip in disabled) colors.offMark() else on }
+}
+
 /** Marks for picking a site: the [selected] one beats in the zone's color, the rest show their number. */
 @Composable
 fun selectionMarks(selected: Site?): (Site) -> SiteMark {

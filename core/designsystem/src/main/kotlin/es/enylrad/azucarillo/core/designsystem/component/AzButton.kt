@@ -89,7 +89,7 @@ fun AzButton(
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
         when {
-            filled -> colors.onAccent
+            filled -> accent.onFill
             else -> accent.main
         },
         tween(AzMotion.MEDIUM),

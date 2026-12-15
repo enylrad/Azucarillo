@@ -59,7 +59,7 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
         label = "switchThumb",
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) colors.onAccent else colors.textSecondary,
+        targetValue = if (checked) accent.onFill else colors.textSecondary,
         label = "switchThumbColor",
     )
     val fill by animateColorAsState(if (checked) accent.main else Color.Transparent, label = "switchFill")
@@ -72,7 +72,7 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
             .then(if (checked) Modifier.glow(CircleShape, thumbGlow, GlowRadius, offsetY = GlowOffset) else Modifier)
             .clip(CircleShape)
             .background(colors.glassStrong)
-            .background(AccentColors(fill, fillEnd).gradient)
+            .background(AccentColors(fill, fillEnd, accent.onFill).gradient)
             .border(AzStroke.thin, colors.glassBorder, CircleShape),
         contentAlignment = Alignment.CenterStart,
     ) {

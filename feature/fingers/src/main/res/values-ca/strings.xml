@@ -10,4 +10,21 @@
     <string name="fingers_undo">Desfer</string>
     <string name="fingers_none">Tots els dits estan desactivats. Activa\'n algun per a seguir.</string>
     <string name="fingers_none_parent">Tots els dits estan desactivats en el seu mòbil.</string>
+    <string name="fingers_choose">Triar dits</string>
+    <string name="finger_setup_title">Dits per a mesurar</string>
+    <string name="finger_setup_mode_toggle">Activar</string>
+    <string name="finger_setup_mode_next">Triar el següent</string>
+    <string name="finger_setup_toggle_hint">Toca un dit per a desactivar-lo o activar-lo; els desactivats es boten. Decidiu amb el vostre equip de diabetis quins usar.</string>
+    <string name="finger_setup_next_hint">Toca un dit perquè siga el següent, per si et vas mesurar en un altre.</string>
+    <string name="finger_setup_enable_all">Tots</string>
+    <string name="finger_setup_reset">Començar</string>
+    <string name="finger_setup_reset_title">Començar de nou?</string>
+    <string name="finger_setup_reset_text">Els dits tornaran a començar per l\'índex esquerre. L\'historial es conserva.</string>
+    <string name="finger_setup_reset_confirm">Començar de nou</string>
+    <string name="finger_setup_cancel">Cancel·lar</string>
+    <plurals name="finger_setup_enabled_count">
+        <item quantity="one">%1$d de %2$d dits actius</item>
+        <item quantity="other">%1$d de %2$d dits actius</item>
+        <item quantity="many">%1$d de %2$d dits actius</item>
+    </plurals>
 </resources>

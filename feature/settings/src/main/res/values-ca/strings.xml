@@ -66,4 +66,6 @@
     <string name="settings_parent_alerts_minutes">%1$d min</string>
     <string name="settings_parent_alerts_hours">%1$d h</string>
     <string name="settings_parent_alerts_hours_minutes">%1$d h %2$d</string>
+    <string name="settings_fingers">Dits per a mesurar</string>
+    <string name="settings_fingers_summary">Activa o desactiva dits, tria el següent o comença de nou</string>
 </resources>
