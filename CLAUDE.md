@@ -24,6 +24,10 @@ family's diabetes team gave them:
   with big LEFT/RIGHT labels.
 - **Control:** a body map and history of where and when each injection was done, colored by how
   recently each point was used.
+- **Blood sugar checks:** a second rotation, apart from the injections, says which finger to prick:
+  index left, index right, then the middle, ring and little fingers and the thumb. It follows the
+  same rules (fingers can be turned off, marking can be undone) but neither rotation moves the
+  other, and a check counts for no meal. It records the finger and the time, never the reading.
 
 Constraints that shape every feature:
 
@@ -37,7 +41,8 @@ Constraints that shape every feature:
   sign in anonymously. Backups are files the user picks with the system picker; the app never
   uploads them.
 - **Never medical advice.** The app follows the family's templates and choices; it never suggests
-  doses, sites outside the templates or treatment changes.
+  doses, sites outside the templates or treatment changes. The fingers come from no template: the
+  family and their diabetes team decide which ones stay on.
 - **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
   artwork or branding of the printed templates.
 
@@ -252,7 +257,7 @@ core/designsystem    Theme, reusable components, mascot and confetti. No busines
 core/preferences     The user's app-wide choices (theme, role, a parent's alerts).
 core/reminders       Meal alarms: the child's reminders and a parent's missed-injection alerts,
                      their notification channels, boot/time-change receivers.
-core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
+core/rotation        The rotation model (zones, sites, fingers, order, meals, history) and its data:
                      DataStore for cursors, turned-off points and meal plan; Room for injections.
 core/sync            Sharing with the parents' phones: end-to-end encryption, the pairing code,
                      and the Firestore sync (the child's phone uploads, a parent's mirrors).
@@ -279,6 +284,8 @@ Rules:
   and home and control with `InjectionEditor`).
 - **Inside a module, layers by package:** `model/` (pure types and logic), `data/` (I/O,
   repositories), `ui/` or a screen package (ViewModel + composables). `data` never imports UI.
+- **A finger is never a `Zone` or a `Site`.** Fingertips have their own types, so nothing that
+  records an injection can offer one; both rotations share their rules through `Round`.
 - **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
   order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
 - **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
