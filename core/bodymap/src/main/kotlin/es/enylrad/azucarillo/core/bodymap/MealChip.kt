@@ -87,8 +87,8 @@ fun MealChip(
                 .clip(CircleShape)
                 .background(
                     when {
-                        done -> gold.main
-                        selected -> accent.main
+                        done -> gold.fill
+                        selected -> accent.fill
                         else -> colors.glassStrong
                     },
                 )

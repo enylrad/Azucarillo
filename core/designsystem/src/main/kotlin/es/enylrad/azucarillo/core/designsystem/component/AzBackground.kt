@@ -41,7 +41,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
         animationSpec = infiniteRepeatable(tween(DRIFT_MILLIS, easing = LinearEasing), RepeatMode.Restart),
         label = "drift",
     )
-    val glowAlpha = if (colors.isDark) DARK_GLOW_ALPHA else LIGHT_GLOW_ALPHA
+    val glowAlpha = colors.backgroundGlowAlpha
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -63,7 +63,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
                 radius = 0.65f,
             )
             blob(
-                color = accent.main.copy(alpha = glowAlpha * 0.55f),
+                color = accent.fill.copy(alpha = glowAlpha * 0.55f),
                 phase = phase + 0.66f,
                 centerX = 0.3f,
                 centerY = 0.95f,
@@ -93,10 +93,6 @@ private fun DrawScope.blob(color: Color, phase: Float, centerX: Float, centerY: 
 }
 
 private const val DRIFT_MILLIS = 24_000
-
-/** The glows are brighter on the light theme, where they would otherwise wash out. */
-private const val DARK_GLOW_ALPHA = 0.32f
-private const val LIGHT_GLOW_ALPHA = 0.45f
 
 /** How far a glow's center wanders, as a share of the screen's shorter side. */
 private const val WOBBLE_SHARE = 0.08f

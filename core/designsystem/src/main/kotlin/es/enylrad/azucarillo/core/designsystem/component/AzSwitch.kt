@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -29,7 +30,6 @@ import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
 import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
-import es.enylrad.azucarillo.core.designsystem.theme.AccentColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -59,11 +59,11 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
         label = "switchThumb",
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) accent.onFill else colors.textSecondary,
+        targetValue = if (checked) colors.onAccent else colors.textSecondary,
         label = "switchThumbColor",
     )
-    val fill by animateColorAsState(if (checked) accent.main else Color.Transparent, label = "switchFill")
-    val fillEnd by animateColorAsState(if (checked) accent.glow else Color.Transparent, label = "switchFillEnd")
+    val fill by animateColorAsState(if (checked) accent.fill else Color.Transparent, label = "switchFill")
+    val fillEnd by animateColorAsState(if (checked) accent.fillEnd else Color.Transparent, label = "switchFillEnd")
     val thumbGlow = accent.glow.copy(alpha = GLOW_ALPHA)
     Box(
         modifier = modifier
@@ -72,7 +72,7 @@ fun AzSwitch(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean =
             .then(if (checked) Modifier.glow(CircleShape, thumbGlow, GlowRadius, offsetY = GlowOffset) else Modifier)
             .clip(CircleShape)
             .background(colors.glassStrong)
-            .background(AccentColors(fill, fillEnd, accent.onFill).gradient)
+            .background(Brush.horizontalGradient(listOf(fill, fillEnd)))
             .border(AzStroke.thin, colors.glassBorder, CircleShape),
         contentAlignment = Alignment.CenterStart,
     ) {

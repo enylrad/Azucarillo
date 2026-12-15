@@ -82,7 +82,7 @@ fun BodyMap(
                     .fold(0f) { sum, state -> sum + state.value }.coerceAtMost(1f)
                 val area = regionOf(zone, side, lobeOnly = zone.template == Template.ABDOMEN)
                 val activeAlpha = AREA_ACTIVE_ALPHA + AREA_PULSE_ALPHA * (1f - pulse)
-                drawArea(area, mapper, accent.main.copy(alpha = lerp(AREA_ALPHA, activeAlpha, light)))
+                drawArea(area, mapper, accent.fill.copy(alpha = lerp(AREA_ALPHA, activeAlpha, light)))
                 if (light > 0f) {
                     drawArea(area, mapper, accent.main.fade(light), Stroke(width = mapper.scale * AREA_OUTLINE))
                 }

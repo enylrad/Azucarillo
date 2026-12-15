@@ -343,6 +343,12 @@ here, ask the owner before inventing one.
   it locally, as the danger dialog does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
+- **Text over color is white.** What is filled with an accent uses its `fill` (or `gradient`) and is
+  written on in `colors.onAccent`, white in both themes. Accent text, icons and edges use `main`,
+  which the dark theme makes light. A button without a fill is written in `label`, white on the
+  dark theme, with the accent on its icon and edge. A new accent picks its colors to fit these rules.
+- **What differs between light and dark is decided in the theme** (`AzColors` and the accents),
+  opacities included: no component or screen writes `if (isDark)` to choose how it looks.
 - **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
   (a 2 dp scale, `hairline` to `xxLarge`), border widths from `AzStroke`, and how much a pressed
   element shrinks from `AzMotion.PRESS_*` (surfaces barely, small targets more). A screen never

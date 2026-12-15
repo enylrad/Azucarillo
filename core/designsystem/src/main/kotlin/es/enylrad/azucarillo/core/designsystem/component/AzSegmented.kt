@@ -75,7 +75,7 @@ fun <T> AzSegmented(
             options.forEach { option ->
                 val isSelected = option == selected
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) accent.onFill else colors.textSecondary,
+                    targetValue = if (isSelected) colors.onAccent else colors.textSecondary,
                     label = "segmentText",
                 )
                 Box(
