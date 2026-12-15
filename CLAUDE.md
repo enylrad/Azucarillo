@@ -24,6 +24,11 @@ family's diabetes team gave them:
   with big LEFT/RIGHT labels.
 - **Control:** a body map and history of where and when each injection was done, colored by how
   recently each point was used.
+- **Blood sugar checks:** a second rotation, apart from the injections, says which finger to prick:
+  index left, index right, then the middle, ring and little fingers and the thumb. It follows the
+  same rules (fingers can be turned off, marking can be undone) but neither rotation moves the
+  other, and a check counts for no meal. It records the finger and the time, never the reading, and
+  has its own map and history, apart from Control.
 
 Constraints that shape every feature:
 
@@ -37,7 +42,8 @@ Constraints that shape every feature:
   sign in anonymously. Backups are files the user picks with the system picker; the app never
   uploads them.
 - **Never medical advice.** The app follows the family's templates and choices; it never suggests
-  doses, sites outside the templates or treatment changes.
+  doses, sites outside the templates or treatment changes. The fingers come from no template: the
+  family and their diabetes team decide which ones stay on.
 - **Original artwork only.** The body, templates and mascot are drawn in code; never copy the
   artwork or branding of the printed templates.
 
@@ -61,8 +67,10 @@ Constraints that shape every feature:
   git push -u origin feature/<name>
   gh pr create --base develop          # fill in the template; --draft while it isn't ready
   ```
-- **The owner approves and merges every pull request.** AI assistants open pull requests when asked
-  and answer review comments with new commits; they never approve, merge or turn on auto-merge.
+- **The review happens in the pull request, not locally.** When a piece of work is ready, AI
+  assistants commit it, push its branch and open the pull request without waiting to be asked.
+- **The owner approves and merges every pull request.** AI assistants answer review comments with
+  new commits, pushed to the same branch; they never approve, merge or turn on auto-merge.
 - `gh` must act as the `enylrad` account: `$env:GH_TOKEN = gh auth token -u enylrad`.
 - Keep a branch focused: one feature, its tests and its strings. Unrelated refactors get their own
   branch.
@@ -78,16 +86,23 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
   (`.gitattributes`). Open the lockfile whenever it changes: a swapped dependency hides there.
 - **One topic per pull request.** Mechanical changes (formatting, renames, moves, version bumps)
   go in a pull request of their own.
-- **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
-  order: `core:*` model and its tests → `data` → the `feature:*` screen. Independent changes, such
-  as the topics of a review round, go as separate pull requests against `develop`.
+- **Stack only when needed:** a pull request is based on another one's branch only when it can't
+  build without it; anything else, such as the topics of a review round, goes against `develop`, and
+  what fits in one pull request isn't split into a chain. A stack is merged in order: `core:*` model
+  and its tests → `data` → the `feature:*` screen.
+- **`develop` takes squash merges only**, so a merged branch's commits aren't in `develop`'s
+  history and the next pull request of the stack shows them again. When one is merged, AI assistants
+  merge `develop` into the next branch, up the stack, and push; no branch is rebased.
 - **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
-  why, how to review it, how it was tested, screenshots in light and dark for any visible change,
+  why, how to review it, how it was tested, screenshots when the change shows,
   and the line for the release notes. Never `gh pr create --fill`.
-- **A visible change carries screenshots:** any pull request that changes what a screen shows has
-  before and after, in light and dark, in its *Screenshots* table, taken on the emulator with
-  sample data (never the child's real data). `gh` can't upload images, so an AI assistant takes
+- **A new or changed screen or component carries its previews** (see *Design → Previews*): a pull
+  request that adds or changes one adds or updates them, in light and dark.
+- **Screenshots only when a change shows:** a pull request that changes what a screen shows carries
+  that screen in light and in dark, with a *before* only if the screen already existed. Previews
+  cover its other states. They are taken on the emulator with sample data (never the child's real
+  data) and go in the *Screenshots* table. `gh` can't upload images, so an AI assistant takes
   them, opens the pull request as a draft and hands the files to the owner to drag into the table;
   it stays a draft until they are there.
 
@@ -103,7 +118,8 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **One commit per logical change.** Don't mix a feature with an unrelated refactor.
 - **No attribution lines.** No `Co-Authored-By`, no "Generated with…", no mention of an AI tool, in
   commits or pull requests.
-- Commit and push only when asked. Never rewrite pushed history unless the owner asks for it.
+- Commit and push finished work to its own branch without asking. Never rewrite pushed
+  history unless the owner asks for it.
 
 Examples:
 
@@ -155,15 +171,16 @@ Steps, once the owner agrees:
    ```
    The script runs the tests, builds the signed APK, installs and opens it on an emulator (AVD
    `Test_Phone`, never a real phone), creates the GitHub release with the APK and the notes, and
-   then **deletes every release older than the newest three, with their tags**. It refuses to run
+   then **removes the APK from every release older than the newest three**: the releases, their
+   notes and tags stay, as the version history. It refuses to run
    if the tag isn't pushed, `HEAD` isn't the tag, the tag isn't on `master`, or the tree has
    changes.
    - **Start the emulator first.** If the script has to boot it, it can hang.
    - **Run it as its own `powershell` process, without redirecting its output.** It sets
      `$ErrorActionPreference = "Stop"`, and Gradle prints a harmless "Failed connection handshake"
      on stderr; inside another session or with `2>` that line becomes a fatal error.
-7. **Confirm:** `gh release list -R enylrad/Azucarillo` shows at most three releases, the new one
-   is *Latest* and has the APK. Close the emulator with `adb emu kill`.
+7. **Confirm:** `gh release list -R enylrad/Azucarillo` shows the new release as *Latest* with the
+   APK, and only the newest three still have one. Close the emulator with `adb emu kill`.
 
 The first install on the child's phone is by hand (the APK from the release). From then on the
 in-app updater does it: the repository is public, so it reads the releases without any token.
@@ -184,7 +201,9 @@ keeps a backup of `keystore/` and `keystore.properties`.
 
 Phone stores that hold a credential are left out of Android backups (`backup_rules.xml`,
 `data_extraction_rules.xml`); keep it that way for any new one, and seal it with `TokenCipher`.
-The rotation and the injection history *are* backed up, so a new phone keeps them. The automatic
+**Nothing goes to Google's cloud backup**: the app's own backup files keep the data. The rotation
+and the injection history do travel in a device-to-device transfer (cable or Wi-Fi, local), so a
+new phone set up from the old one keeps them. The automatic
 backup's folder permission (`datastore/backup.preferences_pb`) is left out too: it doesn't survive
 a reinstall. So is the updater's store (`datastore/updater.preferences_pb`), which only tracks this
 install's checks; versions before 0.5.0 kept a GitHub token there, deleted on the first start.
@@ -208,7 +227,8 @@ install's checks; versions before 0.5.0 kept a GitHub token there, deleted on th
   ```
   firebase emulators:exec --only firestore --project demo-azucarillo "npm --prefix firebase/test test"
   ```
-  Run `npm install` in `firebase/test` first. Deploying the rules is publishing: ask the owner.
+  Run `npm ci` in `firebase/test` first. CI runs these tests on every pull request too. Deploying
+  the rules is publishing: ask the owner.
 - **Trying sharing on two emulators** without a Firebase project: start the local emulators
   (`firebase emulators:start --only firestore,auth --project demo-azucarillo`), build with
   `./gradlew.bat :app:assembleDebug -Pazucarillo.firebaseEmulator=127.0.0.1`, and on each
@@ -246,20 +266,23 @@ core/designsystem    Theme, reusable components, mascot and confetti. No busines
 core/preferences     The user's app-wide choices (theme, role, a parent's alerts).
 core/reminders       Meal alarms: the child's reminders and a parent's missed-injection alerts,
                      their notification channels, boot/time-change receivers.
-core/rotation        The rotation model (zones, sites, order, meals, history) and its data:
+core/rotation        The rotation model (zones, sites, fingers, order, meals, history) and its data:
                      DataStore for cursors, turned-off points and meal plan; Room for injections.
 core/sync            Sharing with the parents' phones: end-to-end encryption, the pairing code,
                      and the Firestore sync (the child's phone uploads, a parent's mirrors).
 core/ui              UI helpers shared by features, such as UiText.
 core/update          The updater's model and data: GitHub Releases, download, PackageInstaller.
 feature/home         Start destination: today's meals, zone picker, next injection, "Done" button.
+feature/fingers      Blood sugar checks: the next finger on the two hands and its "Done" button, and
+                     the setup: turn fingers on or off, choose the next one, start over.
 feature/sites        Injection points: turn points on or off, choose the next one, start over.
 feature/pairing      Sharing with the parents: the first-run choice (child's phone or a parent's),
                      the child's QR and "My parents" block in Settings, a parent's scanner.
 feature/history      Control: a map tab (body and templates colored by recency) and a history
-                     tab by month.
-feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded
-                     by home and control.
+                     tab by month. The blood sugar checks' history, with the hands as its map,
+                     shares everything else with it (`HistoryContent`, `HistoryViewModel`).
+feature/editor       The dialogs to fix or delete a recorded injection (embedded by home and control) or
+                     a blood sugar check (embedded by its history).
 feature/settings     Settings: points, reminders, theme, language, version, backup, the updater
                      block.
 feature/update       Updater UI: the update dialog and the Settings block.
@@ -273,13 +296,17 @@ Rules:
   and home and control with `InjectionEditor`).
 - **Inside a module, layers by package:** `model/` (pure types and logic), `data/` (I/O,
   repositories), `ui/` or a screen package (ViewModel + composables). `data` never imports UI.
+- **A finger is never a `Zone` or a `Site`.** Fingertips have their own types, so nothing that
+  records an injection can offer one; both rotations share their rules through `Round`.
 - **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
   order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
 - **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
-  screens all draw from it, so a point is always in the same place.
+  screens all draw from it, so a point is always in the same place. The fingertips' places live only
+  in `core:bodymap/HandGeometry`: palms facing the child, left hand on the left, thumbs outwards.
 - **Screens** follow route → stateless content: the public/route composable gets its ViewModel
   with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
-  which is the one previews and tests use.
+  which is the one previews and tests use. Every content composable has previews (*Design →
+  Previews*).
 - **ViewModels** expose `StateFlow` or Compose state and take events; they never hold a `Context`
   and return text as `UiText` or resource ids, not as built strings.
 - **Navigation** is type-safe: each feature declares `@Serializable` routes and a
@@ -312,12 +339,18 @@ here, ask the owner before inventing one.
 - **Style: candy + glow.** A softly animated gradient background (violet night in dark, peach and
   pink in light); content on rounded cards; primary actions glow in the accent color; heavy,
   big type.
-- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; violet
-  as the brand color, gold for achievements, red for destructive actions. A screen sets the
-  app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
-  does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
+- **One accent per zone:** orange for the tummy, sky blue for the arms, green for the legs; blood
+  red for the blood sugar checks; violet as the brand color, gold for achievements, red for
+  destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides
+  it locally, as the danger dialog does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
+- **Text over color is white.** What is filled with an accent uses its `fill` (or `gradient`) and is
+  written on in `colors.onAccent`, white in both themes. Accent text, icons and edges use `main`,
+  which the dark theme makes light. A button without a fill is written in `label`, white on the
+  dark theme, with the accent on its icon and edge. A new accent picks its colors to fit these rules.
+- **What differs between light and dark is decided in the theme** (`AzColors` and the accents),
+  opacities included: no component or screen writes `if (isDark)` to choose how it looks.
 - **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
   (a 2 dp scale, `hairline` to `xxLarge`), border widths from `AzStroke`, and how much a pressed
   element shrinks from `AzMotion.PRESS_*` (surfaces barely, small targets more). A screen never
@@ -333,12 +366,22 @@ here, ask the owner before inventing one.
 - **Building blocks** (`core:designsystem/component`): `AzScreen`, `AzTopBar`, `AzCard`,
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
   `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
-  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
-  a new component there rather than styling one-offs inside a feature.
+  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`, `AzDropButton`; and in `core:bodymap`,
+  `BodyMap`, `SiteTemplate` and `HandsMap`. Add a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
 - **Glows** use `Modifier.glow` (a blurred drop shadow), never `Modifier.shadow`.
 - Icons come from `material-icons-extended` (just vector shapes), tinted through `AzIcon`.
+- **Previews.** Every screen's stateless content, its dialogs and every public component of
+  `core:designsystem` and `core:bodymap` has previews in light and dark (`@PreviewLightDark`), one
+  per meaningful state (empty, with data, error…). Small private pieces are seen inside their
+  screen's preview. Previews are private, sit beside the composable, are named
+  `<Composable>Preview` or `<Composable><State>Preview`, and wrap their content in
+  `AzPreviewScreen` (a screen: the theme and the background, since screens are transparent) or
+  `AzPreviewColumn` (components, stacked). They show made-up data, never the
+  child's: `PreviewRotation` in `core:rotation` for injections, rotation and meal plan,
+  `PreviewFingers` beside it for the blood sugar checks, and the
+  file's own private values for a feature's state.
 
 ## Code and text
 
@@ -412,7 +455,11 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 ```
 
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **Room migration tests:** `./gradlew.bat :core:rotation:connectedDebugAndroidTest`, with
+  `ANDROID_SERIAL` set to the emulator's (`emulator-5554`) so no real phone is touched. They need
+  a device, so neither the hooks nor CI run them: run them whenever the schema changes.
 - **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
+- **Android Lint:** `./gradlew.bat lintDebug`. Errors fail the build; fix them, never with a baseline.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`.
 - **Release build:** `./gradlew.bat :app:assembleRelease` →
   `app/build/outputs/apk/release/app-release.apk`.
@@ -420,16 +467,18 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 - A debug build can't be installed over a release build (different signatures): uninstall first.
 
 **Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
-when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck` and `assembleDebug`. Turn
-them on once per clone:
+when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck`, `lintDebug` and
+`assembleDebug`. Turn them on once per clone:
 
 ```
 git config core.hooksPath .githooks
 ```
 
-**On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
-green `checks`, and blocks force pushes and deletion. It requires no approval, since GitHub doesn't
+**On GitHub** the same checks, plus the Firestore rules tests in the emulator, run as CI
+(`.github/workflows/ci.yml`, job `checks`) on every pull request, whatever its base, and on every
+push to `develop` and `master`. A ruleset on both branches requires a pull request and a green
+`checks`, and blocks force pushes and deletion; `develop` only allows squash merges and `master`
+only merge commits. It requires no approval, since GitHub doesn't
 let the author approve their own pull request: the owner reads and merges every one. The repository is
 public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
 limited to collaborators, and wiki, projects and discussions are off. Issues use the two forms in

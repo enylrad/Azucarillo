@@ -1,11 +1,16 @@
 package es.enylrad.azucarillo.core.backup.model
 
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
+import es.enylrad.azucarillo.core.rotation.data.FingerSnapshot
+import es.enylrad.azucarillo.core.rotation.data.FingerState
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
+import es.enylrad.azucarillo.core.rotation.model.Finger
+import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.rotation.model.Measurement
 import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
@@ -15,6 +20,7 @@ import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BackupTest {
@@ -34,6 +40,13 @@ class BackupTest {
             reminders = Meal.entries.associateWith { it != Meal.MID_MORNING },
             remindersOn = true,
         ),
+        fingers = FingerSnapshot(
+            measurements = listOf(
+                Measurement(4, LocalDateTime.of(2026, 11, 30, 7, 50), Fingertip(Finger.INDEX, Side.LEFT)),
+                Measurement(5, LocalDateTime.of(2026, 11, 30, 20, 40), Fingertip(Finger.INDEX, Side.RIGHT)),
+            ),
+            state = FingerState(cursor = 2, disabled = setOf(Fingertip(Finger.THUMB, Side.RIGHT))),
+        ),
     )
 
     @Test
@@ -46,6 +59,8 @@ class BackupTest {
         assertEquals(snapshot.injections.map { it.copy(id = 0) }.sortedBy { it.at }, restored.injections)
         assertEquals(snapshot.state, restored.state)
         assertEquals(snapshot.mealPlan, restored.mealPlan)
+        assertEquals(snapshot.fingers?.measurements?.map { it.copy(id = 0) }, restored.fingers?.measurements)
+        assertEquals(snapshot.fingers?.state, restored.fingers?.state)
         assertEquals(ThemeMode.Dark, read.themeMode())
     }
 
@@ -66,6 +81,7 @@ class BackupTest {
         assertEquals(LocalTime.of(14, 35), restored.mealPlan.timeOf(Meal.LUNCH))
         assertEquals(Meal.BREAKFAST.defaultTime, restored.mealPlan.timeOf(Meal.BREAKFAST))
         assertEquals(false, restored.mealPlan.reminders[Meal.MID_MORNING])
+        assertNull(restored.fingers, "it says nothing about the checks, which is not the same as none")
     }
 
     @Test
@@ -74,6 +90,20 @@ class BackupTest {
         val damaged = backup.copy(injections = backup.injections + BackupInjection("yesterday", "TEA", "NOSE_LEFT_1"))
 
         assertEquals(2, damaged.toSnapshot().injections.size)
+    }
+
+    @Test
+    fun `the blood sugar checks are read as written and leniently`() {
+        val text = """
+            {"format":1,"appVersion":"0.7.0","exportedAt":"2026-12-15T09:00:00","injections":[],"rotation":{},
+             "measurements":[{"at":"2026-12-15T07:50:00","fingertip":"LITTLE_RIGHT"},
+                             {"at":"2026-12-15T08:50:00","fingertip":"TOE_RIGHT"}],
+             "fingers":{"cursor":8,"disabled":["THUMB_LEFT","TOE_LEFT"]}}
+        """.trimIndent()
+        val little = Measurement(0, LocalDateTime.of(2026, 12, 15, 7, 50), Fingertip(Finger.LITTLE, Side.RIGHT))
+        val state = FingerState(cursor = 8, disabled = setOf(Fingertip(Finger.THUMB, Side.LEFT)))
+
+        assertEquals(FingerSnapshot(listOf(little), state), BackupCodec.decode(text).toSnapshot().fingers)
     }
 
     @Test

@@ -10,6 +10,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +31,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.semantics.contentDescription
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
+import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
 import kotlinx.coroutines.delay
@@ -194,6 +199,16 @@ private fun DrawScope.drawFace(unit: Float, mood: MascotMood, blink: Float, ink:
             quadraticTo(unit * 0.5f, mouthY + unit * 0.09f, unit * 0.58f, mouthY)
         }
         drawPath(smile, ink, style = thickLine)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MascotPreview() {
+    AzPreviewColumn {
+        Row(horizontalArrangement = Arrangement.spacedBy(AzSpacing.large)) {
+            MascotMood.entries.forEach { mood -> Mascot(mood) }
+        }
     }
 }
 

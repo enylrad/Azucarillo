@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="editor_title">Fix injection</string>
-    <!-- Day, time and site as recorded, e.g. "Today, 14:05 · Tummy, left side, point 2". -->
+    <!-- Day, time and site or finger as recorded, e.g. "Today, 14:05 · Tummy, left side, point 2". -->
     <string name="editor_recorded">%1$s, %2$s · %3$s</string>
     <string name="editor_point">Tap the point</string>
     <string name="editor_meal">Which meal?</string>
@@ -17,4 +17,10 @@
     <!-- Day, time, meal and site, e.g. "Today, 14:05 · Lunch · Tummy, left side, point 2". -->
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. It can\'t be undone.</string>
     <string name="editor_delete_confirm">Delete</string>
+    <string name="measurement_editor_title">Fix check</string>
+    <string name="measurement_editor_finger">Tap the finger</string>
+    <string name="measurement_editor_delete">Delete check</string>
+    <string name="measurement_editor_delete_title">Delete this check?</string>
+    <!-- Day, time and finger, as in editor_recorded. -->
+    <string name="measurement_editor_delete_text">%1$s, %2$s · %3$s. It can\'t be undone.</string>
 </resources>

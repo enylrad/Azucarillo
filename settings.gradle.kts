@@ -41,6 +41,7 @@ include(":core:ui")
 include(":core:update")
 
 include(":feature:editor")
+include(":feature:fingers")
 include(":feature:history")
 include(":feature:pairing")
 include(":feature:home")

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -38,6 +39,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzTextField
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
@@ -81,7 +83,6 @@ private fun JoinContent(
     onBack: () -> Unit,
 ) {
     AppAccent(AzAccent.Arms)
-    val colors = AzucarilloTheme.colors
     AzScreen(
         title = stringResource(R.string.join_title),
         onBack = onBack,
@@ -96,67 +97,88 @@ private fun JoinContent(
             AzText(
                 stringResource(R.string.join_text),
                 style = AzucarilloTheme.typography.body,
-                color = colors.textSecondary,
+                color = AzucarilloTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
             )
         }
-        AzCard(Modifier.azEntrance(1)) {
-            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
-                AzTextField(
-                    value = state.name,
-                    onValueChange = onNameChange,
-                    label = stringResource(R.string.join_name),
-                    placeholder = stringResource(R.string.join_name_placeholder),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done,
-                    ),
-                    enabled = !state.busy,
-                )
-                AzText(
-                    stringResource(R.string.join_name_hint),
-                    style = AzucarilloTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-                AzButton(
-                    text = stringResource(R.string.join_scan),
-                    onClick = onScan,
-                    icon = Icons.Rounded.QrCodeScanner,
-                    loading = state.busy,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AnimatedVisibility(state.problem != null) {
-                    state.problem?.let {
-                        AzText(
-                            stringResource(it.textRes()),
-                            style = AzucarilloTheme.typography.bodySmall,
-                            color = AzucarilloTheme.danger.main,
-                        )
-                    }
-                }
-            }
-        }
+        ScanCard(state, onNameChange, onScan, Modifier.azEntrance(1))
         if (debug) {
-            // Emulators can't scan another emulator's screen: debug builds also take the code as text.
-            AzCard(Modifier.azEntrance(2)) {
-                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
-                    AzTextField(
-                        value = state.typedCode,
-                        onValueChange = onTypedCodeChange,
-                        label = stringResource(R.string.join_debug_code),
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                        enabled = !state.busy,
-                    )
-                    AzButton(
-                        text = stringResource(R.string.join_debug_submit),
-                        onClick = onTypedCodeSubmit,
-                        style = AzButtonStyle.Secondary,
-                        enabled = !state.busy && state.typedCode.isNotBlank(),
-                    )
-                }
-            }
+            TypedCodeCard(state, onTypedCodeChange, onTypedCodeSubmit, Modifier.azEntrance(2))
         }
         PrivacyNote(Modifier.azEntrance(3))
+    }
+}
+
+/** The parent's name and the button that scans the child's code, with what went wrong last time. */
+@Composable
+private fun ScanCard(
+    state: JoinUiState,
+    onNameChange: (String) -> Unit,
+    onScan: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.mediumPlus)) {
+            AzTextField(
+                value = state.name,
+                onValueChange = onNameChange,
+                label = stringResource(R.string.join_name),
+                placeholder = stringResource(R.string.join_name_placeholder),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+                enabled = !state.busy,
+            )
+            AzText(
+                stringResource(R.string.join_name_hint),
+                style = AzucarilloTheme.typography.bodySmall,
+                color = AzucarilloTheme.colors.textSecondary,
+            )
+            AzButton(
+                text = stringResource(R.string.join_scan),
+                onClick = onScan,
+                icon = Icons.Rounded.QrCodeScanner,
+                loading = state.busy,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AnimatedVisibility(state.problem != null) {
+                state.problem?.let {
+                    AzText(
+                        stringResource(it.textRes()),
+                        style = AzucarilloTheme.typography.bodySmall,
+                        color = AzucarilloTheme.danger.main,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Emulators can't scan another emulator's screen: debug builds also take the code as text. */
+@Composable
+private fun TypedCodeCard(
+    state: JoinUiState,
+    onTypedCodeChange: (String) -> Unit,
+    onTypedCodeSubmit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
+            AzTextField(
+                value = state.typedCode,
+                onValueChange = onTypedCodeChange,
+                label = stringResource(R.string.join_debug_code),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                enabled = !state.busy,
+            )
+            AzButton(
+                text = stringResource(R.string.join_debug_submit),
+                onClick = onTypedCodeSubmit,
+                style = AzButtonStyle.Secondary,
+                enabled = !state.busy && state.typedCode.isNotBlank(),
+            )
+        }
     }
 }
 
@@ -181,6 +203,47 @@ internal fun PrivacyNote(modifier: Modifier = Modifier) {
     }
 }
 
+/** [JoinContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewJoinContent(state: JoinUiState, debug: Boolean = false) {
+    AzPreviewScreen {
+        JoinContent(
+            state = state,
+            debug = debug,
+            onNameChange = {},
+            onScan = {},
+            onTypedCodeChange = {},
+            onTypedCodeSubmit = {},
+            onBack = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentPreview() {
+    PreviewJoinContent(JoinUiState())
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentBusyPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, busy = true))
+}
+
+@PreviewLightDark
+@Composable
+private fun JoinContentProblemPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, problem = JoinProblem.Offline))
+}
+
+/** A debug build, which also takes the code as text. */
+@PreviewLightDark
+@Composable
+private fun JoinContentDebugPreview() {
+    PreviewJoinContent(JoinUiState(name = PREVIEW_PARENT_NAME, typedCode = PREVIEW_TYPED_CODE), debug = true)
+}
+
 private fun JoinProblem.textRes(): Int = when (this) {
     JoinProblem.NotACode -> R.string.join_error_not_code
     JoinProblem.InvalidCode -> R.string.join_error_invalid
@@ -201,3 +264,6 @@ private fun Context.scanQr(onCode: (String) -> Unit, onFailed: () -> Unit) {
 }
 
 private fun Context.isDebuggable(): Boolean = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+private const val PREVIEW_PARENT_NAME = "Mum"
+private const val PREVIEW_TYPED_CODE = "azucarillo://pair?v=1&family=preview"

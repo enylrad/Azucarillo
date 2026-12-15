@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- A parent's phone is told when a new phone links (Android 13+ asks the user). -->
+    <!-- Every notification goes through showAzNotification: meal reminders, a parent's missed-injection
+         alerts and new linked phones (Android 13+ asks the user). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 </manifest>

@@ -26,4 +26,13 @@
     <string name="control_month_previous">Previous month</string>
     <string name="control_month_next">Next month</string>
     <string name="control_month_empty">No injections this month.</string>
+    <string name="measurements_title">My checks</string>
+    <string name="measurements_title_parent">Checks</string>
+    <plurals name="measurements_total">
+        <item quantity="one">%1$d check</item>
+        <item quantity="other">%1$d checks</item>
+    </plurals>
+    <string name="measurements_row">%1$s · %2$s</string>
+    <string name="measurements_hands_description">The two hands with the checks of the period. Tap a finger to see when it was pricked.</string>
+    <string name="measurements_month_empty">No checks this month.</string>
 </resources>

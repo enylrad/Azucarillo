@@ -32,4 +32,6 @@
         <item quantity="other">%1$d injections left today.</item>
     </plurals>
     <string name="home_no_sites_parent">Every point on %1$s is turned off on their phone.</string>
+    <string name="home_open_fingers">Check my blood sugar</string>
+    <string name="home_open_fingers_parent">Their next finger</string>
 </resources>

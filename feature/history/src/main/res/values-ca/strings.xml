@@ -28,4 +28,14 @@
     <string name="control_month_previous">Mes anterior</string>
     <string name="control_month_next">Mes següent</string>
     <string name="control_month_empty">No hi ha punxades este mes.</string>
+    <string name="measurements_title">Mesuraments</string>
+    <string name="measurements_title_parent">Mesuraments</string>
+    <plurals name="measurements_total">
+        <item quantity="one">%1$d mesurament</item>
+        <item quantity="other">%1$d mesuraments</item>
+        <item quantity="many">%1$d mesuraments</item>
+    </plurals>
+    <string name="measurements_row">%1$s · %2$s</string>
+    <string name="measurements_hands_description">Les dos mans amb els mesuraments del període. Toca un dit per a veure quan es va usar.</string>
+    <string name="measurements_month_empty">No hi ha mesuraments este mes.</string>
 </resources>

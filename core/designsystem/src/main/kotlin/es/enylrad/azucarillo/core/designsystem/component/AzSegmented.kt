@@ -24,10 +24,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -92,6 +94,16 @@ fun <T> AzSegmented(
                 }
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzSegmentedPreview() {
+    val options = listOf("System", "Light", "Dark")
+    AzPreviewColumn {
+        AzSegmented(options = options, selected = options.first(), onSelect = {}, label = { it })
+        AzSegmented(options = options, selected = options.last(), onSelect = {}, label = { it })
     }
 }
 

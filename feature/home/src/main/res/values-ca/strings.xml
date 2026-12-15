@@ -35,4 +35,6 @@
         <item quantity="many">Li queden %1$d punxades hui.</item>
     </plurals>
     <string name="home_no_sites_parent">Tots els punts de %1$s estan desactivats en el seu mòbil.</string>
+    <string name="home_open_fingers">Mesurar el sucre</string>
+    <string name="home_open_fingers_parent">El seu pròxim dit</string>
 </resources>

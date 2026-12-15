@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzIcon
@@ -24,6 +25,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzIconSize
@@ -91,6 +93,14 @@ private fun RoleCard(
                 AzText(text, style = AzucarilloTheme.typography.bodySmall, color = AzucarilloTheme.colors.textSecondary)
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun WelcomeScreenPreview() {
+    AzPreviewScreen {
+        WelcomeScreen(onChild = {}, onParent = {})
     }
 }
 

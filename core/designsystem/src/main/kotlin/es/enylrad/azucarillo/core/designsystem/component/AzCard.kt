@@ -17,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzStroke
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
@@ -62,7 +64,7 @@ fun AzCard(
             .then(clickable)
             .glow(
                 shape = shape,
-                color = if (glow) accent.glow.copy(alpha = GLOW_ALPHA) else colors.cardShadow,
+                color = if (glow) accent.glow.copy(alpha = colors.cardGlowAlpha) else colors.cardShadow,
                 radius = if (glow) GlowRadius else ShadowRadius,
                 offsetY = if (glow) GlowOffset else ShadowOffset,
             )
@@ -77,6 +79,16 @@ fun AzCard(
     )
 }
 
+@PreviewLightDark
+@Composable
+private fun AzCardPreview() {
+    AzPreviewColumn {
+        AzCard { AzText("A plain card") }
+        AzCard(glow = true) { AzText("The card that matters most, glowing") }
+        AzCard(opaque = true, onClick = {}) { AzText("An opaque card you can tap") }
+    }
+}
+
 /** The edge fades from the glass border into the accent (glowing card) or into nothing. */
 private const val GLOW_EDGE_ALPHA = 0.55f
 private const val FADED_EDGE_ALPHA = 0.05f
@@ -86,6 +98,5 @@ private val ShadowRadius = 18.dp
 private val ShadowOffset = 4.dp
 
 /** The halo of the one card that matters most on a screen. */
-private const val GLOW_ALPHA = 0.45f
 private val GlowRadius = 32.dp
 private val GlowOffset = 6.dp

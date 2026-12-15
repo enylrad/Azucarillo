@@ -15,4 +15,10 @@
     <string name="meal_afternoon_snack">Merienda</string>
     <string name="meal_dinner">Cena</string>
     <string name="site_description">%1$s, %2$s, punto %3$d</string>
+    <string name="finger_index">Dedo índice</string>
+    <string name="finger_middle">Dedo corazón</string>
+    <string name="finger_ring">Dedo anular</string>
+    <string name="finger_little">Dedo meñique</string>
+    <string name="finger_thumb">Dedo pulgar</string>
+    <string name="fingertip_description">%1$s, mano %2$s</string>
 </resources>

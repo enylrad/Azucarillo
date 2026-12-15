@@ -15,4 +15,9 @@
     <string name="editor_delete_title">¿Borrar este pinchazo?</string>
     <string name="editor_delete_text">%1$s, %2$s · %3$s · %4$s. No se puede deshacer.</string>
     <string name="editor_delete_confirm">Borrar</string>
+    <string name="measurement_editor_title">Corregir medición</string>
+    <string name="measurement_editor_finger">Toca el dedo</string>
+    <string name="measurement_editor_delete">Borrar medición</string>
+    <string name="measurement_editor_delete_title">¿Borrar esta medición?</string>
+    <string name="measurement_editor_delete_text">%1$s, %2$s · %3$s. No se puede deshacer.</string>
 </resources>

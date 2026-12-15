@@ -15,4 +15,10 @@
     <string name="meal_afternoon_snack">Afternoon snack</string>
     <string name="meal_dinner">Dinner</string>
     <string name="site_description">%1$s, %2$s side, point %3$d</string>
+    <string name="finger_index">Index finger</string>
+    <string name="finger_middle">Middle finger</string>
+    <string name="finger_ring">Ring finger</string>
+    <string name="finger_little">Little finger</string>
+    <string name="finger_thumb">Thumb</string>
+    <string name="fingertip_description">%1$s, %2$s hand</string>
 </resources>

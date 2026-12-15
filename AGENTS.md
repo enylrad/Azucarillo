@@ -16,4 +16,4 @@ The essentials:
 - The rotation rules live in `core:rotation/model` and the template geometry in
   `core:bodymap/TemplateGeometry`; never duplicate them in a screen.
 - Ask the owner before publishing a release. Releases come from `master` through
-  `scripts/publish-release.ps1`, which keeps only the newest three.
+  `scripts/publish-release.ps1`, which keeps every release but the APK only on the newest three.

@@ -5,12 +5,12 @@ import java.time.LocalDateTime
 
 /** One injection that was marked as done. */
 data class Injection(
-    val id: Long,
-    val at: LocalDateTime,
+    override val id: Long,
+    override val at: LocalDateTime,
     val meal: Meal,
     val site: Site,
-) {
-    val day: LocalDate get() = at.toLocalDate()
+) : PointUse<Site> {
+    override val point: Site get() = site
 }
 
 /** What marking an injection changed, so it can be undone exactly. */
@@ -36,57 +36,24 @@ fun completeDayStreak(injections: List<Injection>, today: LocalDate): Int {
     return streak
 }
 
-/** How recently a site was used, for the colors of the control map. */
-enum class Recency { TODAY, THIS_WEEK, OLDER, NEVER }
-
-/** How often and how recently one site was used. */
-data class SiteUsage(val site: Site, val count: Int, val last: LocalDateTime?) {
-    fun recency(today: LocalDate): Recency {
-        val day = last?.toLocalDate() ?: return Recency.NEVER
-        return when {
-            !day.isBefore(today) -> Recency.TODAY
-            day.isAfter(today.minusWeeks(1)) -> Recency.THIS_WEEK
-            else -> Recency.OLDER
-        }
-    }
-}
-
 /** Usage of every site (unused ones too, with a zero count) in [injections]. */
-fun usageBySite(injections: List<Injection>): Map<Site, SiteUsage> {
-    val bySite = injections.groupBy { it.site }
-    return Site.ALL.associateWith { site ->
-        val list = bySite[site].orEmpty()
-        SiteUsage(site, list.size, list.maxOfOrNull { it.at })
-    }
-}
+fun usageBySite(injections: List<Injection>): Map<Site, PointUsage> = usageOf(Site.ALL, injections)
 
 /** A correction to an injection already recorded: [before] is deleted ([after] null) or replaced by [after]. */
 data class HistoryChange(val before: Injection, val after: Injection?)
 
 /**
  * The zone cursors to set after [change] is applied to [history] (every injection before the
- * change, [HistoryChange.before] included). Only a zone whose latest injection changes is
- * returned: its next site then follows its new latest injection, or, if it has none left, goes back
- * to the deleted site, as Undo does. Any other zone keeps its cursor, so a next site chosen by hand
- * survives corrections to older injections.
+ * change, [HistoryChange.before] included). Only the zones whose cursor moves are returned, see
+ * [Round.cursorAfterCorrection].
  */
 fun cursorsAfterChange(history: List<Injection>, change: HistoryChange): Map<Zone, Int> {
     val updated = history.filter { it.id != change.before.id } + listOfNotNull(change.after)
     val zones = setOfNotNull(change.before.site.zone, change.after?.site?.zone)
     return zones.mapNotNull { zone ->
-        val latestBefore = history.latestIn(zone)
-        val latestAfter = updated.latestIn(zone)
-        val same = latestBefore?.id == latestAfter?.id && latestBefore?.site == latestAfter?.site
-        if (same) return@mapNotNull null
-        val cursor = when {
-            latestAfter != null -> Rotation.cursorAfter(latestAfter.site)
-            change.before.site.zone == zone -> Rotation.indexOf(change.before.site)
-            else -> return@mapNotNull null
-        }
-        zone to cursor
+        val cursor = Rotation.round(zone).cursorAfterCorrection(history.inZone(zone), updated.inZone(zone))
+        cursor?.let { zone to it }
     }.toMap()
 }
 
-/** The most recent injection in [zone]; on equal times, the one recorded last. */
-private fun List<Injection>.latestIn(zone: Zone): Injection? =
-    filter { it.site.zone == zone }.maxWithOrNull(compareBy<Injection> { it.at }.thenBy { it.id })
+private fun List<Injection>.inZone(zone: Zone): List<Injection> = filter { it.site.zone == zone }

@@ -2,17 +2,58 @@
 # Refuses a commit whose Kotlin breaks ktlint: formatting, line length and the unused imports it can
 # see. ktlint matches names, so an import whose name also appears as a named argument slips past:
 # run Android Studio's Optimize Imports too. Skip once with `git commit --no-verify`.
+#
+# Only what is staged is checked. ktlint reads the working tree, so the Kotlin changes left out of the
+# commit (and ktlint's rules in .editorconfig) are set aside while it runs and copied back byte for byte
+# afterwards, also when it fails or the hook is interrupted.
 if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.kts?$'; then
     exit 0
 fi
 . "$(dirname "$0")/gradle.sh"
+
+aside=$(mktemp -d)
+started="$aside/started"
+touch "$started"
+
+restore() {
+    if [ -d "$aside/files" ]; then
+        cp -Rp "$aside/files/." .
+    fi
+    if [ -f "$aside/deleted" ]; then
+        while IFS= read -r path; do
+            rm -f "$path"
+        done < "$aside/deleted"
+    fi
+    rm -rf "$aside"
+}
+trap restore EXIT
+trap 'exit 1' INT TERM
+
+# Keeps a copy of a file outside the repository, at the same relative path.
+keep() {
+    mkdir -p "$aside/files/$(dirname "$1")"
+    cp -p "$1" "$aside/files/$1"
+}
+
+git diff --name-only --diff-filter=M -- '*.kt' '*.kts' .editorconfig > "$aside/modified"
+git diff --name-only --diff-filter=D -- '*.kt' '*.kts' > "$aside/deleted"
+git ls-files --others --exclude-standard -- '*.kt' '*.kts' > "$aside/untracked"
+while IFS= read -r path; do
+    keep "$path"
+    git checkout --quiet -- "$path"
+done < "$aside/modified"
+while IFS= read -r path; do
+    git checkout --quiet -- "$path"
+done < "$aside/deleted"
+while IFS= read -r path; do
+    keep "$path"
+    rm -f "$path"
+done < "$aside/untracked"
+
 echo "pre-commit: ktlintCheck"
-started=$(mktemp)
 if ! gradle ktlintCheck --continue; then
     # Gradle's quiet output hides the findings; ktlint writes them to a report per source set.
     find . -path '*/build/reports/ktlint/*Check/*.txt' -newer "$started" -size +0 -exec cat {} + >&2
-    rm -f "$started"
     echo "pre-commit: ktlint failed. Run ./gradlew ktlintFormat, review, and commit again." >&2
     exit 1
 fi
-rm -f "$started"

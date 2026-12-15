@@ -12,8 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import java.time.LocalTime
@@ -86,6 +88,21 @@ private fun Stepper(
         AzIconButton(Icons.Rounded.Add, plusDescription, onPlus, size = button)
         AzText(value, style = style, textAlign = TextAlign.Center)
         AzIconButton(Icons.Rounded.Remove, minusDescription, onMinus, size = button)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzTimeStepperPreview() {
+    val descriptions = TimeStepperDescriptions(
+        hourMinus = "One hour less",
+        hourPlus = "One hour more",
+        minuteMinus = "Five minutes less",
+        minutePlus = "Five minutes more",
+    )
+    AzPreviewColumn {
+        AzTimeStepper(time = LocalTime.of(8, 30), onTimeChange = {}, descriptions = descriptions)
+        AzTimeStepper(time = LocalTime.of(21, 0), onTimeChange = {}, descriptions = descriptions, compact = true)
     }
 }
 

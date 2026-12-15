@@ -8,6 +8,9 @@ import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Template
 import es.enylrad.azucarillo.core.rotation.model.template
 
+/** Mirrors a left-side position, around x = 0, onto [side]; the left side keeps it as it is. */
+internal fun Offset.onSide(side: Side): Offset = if (side == Side.LEFT) this else copy(x = -x)
+
 /**
  * Where each point sits on the two paper templates, measured from the photos of the real ones, in
  * template units. Screen left is the child's own left ("as you see yourself").
@@ -89,9 +92,6 @@ internal object TemplateGeometry {
         val point = position(site)
         return Offset((point.x - area.left) / area.width, (point.y - area.top) / area.height)
     }
-
-    /** Mirrors a left-side position onto [side]; the left side keeps it as it is. */
-    private fun Offset.onSide(side: Side): Offset = if (side == Side.LEFT) this else copy(x = -x)
 
     /** Moves a point of the left limb strip from its own center to its place on [side]'s strip. */
     private fun Offset.onLimbSide(side: Side): Offset = copy(x = x - LIMB_STRIP_CENTER).onSide(side)

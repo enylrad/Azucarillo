@@ -16,9 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -35,7 +38,9 @@ fun AzDialog(
     actions: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val visible = remember { MutableTransitionState(false).apply { targetState = true } }
+    // A preview draws one still frame: the dialog already in, not the invisible start of its entrance.
+    val inPreview = LocalInspectionMode.current
+    val visible = remember { MutableTransitionState(inPreview).apply { targetState = true } }
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(dismissOnBackPress = dismissible, dismissOnClickOutside = dismissible),
@@ -73,6 +78,23 @@ fun AzDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzDialogPreview() {
+    AzPreviewColumn {
+        AzDialog(
+            onDismissRequest = {},
+            title = "Erase everything?",
+            actions = {
+                AzButton("Cancel", onClick = {}, style = AzButtonStyle.Ghost)
+                AzButton("Erase", onClick = {}, style = AzButtonStyle.Danger)
+            },
+        ) {
+            AzText("It can't be undone.", color = AzucarilloTheme.colors.textSecondary)
         }
     }
 }

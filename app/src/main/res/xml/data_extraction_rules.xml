@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cloud backup and device-to-device transfer on Android 12 and later. -->
+<!-- What Android may copy out of the app, on Android 12 and later. -->
 <data-extraction-rules>
+    <!-- Nothing goes to Google: the app's own backup files (core:backup) keep the data instead. -->
     <cloud-backup>
-        <!-- The updater's checks belong to this install; versions before 0.5.0 also kept a GitHub token here. -->
-        <exclude domain="file" path="datastore/updater.preferences_pb" />
-        <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
-        <exclude domain="file" path="datastore/backup.preferences_pb" />
-        <!-- The family key for sharing with the parents' phones never leaves the device. -->
-        <exclude domain="file" path="datastore/sync.preferences_pb" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
+    <!-- Moving to a new phone by cable or Wi-Fi: local, so the rotation and history go along. -->
     <device-transfer>
+        <!-- The updater's checks belong to this install; versions before 0.5.0 also kept a GitHub token here. -->
         <exclude domain="file" path="datastore/updater.preferences_pb" />
         <!-- The auto-backup folder: its permission doesn't survive a reinstall. -->
         <exclude domain="file" path="datastore/backup.preferences_pb" />

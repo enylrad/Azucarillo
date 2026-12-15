@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
 private const val FULL_TURN_DEGREES = 360f
@@ -56,5 +58,13 @@ fun AzSpinner(modifier: Modifier = Modifier, size: Dp = 28.dp, color: Color = Az
             useCenter = false,
             style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzSpinnerPreview() {
+    AzPreviewColumn {
+        AzSpinner()
     }
 }

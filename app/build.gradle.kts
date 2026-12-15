@@ -27,8 +27,8 @@ android {
 
     defaultConfig {
         applicationId = "es.enylrad.azucarillo"
-        versionCode = 8
-        versionName = "0.6.0"
+        versionCode = 9
+        versionName = "0.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -80,6 +80,7 @@ dependencies {
     implementation(projects.core.sync)
     implementation(projects.core.update)
     implementation(projects.feature.editor)
+    implementation(projects.feature.fingers)
     implementation(projects.feature.history)
     implementation(projects.feature.home)
     implementation(projects.feature.pairing)

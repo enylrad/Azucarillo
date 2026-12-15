@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.enylrad.azucarillo.core.bodymap.LabeledSiteTemplate
@@ -28,6 +29,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzSegmented
 import es.enylrad.azucarillo.core.designsystem.component.AzText
 import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -35,6 +37,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 
 @Composable
 internal fun SitesScreen(onBack: () -> Unit, viewModel: SitesViewModel = hiltViewModel()) {
@@ -85,73 +88,90 @@ private fun SitesContent(
             label = { stringResource(it.labelRes) },
             modifier = Modifier.azEntrance(1),
         )
-        AzCard(Modifier.fillMaxWidth().azEntrance(2), glow = true) {
-            AzText(
-                text = stringResource(
-                    when (state.mode) {
-                        SitesMode.Toggle -> R.string.sites_toggle_hint
-                        SitesMode.ChooseNext -> R.string.sites_next_hint
-                    },
-                ),
-                style = AzucarilloTheme.typography.bodySmall,
-                color = AzucarilloTheme.colors.textSecondary,
-            )
-            AnimatedContent(
-                targetState = state.zone,
-                transitionSpec = { azCrossfade() },
-                label = "sitesZone",
-            ) { zone ->
-                Templates(zone, state, onSiteClick)
-            }
-            AzText(
-                text = pluralStringResource(
-                    R.plurals.sites_enabled_count,
-                    state.enabledCount,
-                    state.enabledCount,
-                    Site.all(state.zone).size,
-                ),
-                style = AzucarilloTheme.typography.label,
-                color = AzucarilloTheme.accent.main,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        Row(Modifier.fillMaxWidth().azEntrance(3), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
-            AzButton(
-                text = stringResource(R.string.sites_enable_all),
-                onClick = onEnableAll,
-                icon = Icons.Rounded.DoneAll,
-                style = AzButtonStyle.Secondary,
-                enabled = state.disabled.any { it.zone == state.zone },
-                modifier = Modifier.weight(1f),
-            )
-            AzButton(
-                text = stringResource(R.string.sites_reset),
-                onClick = onResetRequested,
-                icon = Icons.Rounded.RestartAlt,
-                style = AzButtonStyle.Secondary,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        TemplatesCard(state, onSiteClick, Modifier.azEntrance(2))
+        Actions(state, onEnableAll, onResetRequested, Modifier.azEntrance(3))
     }
     if (state.confirmReset) {
-        ProvideAccent(AzAccent.Danger) {
-            AzDialog(
-                onDismissRequest = onResetDismissed,
-                title = stringResource(R.string.sites_reset_title),
-                actions = {
-                    AzButton(stringResource(R.string.sites_cancel), onResetDismissed, style = AzButtonStyle.Ghost)
-                    AzButton(
-                        stringResource(R.string.sites_reset_confirm),
-                        onResetConfirmed,
-                        style = AzButtonStyle.Danger,
-                    )
+        ResetDialog(state.zone, onResetDismissed, onResetConfirmed)
+    }
+}
+
+/** The mode's hint, the zone's templates and how many of its points are on. */
+@Composable
+private fun TemplatesCard(state: SitesUiState, onSiteClick: (Site) -> Unit, modifier: Modifier = Modifier) {
+    AzCard(modifier.fillMaxWidth(), glow = true) {
+        AzText(
+            text = stringResource(
+                when (state.mode) {
+                    SitesMode.Toggle -> R.string.sites_toggle_hint
+                    SitesMode.ChooseNext -> R.string.sites_next_hint
                 },
-            ) {
-                AzText(
-                    stringResource(R.string.sites_reset_text, stringResource(state.zone.nameRes)),
-                    color = AzucarilloTheme.colors.textSecondary,
-                )
-            }
+            ),
+            style = AzucarilloTheme.typography.bodySmall,
+            color = AzucarilloTheme.colors.textSecondary,
+        )
+        AnimatedContent(
+            targetState = state.zone,
+            transitionSpec = { azCrossfade() },
+            label = "sitesZone",
+        ) { zone ->
+            Templates(zone, state, onSiteClick)
+        }
+        AzText(
+            text = pluralStringResource(
+                R.plurals.sites_enabled_count,
+                state.enabledCount,
+                state.enabledCount,
+                Site.all(state.zone).size,
+            ),
+            style = AzucarilloTheme.typography.label,
+            color = AzucarilloTheme.accent.main,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun Actions(
+    state: SitesUiState,
+    onEnableAll: () -> Unit,
+    onResetRequested: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus)) {
+        AzButton(
+            text = stringResource(R.string.sites_enable_all),
+            onClick = onEnableAll,
+            icon = Icons.Rounded.DoneAll,
+            style = AzButtonStyle.Secondary,
+            enabled = state.disabled.any { it.zone == state.zone },
+            modifier = Modifier.weight(1f),
+        )
+        AzButton(
+            text = stringResource(R.string.sites_reset),
+            onClick = onResetRequested,
+            icon = Icons.Rounded.RestartAlt,
+            style = AzButtonStyle.Secondary,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ResetDialog(zone: Zone, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    ProvideAccent(AzAccent.Danger) {
+        AzDialog(
+            onDismissRequest = onDismiss,
+            title = stringResource(R.string.sites_reset_title),
+            actions = {
+                AzButton(stringResource(R.string.sites_cancel), onDismiss, style = AzButtonStyle.Ghost)
+                AzButton(stringResource(R.string.sites_reset_confirm), onConfirm, style = AzButtonStyle.Danger)
+            },
+        ) {
+            AzText(
+                stringResource(R.string.sites_reset_text, stringResource(zone.nameRes)),
+                color = AzucarilloTheme.colors.textSecondary,
+            )
         }
     }
 }
@@ -171,6 +191,60 @@ private fun Templates(zone: Zone, state: SitesUiState, onSiteClick: (Site) -> Un
         activeSide = activeSide,
         onSiteClick = onSiteClick,
     )
+}
+
+/** [zone] in [mode], with the preview rotation's turned-off points and next point. */
+private fun previewState(zone: Zone, mode: SitesMode): SitesUiState = SitesUiState(
+    loading = false,
+    zone = zone,
+    mode = mode,
+    disabled = PreviewRotation.disabled,
+    next = PreviewRotation.state.nextSite(zone),
+)
+
+/** [SitesContent] with [state] and no-op callbacks, as each preview needs it. */
+@Composable
+private fun PreviewSitesContent(state: SitesUiState) {
+    AzPreviewScreen {
+        SitesContent(
+            state = state,
+            onBack = {},
+            onZoneSelected = {},
+            onModeSelected = {},
+            onSiteClick = {},
+            onEnableAll = {},
+            onResetRequested = {},
+            onResetDismissed = {},
+            onResetConfirmed = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SitesContentTogglePreview() {
+    PreviewSitesContent(previewState(Zone.ABDOMEN, SitesMode.Toggle))
+}
+
+@PreviewLightDark
+@Composable
+private fun SitesContentChooseNextPreview() {
+    PreviewSitesContent(previewState(Zone.LEGS, SitesMode.ChooseNext))
+}
+
+/** Every point of the arms is on, so "All on" is disabled. */
+@PreviewLightDark
+@Composable
+private fun SitesContentAllOnPreview() {
+    PreviewSitesContent(previewState(Zone.ARMS, SitesMode.Toggle))
+}
+
+@PreviewLightDark
+@Composable
+private fun ResetDialogPreview() {
+    AzPreviewScreen {
+        ResetDialog(Zone.ABDOMEN, onDismiss = {}, onConfirm = {})
+    }
 }
 
 private val SitesMode.labelRes: Int

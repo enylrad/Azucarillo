@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,10 +38,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 
@@ -93,30 +98,7 @@ fun AzScreen(
             }
         }
         if (bottomBar != null) {
-            val colors = AzucarilloTheme.colors
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                    // Fades the content into the background so the bar reads as its own layer.
-                    .background(
-                        Brush.verticalGradient(
-                            0f to colors.backgroundBottom.copy(alpha = 0f),
-                            BAR_FADE_END to colors.backgroundBottom.copy(alpha = BAR_FADE_ALPHA),
-                            1f to colors.backgroundBottom,
-                        ),
-                    )
-                    .navigationBarsPadding()
-                    .padding(
-                        start = AzSpacing.xLarge,
-                        end = AzSpacing.xLarge,
-                        top = AzSpacing.largePlus,
-                        bottom = AzSpacing.smallPlus,
-                    ),
-            ) {
-                bottomBar()
-            }
+            PinnedBar(onHeightChange = { barHeight = with(density) { it.toDp() } }, content = bottomBar)
         }
         AzToastHost(
             message = toast,
@@ -126,6 +108,38 @@ fun AzScreen(
             onAction = onToastAction,
             bottomOffset = if (bottomBar != null) barHeight else 0.dp,
         )
+    }
+}
+
+/**
+ * [AzScreen]'s bottom bar, pinned above the navigation bar. It reports its height in pixels to
+ * [onHeightChange], so the content can leave room to scroll out from under it.
+ */
+@Composable
+private fun BoxScope.PinnedBar(onHeightChange: (Int) -> Unit, content: @Composable () -> Unit) {
+    val colors = AzucarilloTheme.colors
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .onSizeChanged { onHeightChange(it.height) }
+            // Fades the content into the background so the bar reads as its own layer.
+            .background(
+                Brush.verticalGradient(
+                    0f to colors.backgroundBottom.copy(alpha = 0f),
+                    BAR_FADE_END to colors.backgroundBottom.copy(alpha = BAR_FADE_ALPHA),
+                    1f to colors.backgroundBottom,
+                ),
+            )
+            .navigationBarsPadding()
+            .padding(
+                start = AzSpacing.xLarge,
+                end = AzSpacing.xLarge,
+                top = AzSpacing.largePlus,
+                bottom = AzSpacing.smallPlus,
+            ),
+    ) {
+        content()
     }
 }
 
@@ -244,6 +258,26 @@ internal fun AzRowLayout(
             }
         }
         trailing()
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AzScreenPreview() {
+    AzPreviewScreen {
+        AzScreen(
+            title = "Screen title",
+            onBack = {},
+            backDescription = "Back",
+            actions = { AzIconButton(Icons.Rounded.Settings, contentDescription = "Settings", onClick = {}) },
+            bottomBar = { AzButton("Main action", onClick = {}) },
+        ) {
+            SectionHeader("Section")
+            AzCard {
+                AzListRow(title = "A row", subtitle = "With a subtitle", icon = Icons.Rounded.Schedule, onClick = {})
+                AzListRow(title = "Another row", trailing = { AzSwitch(checked = true) })
+            }
+        }
     }
 }
 

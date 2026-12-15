@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +50,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzTimeStepper
 import es.enylrad.azucarillo.core.designsystem.component.SectionHeader
 import es.enylrad.azucarillo.core.designsystem.component.TimeStepperDescriptions
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewScreen
 import es.enylrad.azucarillo.core.designsystem.theme.AppAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
@@ -56,6 +59,7 @@ import es.enylrad.azucarillo.core.preferences.model.ParentAlerts
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.rotation.preview.PreviewRotation
 import es.enylrad.azucarillo.core.ui.permission.rememberNotificationPermission
 import es.enylrad.azucarillo.core.ui.text.timeLabel
 import es.enylrad.azucarillo.feature.pairing.sharing.SharingSettingsSection
@@ -68,6 +72,7 @@ import kotlin.time.Duration
 internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingerSetup: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -94,10 +99,19 @@ internal fun SettingsScreen(
         onMealReminderChange = viewModel::onMealReminderChange,
         onMealTimeChange = viewModel::onMealTimeChange,
         onOpenSites = onOpenSites,
+        onOpenFingerSetup = onOpenFingerSetup,
         onBack = onBack,
+        sharingSection = { SharingSettingsSection(it) },
+        backupSection = { BackupSettingsSection(it) },
+        updateSection = { UpdateSettingsSection(it) },
     )
 }
 
+/**
+ * The settings, minus the sections that hold their own state: [sharingSection], [backupSection] and
+ * [updateSection] come in from the route, each taking the modifier for its place in the list, so a
+ * preview can leave them out.
+ */
 @Composable
 private fun SettingsContent(
     parent: Boolean,
@@ -112,7 +126,11 @@ private fun SettingsContent(
     onMealReminderChange: (Meal, Boolean) -> Unit,
     onMealTimeChange: (Meal, LocalTime) -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingerSetup: () -> Unit,
     onBack: () -> Unit,
+    sharingSection: @Composable (Modifier) -> Unit,
+    backupSection: @Composable (Modifier) -> Unit,
+    updateSection: @Composable (Modifier) -> Unit,
 ) {
     AppAccent(AzAccent.Brand)
     // Read through the configuration so the row updates when the language changes.
@@ -126,11 +144,11 @@ private fun SettingsContent(
     ) {
         if (parent) {
             // A parent's phone: the child comes first; points, reminders and backups are the child's.
-            SharingSettingsSection(Modifier.azEntrance(0))
+            sharingSection(Modifier.azEntrance(0))
             ParentAlertsSection(parentAlerts, onParentAlertsChange, onParentAlertMarginChange, Modifier.azEntrance(1))
             Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(2))
             General(versionName, language, Modifier.azEntrance(3))
-            UpdateSettingsSection(Modifier.azEntrance(4))
+            updateSection(Modifier.azEntrance(4))
             return@AzScreen
         }
         SectionHeader(stringResource(R.string.settings_rotation), Modifier.azEntrance(0))
@@ -141,41 +159,31 @@ private fun SettingsContent(
                 icon = Icons.Rounded.Tune,
                 onClick = onOpenSites,
             )
+            AzListRow(
+                title = stringResource(R.string.settings_fingers),
+                subtitle = stringResource(R.string.settings_fingers_summary),
+                icon = Icons.Rounded.WaterDrop,
+                onClick = onOpenFingerSetup,
+            )
         }
 
         SectionHeader(stringResource(R.string.settings_reminders), Modifier.azEntrance(2))
-        AzCard(Modifier.azEntrance(3)) {
-            AzSwitchRow(
-                title = stringResource(R.string.settings_reminders_switch),
-                subtitle = stringResource(R.string.settings_reminders_summary),
-                icon = Icons.Rounded.Notifications,
-                checked = mealPlan.remindersOn,
-                onCheckedChange = onRemindersChange,
-            )
-            AnimatedVisibility(mealPlan.remindersOn) {
-                Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
-                    Spacer(Modifier.height(AzSpacing.xxSmall))
-                    Meal.entries.forEach { meal ->
-                        MealRow(
-                            meal = meal,
-                            time = mealPlan.timeOf(meal),
-                            enabled = mealPlan.reminderOf(meal),
-                            onEnabledChange = { onMealReminderChange(meal, it) },
-                            onEditTime = { editingMeal = meal },
-                        )
-                    }
-                }
-            }
-        }
+        Reminders(
+            mealPlan = mealPlan,
+            onRemindersChange = onRemindersChange,
+            onMealReminderChange = onMealReminderChange,
+            onEditTime = { editingMeal = it },
+            modifier = Modifier.azEntrance(3),
+        )
 
         Appearance(themeMode, onThemeModeChange, Modifier.azEntrance(4))
         General(versionName, language, Modifier.azEntrance(5))
 
-        SharingSettingsSection(Modifier.azEntrance(6))
+        sharingSection(Modifier.azEntrance(6))
 
-        BackupSettingsSection(Modifier.azEntrance(7))
+        backupSection(Modifier.azEntrance(7))
 
-        UpdateSettingsSection(Modifier.azEntrance(8))
+        updateSection(Modifier.azEntrance(8))
     }
     editingMeal?.let { meal ->
         TimeDialog(
@@ -187,6 +195,40 @@ private fun SettingsContent(
                 editingMeal = null
             },
         )
+    }
+}
+
+/** The meal reminders switch and, while it is on, each meal's own switch and time. */
+@Composable
+private fun Reminders(
+    mealPlan: MealPlan,
+    onRemindersChange: (Boolean) -> Unit,
+    onMealReminderChange: (Meal, Boolean) -> Unit,
+    onEditTime: (Meal) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AzCard(modifier) {
+        AzSwitchRow(
+            title = stringResource(R.string.settings_reminders_switch),
+            subtitle = stringResource(R.string.settings_reminders_summary),
+            icon = Icons.Rounded.Notifications,
+            checked = mealPlan.remindersOn,
+            onCheckedChange = onRemindersChange,
+        )
+        AnimatedVisibility(mealPlan.remindersOn) {
+            Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.xxSmall)) {
+                Spacer(Modifier.height(AzSpacing.xxSmall))
+                Meal.entries.forEach { meal ->
+                    MealRow(
+                        meal = meal,
+                        time = mealPlan.timeOf(meal),
+                        enabled = mealPlan.reminderOf(meal),
+                        onEnabledChange = { onMealReminderChange(meal, it) },
+                        onEditTime = { onEditTime(meal) },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -348,6 +390,69 @@ private fun TimeDialog(meal: Meal, initial: LocalTime, onDismiss: () -> Unit, on
     }
 }
 
+/** [SettingsContent] for a child's or a [parent]'s phone, with no-op callbacks and without the stateful sections. */
+@Composable
+private fun PreviewSettingsContent(
+    parent: Boolean,
+    mealPlan: MealPlan = PreviewRotation.mealPlan,
+    parentAlerts: ParentAlerts = ParentAlerts(),
+) {
+    AzPreviewScreen {
+        SettingsContent(
+            parent = parent,
+            versionName = PREVIEW_VERSION,
+            themeMode = ThemeMode.System,
+            onThemeModeChange = {},
+            mealPlan = mealPlan,
+            onRemindersChange = {},
+            parentAlerts = parentAlerts,
+            onParentAlertsChange = {},
+            onParentAlertMarginChange = {},
+            onMealReminderChange = { _, _ -> },
+            onMealTimeChange = { _, _ -> },
+            onOpenSites = {},
+            onOpenFingerSetup = {},
+            onBack = {},
+            sharingSection = {},
+            backupSection = {},
+            updateSection = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentPreview() {
+    PreviewSettingsContent(parent = false)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentRemindersPreview() {
+    val reminders = PreviewRotation.mealPlan.copy(remindersOn = true, reminders = mapOf(Meal.MID_MORNING to false))
+    PreviewSettingsContent(parent = false, mealPlan = reminders)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentParentPreview() {
+    PreviewSettingsContent(parent = true)
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsContentParentAlertsOffPreview() {
+    PreviewSettingsContent(parent = true, parentAlerts = ParentAlerts(on = false))
+}
+
+@PreviewLightDark
+@Composable
+private fun TimeDialogPreview() {
+    AzPreviewScreen {
+        TimeDialog(Meal.LUNCH, PreviewRotation.mealPlan.timeOf(Meal.LUNCH), onDismiss = {}, onConfirm = {})
+    }
+}
+
 private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.System -> R.string.settings_theme_system
     ThemeMode.Light -> R.string.settings_theme_light
@@ -365,3 +470,6 @@ private fun Context.openAppLanguageSettings() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }
+
+/** The version a preview shows; made up, so previews don't change on every release. */
+private const val PREVIEW_VERSION = "1.0.0"

@@ -18,10 +18,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
 import es.enylrad.azucarillo.core.designsystem.motion.rememberWhileShowing
+import es.enylrad.azucarillo.core.designsystem.preview.AzPreviewColumn
 import es.enylrad.azucarillo.core.designsystem.theme.AzSpacing
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import kotlinx.coroutines.delay
@@ -101,4 +103,14 @@ object AzToastDefaults {
 
     /** A toast with an action (Undo) stays longer, so there's time to reach it. */
     val WithAction: Duration = 8.seconds
+}
+
+@PreviewLightDark
+@Composable
+private fun AzToastHostPreview() {
+    AzPreviewColumn {
+        Box(Modifier.fillMaxWidth()) {
+            AzToastHost(message = "Done! See you at lunch", onDismiss = {}, actionLabel = "Undo")
+        }
+    }
 }

@@ -28,7 +28,7 @@ point, drawn on the body, and a button to say it's done.
   <tr>
     <td align="center" width="33%">
       <img src="docs/screenshots/home.webp" width="240"
-        alt="Home screen: today's meals, the zone picker and the next injection, left point 3 of the tummy, on the body and on the template">
+        alt="Home screen: today's meals, the zone picker and the next injection, right point 3 of the tummy, on the body and on the template">
       <br><sub><b>Home:</b> the next point, on the body and on the template</sub>
     </td>
     <td align="center" width="33%">
@@ -44,6 +44,11 @@ point, drawn on the body, and a button to say it's done.
   </tr>
   <tr>
     <td align="center">
+      <img src="docs/screenshots/fingers.webp" width="240"
+        alt="Blood sugar check: the two hands with the next finger lit up, the ring finger of the right hand">
+      <br><sub><b>Blood sugar check:</b> the next finger to prick</sub>
+    </td>
+    <td align="center">
       <img src="docs/screenshots/sites.webp" width="240"
         alt="Injection points: the tummy template with one point turned off">
       <br><sub><b>Points:</b> turn off the ones the family doesn't use</sub>
@@ -53,7 +58,6 @@ point, drawn on the body, and a button to say it's done.
         alt="Settings: a reminder for each of the five meals, each at its own time">
       <br><sub><b>Reminders:</b> one per meal, at its own time</sub>
     </td>
-    <td></td>
   </tr>
 </table>
 
@@ -69,9 +73,14 @@ point, drawn on the body, and a button to say it's done.
 - **Three zones, each with its own rotation** (tummy, arms, legs). The child picks the zone; only
   that one moves on.
 - **Five injections a day,** one per meal, each with an optional reminder at its own time.
-- **Undo:** marking an injection can be undone for a few seconds, and any recorded injection can be
-  fixed or deleted later.
-- **Control:** a body map colored by how recently each point was used, and a monthly history.
+- **Blood sugar checks have their own rotation:** a drop on the main screen shows which finger to
+  prick next, on a drawing of the two hands. Order: index left, index right, then the middle, ring
+  and little fingers and the thumb. It never moves the injections, fingers can be turned off, and it
+  records the finger and the time, never the reading.
+- **Undo:** marking an injection or a check can be undone for a few seconds, and any recorded one
+  can be fixed or deleted later.
+- **Control:** a body map colored by how recently each point was used, and a monthly history. The
+  blood sugar checks have the same, with the two hands as their map.
 - **Parent mode:** a parent's phone, linked by scanning a QR code, follows the child's day
   read-only and can warn about a missed injection.
 - **Backups** to a file the family chooses, plus a daily automatic copy.
@@ -99,7 +108,8 @@ Kotlin and Jetpack Compose, `minSdk` 26.
   mascot are drawn in code.
 - **The rotation rules are pure Kotlin** in `core:rotation/model`, fully unit-tested.
 - Hilt with KSP, type-safe Navigation Compose, DataStore and Room, Firestore for parent mode.
-- **Style is enforced in the build:** Android Lint and ktlint run on `check`.
+- **Checked on every pull request:** unit tests, ktlint, Android Lint, the debug build and the
+  Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
 
 The architecture, conventions and release process are written down in [CLAUDE.md](CLAUDE.md).
 
