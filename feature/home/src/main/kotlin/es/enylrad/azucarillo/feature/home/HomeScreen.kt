@@ -64,6 +64,7 @@ import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonDefaults
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
+import es.enylrad.azucarillo.core.designsystem.component.AzDropButton
 import es.enylrad.azucarillo.core.designsystem.component.AzIcon
 import es.enylrad.azucarillo.core.designsystem.component.AzIconButton
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
@@ -99,6 +100,7 @@ internal fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenControl: () -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingers: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -113,6 +115,7 @@ internal fun HomeScreen(
         onOpenSettings = onOpenSettings,
         onOpenControl = onOpenControl,
         onOpenSites = onOpenSites,
+        onOpenFingers = onOpenFingers,
     )
 }
 
@@ -128,6 +131,7 @@ private fun HomeContent(
     onOpenSettings: () -> Unit,
     onOpenControl: () -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingers: () -> Unit,
 ) {
     AppAccent(state.zone.accent)
     val toast = state.justMarked?.let { receipt ->
@@ -141,11 +145,7 @@ private fun HomeContent(
             toastAction = stringResource(R.string.home_undo),
             onToastAction = onUndo,
             // Pinned, so the main action never needs a scroll on a small phone.
-            bottomBar = if (!state.loading && !state.readOnly && state.nextSite != null) {
-                { InjectButton(state.meal, onInjected) }
-            } else {
-                null
-            },
+            bottomBar = if (state.loading) null else ({ HomeActions(state, onInjected, onOpenFingers) }),
         ) {
             if (state.loading) return@AzScreen
             Header(state, onOpenControl, onOpenSettings, Modifier.azEntrance(0))
@@ -482,6 +482,29 @@ private fun NoSites(zone: Zone, onOpenSites: (() -> Unit)?) {
     }
 }
 
+/**
+ * The injection's button and, always in the same corner, the drop that opens the blood sugar checks. The
+ * drop stays alone when there's nothing to inject: a zone with every point off, or a parent's phone.
+ */
+@Composable
+private fun HomeActions(state: HomeUiState, onInjected: () -> Unit, onOpenFingers: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AzSpacing.small, Alignment.End),
+    ) {
+        if (!state.readOnly && state.nextSite != null) {
+            InjectButton(state.meal, onInjected, Modifier.weight(1f))
+        }
+        ProvideAccent(AzAccent.Fingers) {
+            AzDropButton(
+                stringResource(if (state.readOnly) R.string.home_open_fingers_parent else R.string.home_open_fingers),
+                onOpenFingers,
+            )
+        }
+    }
+}
+
 @Composable
 private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier = Modifier) {
     val forMeal = stringResource(R.string.home_for_meal, stringResource(meal.nameRes))
@@ -491,7 +514,6 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
         onClick = onInjected,
         icon = Icons.Rounded.TouchApp,
         modifier = modifier
-            .fillMaxWidth()
             .height(AzButtonDefaults.MainHeight)
             .semantics { stateDescription = forMeal },
     )
@@ -525,6 +547,7 @@ private fun PreviewHomeContent(state: HomeUiState) {
             onOpenSettings = {},
             onOpenControl = {},
             onOpenSites = {},
+            onOpenFingers = {},
         )
     }
 }
@@ -546,6 +569,12 @@ private fun HomeContentJustMarkedPreview() {
 @Composable
 private fun HomeContentAllDonePreview() {
     PreviewHomeContent(previewState().copy(mealsDoneToday = Meal.entries.toSet()))
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeContentReadOnlyPreview() {
+    PreviewHomeContent(previewState().copy(readOnly = true))
 }
 
 @PreviewLightDark
