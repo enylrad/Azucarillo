@@ -15,4 +15,10 @@
     <string name="meal_afternoon_snack">Berenar</string>
     <string name="meal_dinner">Sopar</string>
     <string name="site_description">%1$s, %2$s, punt %3$d</string>
+    <string name="finger_index">Dit índex</string>
+    <string name="finger_middle">Dit del mig</string>
+    <string name="finger_ring">Dit anular</string>
+    <string name="finger_little">Dit menut</string>
+    <string name="finger_thumb">Dit polze</string>
+    <string name="fingertip_description">%1$s, mà %2$s</string>
 </resources>

@@ -295,7 +295,8 @@ Rules:
 - **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
   order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
 - **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
-  screens all draw from it, so a point is always in the same place.
+  screens all draw from it, so a point is always in the same place. The fingertips' places live only
+  in `core:bodymap/HandGeometry`: palms facing the child, left hand on the left, thumbs outwards.
 - **Screens** follow route → stateless content: the public/route composable gets its ViewModel
   with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
   which is the one previews and tests use. Every content composable has previews (*Design →
@@ -354,7 +355,7 @@ here, ask the owner before inventing one.
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
   `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
   `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`, `AzDropButton`; and in `core:bodymap`,
-  `BodyMap` and `SiteTemplate`. Add
+  `BodyMap`, `SiteTemplate` and `HandsMap`. Add
   a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
