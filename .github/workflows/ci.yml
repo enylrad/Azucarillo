@@ -3,8 +3,9 @@
 name: CI
 
 on:
+  # No branch filter: a stacked pull request, based on another feature branch, is checked too. When that branch is
+  # merged GitHub moves it to `develop` without starting a run, so the one it already has is what lets it merge.
   pull_request:
-    branches: [develop, master]
     # `closed` (merged or not) only cancels the pull request's run still in progress; see `concurrency`.
     types: [opened, synchronize, reopened, closed]
   push:
