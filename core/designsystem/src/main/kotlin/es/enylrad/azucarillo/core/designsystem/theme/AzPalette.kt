@@ -18,7 +18,7 @@ internal object AzPalette {
     val Night50 = Color(0xFFEDE6FF)
     val Night100 = Color(0xFFD9D3FF)
     val Night200 = Color(0xFFC9C2EE)
-    val Night400 = Color(0xFF8A82B8)
+    val Night300 = Color(0xFFB3ABE0)
     val Night500 = Color(0xFF6E62B8)
     val Night700 = Color(0xFF3A2F72)
     val Night850 = Color(0xFF1C1446)

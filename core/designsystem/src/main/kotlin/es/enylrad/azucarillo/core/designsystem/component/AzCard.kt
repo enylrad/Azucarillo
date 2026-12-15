@@ -46,6 +46,7 @@ fun AzCard(
     val accent = AzucarilloTheme.accent
     val shape = AzucarilloTheme.shapes.card
     val interaction = remember { MutableInteractionSource() }
+    val glowAlpha = if (colors.isDark) GLOW_ALPHA_DARK else GLOW_ALPHA_LIGHT
     val edge = Brush.linearGradient(
         listOf(
             colors.glassBorder,
@@ -64,7 +65,7 @@ fun AzCard(
             .then(clickable)
             .glow(
                 shape = shape,
-                color = if (glow) accent.glow.copy(alpha = GLOW_ALPHA) else colors.cardShadow,
+                color = if (glow) accent.glow.copy(alpha = glowAlpha) else colors.cardShadow,
                 radius = if (glow) GlowRadius else ShadowRadius,
                 offsetY = if (glow) GlowOffset else ShadowOffset,
             )
@@ -97,7 +98,11 @@ private const val FADED_EDGE_ALPHA = 0.05f
 private val ShadowRadius = 18.dp
 private val ShadowOffset = 4.dp
 
-/** The halo of the one card that matters most on a screen. */
-private const val GLOW_ALPHA = 0.45f
+/**
+ * The halo of the one card that matters most on a screen. It also shows through the glass, so the dark theme
+ * keeps it low for the text on the card to stand out.
+ */
+private const val GLOW_ALPHA_LIGHT = 0.45f
+private const val GLOW_ALPHA_DARK = 0.25f
 private val GlowRadius = 32.dp
 private val GlowOffset = 6.dp

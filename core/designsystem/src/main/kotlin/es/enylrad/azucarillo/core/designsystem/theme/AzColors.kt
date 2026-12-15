@@ -62,7 +62,7 @@ internal val DarkColors = AzColors(
     glassBorder = AzPalette.White.copy(alpha = 0.20f),
     textPrimary = AzPalette.White,
     textSecondary = AzPalette.Night200,
-    textMuted = AzPalette.Night400,
+    textMuted = AzPalette.Night300,
     onAccent = AzPalette.White,
     scrim = AzPalette.Black.copy(alpha = 0.70f),
     body = AzPalette.Night700,
