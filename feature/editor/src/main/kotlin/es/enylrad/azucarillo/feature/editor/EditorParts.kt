@@ -51,7 +51,7 @@ internal fun DeleteButton(text: String, onClick: () -> Unit) {
             onClick = onClick,
             icon = Icons.Rounded.Delete,
             style = AzButtonStyle.Secondary,
-            modifier = Modifier.fillMaxWidth().padding(top = AzSpacing.small),
+            modifier = Modifier.fillMaxWidth().padding(top = AzSpacing.xLarge),
         )
     }
 }
