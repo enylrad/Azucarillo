@@ -72,4 +72,9 @@ internal object AzPalette {
     val Red400 = Color(0xFFFF6B86)
     val Red500 = Color(0xFFFF3D63)
     val Red600 = Color(0xFFD8264B)
+
+    // Blood: the fingers' blood sugar checks. Deeper and warmer than Red.
+    val Blood400 = Color(0xFFFF4B3E)
+    val Blood500 = Color(0xFFD92B2B)
+    val Blood600 = Color(0xFFB3121D)
 }

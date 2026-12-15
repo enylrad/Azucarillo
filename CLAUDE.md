@@ -295,7 +295,8 @@ Rules:
 - **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
   order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
 - **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
-  screens all draw from it, so a point is always in the same place.
+  screens all draw from it, so a point is always in the same place. The fingertips' places live only
+  in `core:bodymap/HandGeometry`: palms facing the child, left hand on the left, thumbs outwards.
 - **Screens** follow route → stateless content: the public/route composable gets its ViewModel
   with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
   which is the one previews and tests use. Every content composable has previews (*Design →
@@ -332,10 +333,10 @@ here, ask the owner before inventing one.
 - **Style: candy + glow.** A softly animated gradient background (violet night in dark, peach and
   pink in light); content on rounded cards; primary actions glow in the accent color; heavy,
   big type.
-- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; violet
-  as the brand color, gold for achievements, red for destructive actions. A screen sets the
-  app-wide accent with `AppAccent`; `ProvideAccent` overrides it locally, as the danger dialog
-  does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
+- **One accent per zone:** pink for the tummy, sky blue for the arms, green for the legs; blood
+  red for the blood sugar checks; violet as the brand color, gold for achievements, red for
+  destructive actions. A screen sets the app-wide accent with `AppAccent`; `ProvideAccent` overrides
+  it locally, as the danger dialog does. Colors come from `AzucarilloTheme.colors` and `accentColors(...)`, never literals in
   features. Every raw color is named once in `AzPalette` (internal to `core:designsystem`); the
   roles in `AzColors` and the accents pick from it, so a new color goes there first.
 - **Spacing, borders and press feedback are tokens too.** Gaps and padding come from `AzSpacing`
@@ -353,8 +354,8 @@ here, ask the owner before inventing one.
 - **Building blocks** (`core:designsystem/component`): `AzScreen`, `AzTopBar`, `AzCard`,
   `AzButton`, `AzIconButton`, `AzSwitch`, `AzSwitchRow`, `AzSegmented`, `AzDialog`,
   `AzToastHost`, `AzTimeStepper`, `AzListRow`, `AzTextField`, `AzProgressBar`, `AzSpinner`,
-  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`; and in `core:bodymap`, `BodyMap` and `SiteTemplate`. Add
-  a new component there rather than styling one-offs inside a feature.
+  `AzText`, `AzIcon`, `SectionHeader`, `Mascot`, `Confetti`, `AzDropButton`; and in `core:bodymap`,
+  `BodyMap`, `SiteTemplate` and `HandsMap`. Add a new component there rather than styling one-offs inside a feature.
 - **One background.** `MainActivity` draws a single `AzBackground` behind the navigation and
   screens (`AzScreen`) are transparent, so transitions never show a seam or the window.
 - **Glows** use `Modifier.glow` (a blurred drop shadow), never `Modifier.shadow`.

@@ -7,6 +7,8 @@ import es.enylrad.azucarillo.core.designsystem.theme.AzAccent
 import es.enylrad.azucarillo.core.designsystem.theme.AzColors
 import es.enylrad.azucarillo.core.designsystem.theme.AzucarilloTheme
 import es.enylrad.azucarillo.core.designsystem.theme.accentColors
+import es.enylrad.azucarillo.core.rotation.model.FingerRound
+import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Recency
 import es.enylrad.azucarillo.core.rotation.model.Rotation
 import es.enylrad.azucarillo.core.rotation.model.Site
@@ -20,7 +22,7 @@ val Zone.accent: AzAccent
         Zone.LEGS -> AzAccent.Legs
     }
 
-/** How one point is drawn on a template or on the body. */
+/** How one point is drawn on a template, on the body or on a fingertip. */
 @Immutable
 data class SiteMark(
     val fill: Color,
@@ -46,6 +48,21 @@ fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
             off = site in disabled,
             next = site == next,
             done = Rotation.isDoneThisRound(site, next),
+        )
+    }
+}
+
+/** [rotationMarks] for the fingertips: the same looks, in the fingers' color. */
+@Composable
+fun fingerRotationMarks(next: Fingertip?, disabled: Set<Fingertip>): (Fingertip) -> SiteMark {
+    val colors = AzucarilloTheme.colors
+    val color = accentColors(AzAccent.Fingers, colors.isDark).main
+    return { fingertip ->
+        colors.rotationMark(
+            color = color,
+            off = fingertip in disabled,
+            next = fingertip == next,
+            done = next != null && FingerRound.isDone(fingertip, next),
         )
     }
 }

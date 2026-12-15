@@ -10,6 +10,8 @@ import androidx.compose.material.icons.rounded.LunchDining
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import es.enylrad.azucarillo.core.rotation.model.Finger
+import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Site
@@ -46,6 +48,16 @@ val Side.loudNameRes: Int
     }
 
 @get:StringRes
+val Finger.nameRes: Int
+    get() = when (this) {
+        Finger.INDEX -> R.string.finger_index
+        Finger.MIDDLE -> R.string.finger_middle
+        Finger.RING -> R.string.finger_ring
+        Finger.LITTLE -> R.string.finger_little
+        Finger.THUMB -> R.string.finger_thumb
+    }
+
+@get:StringRes
 val Meal.nameRes: Int
     get() = when (this) {
         Meal.BREAKFAST -> R.string.meal_breakfast
@@ -71,4 +83,12 @@ fun Site.describe(): String = stringResource(
     stringResource(zone.nameRes),
     stringResource(side.nameRes).lowercase(),
     number,
+)
+
+/** "Index finger, left hand", for screen readers and history rows. */
+@Composable
+fun Fingertip.describe(): String = stringResource(
+    R.string.fingertip_description,
+    stringResource(finger.nameRes),
+    stringResource(side.nameRes).lowercase(),
 )
