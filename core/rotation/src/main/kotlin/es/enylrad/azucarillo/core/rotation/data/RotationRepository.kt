@@ -32,11 +32,15 @@ import kotlin.time.Duration.Companion.seconds
  * The single entry point to the rotation: where each zone goes next, marking and undoing
  * injections, the sites turned off, the meal plan and the history. Each zone moves on its own, and
  * only when an injection is marked in it.
+ *
+ * The blood sugar checks have their own [FingerRepository]; only [snapshot], [restore] and [changes]
+ * cover both, so a backup or a parent's phone never holds one without the other.
  */
 @Singleton
 class RotationRepository @Inject internal constructor(
     private val store: RotationStore,
     private val dao: InjectionDao,
+    private val fingers: FingerRepository,
     private val clock: Clock,
 ) {
     // Marking and undoing read the cursor and then write it: never let two interleave.
@@ -121,23 +125,26 @@ class RotationRepository @Inject internal constructor(
         applyCursors(cursorsAfterChange(history, HistoryChange(before, null)))
     }
 
-    /** Everything the rotation keeps, for a backup. */
+    /** Everything recorded, the blood sugar checks too, for a backup. */
     suspend fun snapshot(): RotationSnapshot = mutex.withLock {
         RotationSnapshot(
             injections = dao.all().mapNotNull { it.toModel() },
             state = store.current(),
             mealPlan = store.mealPlan.first(),
+            fingers = fingers.snapshot(),
         )
     }
 
-    /** Replaces the whole history, rotation and meal plan with [snapshot]'s. */
+    /** Replaces everything with [snapshot]'s; the blood sugar checks only if it says anything about them. */
     suspend fun restore(snapshot: RotationSnapshot) = mutex.withLock {
         dao.replaceAll(snapshot.injections.map { InjectionEntity.from(it.at, it.meal, it.site) })
         store.replace(snapshot.state, snapshot.mealPlan)
+        snapshot.fingers?.let { fingers.restore(it) }
     }
 
-    /** Emits after any change to the history, the rotation or the meal plan. */
-    val changes: Flow<Unit> = combine(dao.count(), store.state, store.mealPlan) { _, _, _ -> }
+    /** Emits after any change to what [snapshot] holds. */
+    val changes: Flow<Unit> =
+        combine(dao.count(), store.state, store.mealPlan, fingers.changes) { _, _, _, _ -> }
 
     private suspend fun applyCursors(cursors: Map<Zone, Int>) {
         cursors.forEach { (zone, cursor) -> store.setCursor(zone, cursor) }

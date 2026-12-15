@@ -221,6 +221,14 @@ private fun RestoreDialog(backup: Backup, onConfirm: () -> Unit, onDismiss: () -
                 pluralStringResource(R.plurals.backup_restore_text, count, made, count),
                 color = AzucarilloTheme.colors.textSecondary,
             )
+            AzText(
+                if (backup.fingers == null) {
+                    stringResource(R.string.backup_restore_checks_kept)
+                } else {
+                    stringResource(R.string.backup_restore_checks, backup.measurements.size)
+                },
+                color = AzucarilloTheme.colors.textSecondary,
+            )
         }
     }
 }
@@ -282,6 +290,17 @@ private fun BackupSettingsContentImportFailedPreview() {
 private fun RestoreDialogPreview() {
     val now = LocalDateTime.now()
     val backup = Backup.of(PreviewRotation.snapshot, ThemeMode.System, PREVIEW_APP_VERSION, now)
+    AzPreviewScreen {
+        RestoreDialog(backup, onConfirm = {}, onDismiss = {})
+    }
+}
+
+/** A backup made before the app recorded blood sugar checks. */
+@PreviewLightDark
+@Composable
+private fun RestoreDialogWithoutChecksPreview() {
+    val snapshot = PreviewRotation.snapshot.copy(fingers = null)
+    val backup = Backup.of(snapshot, ThemeMode.System, PREVIEW_APP_VERSION, LocalDateTime.now())
     AzPreviewScreen {
         RestoreDialog(backup, onConfirm = {}, onDismiss = {})
     }

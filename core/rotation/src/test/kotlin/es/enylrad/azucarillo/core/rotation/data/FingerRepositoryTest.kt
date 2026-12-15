@@ -10,10 +10,7 @@ import es.enylrad.azucarillo.core.rotation.model.Finger
 import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Side
 import es.enylrad.azucarillo.core.rotation.model.Zone
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import java.io.File
@@ -129,35 +126,4 @@ class FingerRepositoryTest {
         }
         assertEquals(FingerState(cursor = 2, disabled = setOf(indexLeft)), repository(dataStore).state.first())
     }
-}
-
-/** The table in memory, with the same order and id rules as the real one. */
-private class FakeMeasurementDao : MeasurementDao {
-    private val rows = MutableStateFlow(emptyList<MeasurementEntity>())
-    private var lastId = 0L
-
-    override suspend fun insert(entity: MeasurementEntity): Long {
-        rows.value += entity.copy(id = ++lastId)
-        return lastId
-    }
-
-    override suspend fun update(entity: MeasurementEntity) {
-        rows.value = rows.value.map { if (it.id == entity.id) entity else it }
-    }
-
-    override suspend fun delete(id: Long) {
-        rows.value = rows.value.filter { it.id != id }
-    }
-
-    override suspend fun byId(id: Long): MeasurementEntity? = rows.value.firstOrNull { it.id == id }
-
-    override suspend fun all(): List<MeasurementEntity> = rows.value.sortedByDescending { it.at }
-
-    override fun since(fromDay: Long): Flow<List<MeasurementEntity>> =
-        rows.map { list -> list.filter { it.day >= fromDay }.sortedByDescending { it.at } }
-
-    override fun between(fromDay: Long, toDay: Long): Flow<List<MeasurementEntity>> =
-        since(fromDay).map { list -> list.filter { it.day < toDay } }
-
-    override fun firstDay(): Flow<Long?> = rows.map { list -> list.minOfOrNull { it.day } }
 }

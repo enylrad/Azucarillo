@@ -49,7 +49,7 @@ object PreviewRotation {
         disabled = disabled,
     )
 
-    val snapshot: RotationSnapshot = RotationSnapshot(injections, state, mealPlan)
+    val snapshot: RotationSnapshot get() = RotationSnapshot(injections, state, mealPlan, PreviewFingers.snapshot)
 
     private const val DAYS_OF_HISTORY = 7
     private const val MEALS_DONE_TODAY = 2

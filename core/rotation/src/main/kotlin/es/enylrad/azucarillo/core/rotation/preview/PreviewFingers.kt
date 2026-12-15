@@ -1,5 +1,6 @@
 package es.enylrad.azucarillo.core.rotation.preview
 
+import es.enylrad.azucarillo.core.rotation.data.FingerSnapshot
 import es.enylrad.azucarillo.core.rotation.data.FingerState
 import es.enylrad.azucarillo.core.rotation.model.Finger
 import es.enylrad.azucarillo.core.rotation.model.FingerRound
@@ -35,6 +36,9 @@ object PreviewFingers {
         cursor = FingerRound.cursorAfter(measurements.last().fingertip),
         disabled = disabled,
     )
+
+    /** Computed on use: [PreviewRotation.snapshot] reads it, and this object reads [PreviewRotation] as it starts. */
+    val snapshot: FingerSnapshot get() = FingerSnapshot(measurements, state)
 
     private val times: List<LocalTime> get() = listOf(LocalTime.of(7, 50), LocalTime.of(13, 45), LocalTime.of(20, 40))
     private const val DAYS_OF_HISTORY = 3

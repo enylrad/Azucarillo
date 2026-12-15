@@ -3,11 +3,16 @@ package es.enylrad.azucarillo.core.backup.model
 import es.enylrad.azucarillo.core.common.time.toStoredDateTime
 import es.enylrad.azucarillo.core.common.time.toStoredText
 import es.enylrad.azucarillo.core.preferences.model.ThemeMode
+import es.enylrad.azucarillo.core.rotation.data.FingerSnapshot
+import es.enylrad.azucarillo.core.rotation.data.FingerState
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
+import es.enylrad.azucarillo.core.rotation.model.FingerRound
+import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Injection
 import es.enylrad.azucarillo.core.rotation.model.Meal
 import es.enylrad.azucarillo.core.rotation.model.MealPlan
+import es.enylrad.azucarillo.core.rotation.model.Measurement
 import es.enylrad.azucarillo.core.rotation.model.Rotation
 import es.enylrad.azucarillo.core.rotation.model.Site
 import es.enylrad.azucarillo.core.rotation.model.Zone
@@ -23,8 +28,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * A copy of everything the family set up and recorded: the history, the rotation, the meal plan and
- * the theme. Values are stored by name, like the app's own stores, so a backup keeps loading when
+ * A copy of everything the family set up and recorded: the history, the rotation, the meal plan, the
+ * blood sugar checks and the theme. Values are stored by name, like the app's own stores, so a backup keeps loading when
  * enums are reordered.
  *
  * The file format is versioned by [format]; a later version must keep reading format 1.
@@ -38,6 +43,9 @@ data class Backup(
     val injections: List<BackupInjection>,
     val rotation: BackupRotation,
     val theme: String? = null,
+    val measurements: List<BackupMeasurement> = emptyList(),
+    /** Null in a backup made before the app recorded blood sugar checks: it says nothing about them. */
+    val fingers: BackupFingers? = null,
 ) {
     val exportedAtTime: LocalDateTime? get() = exportedAt.toStoredDateTime()
 
@@ -60,6 +68,15 @@ data class Backup(
             reminders = Meal.entries.associateWith { rotation.mealReminders[it.name] ?: MealPlan.DEFAULT_REMINDER },
             remindersOn = rotation.remindersOn,
         ),
+        fingers = fingers?.let { stored ->
+            FingerSnapshot(
+                measurements = measurements.mapNotNull { it.toModel() },
+                state = FingerState(
+                    cursor = FingerRound.normalize(stored.cursor),
+                    disabled = stored.disabled.mapNotNull(Fingertip::fromKey).toSet(),
+                ),
+            )
+        },
     )
 
     fun themeMode(): ThemeMode = ThemeMode.fromStored(theme)
@@ -78,6 +95,10 @@ data class Backup(
                 remindersOn = snapshot.mealPlan.remindersOn,
             ),
             theme = theme.name,
+            measurements = snapshot.fingers?.measurements.orEmpty().sortedBy { it.at }.map(BackupMeasurement::of),
+            fingers = snapshot.fingers?.state?.let { state ->
+                BackupFingers(cursor = state.cursor, disabled = state.disabled.map { it.key }.sorted())
+            },
         )
     }
 }
@@ -117,6 +138,35 @@ data class BackupRotation(
     val mealTimes: Map<String, String> = emptyMap(),
     val mealReminders: Map<String, Boolean> = emptyMap(),
     val remindersOn: Boolean = MealPlan.DEFAULT_REMINDERS_ON,
+)
+
+@Serializable
+data class BackupMeasurement(
+    /** Local date and time, ISO-8601. */
+    val at: String,
+    /** [Fingertip.key], such as `INDEX_LEFT`. */
+    val fingertip: String,
+) {
+    fun toModel(): Measurement? {
+        val at = at.toStoredDateTime() ?: return null
+        val fingertip = Fingertip.fromKey(fingertip) ?: return null
+        return Measurement(id = 0, at = at, fingertip = fingertip)
+    }
+
+    companion object {
+        fun of(measurement: Measurement) = BackupMeasurement(
+            at = measurement.at.toStoredText(),
+            fingertip = measurement.fingertip.key,
+        )
+    }
+}
+
+@Serializable
+data class BackupFingers(
+    /** The position in the fingers' rotation order. */
+    val cursor: Int = 0,
+    /** [Fingertip.key]s of the fingers turned off. */
+    val disabled: List<String> = emptyList(),
 )
 
 /** Why a file couldn't be read as a backup. */

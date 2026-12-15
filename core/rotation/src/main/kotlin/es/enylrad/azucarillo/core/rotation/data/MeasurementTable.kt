@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import es.enylrad.azucarillo.core.common.time.toStoredDateTime
 import es.enylrad.azucarillo.core.common.time.toStoredText
@@ -54,6 +55,23 @@ internal interface MeasurementDao {
 
     @Query("DELETE FROM measurements WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Insert
+    suspend fun insertAll(entities: List<MeasurementEntity>)
+
+    @Query("DELETE FROM measurements")
+    suspend fun deleteAll()
+
+    /** Swaps the whole history at once, for restoring a backup: never half old, half new. */
+    @Transaction
+    suspend fun replaceAll(entities: List<MeasurementEntity>) {
+        deleteAll()
+        insertAll(entities)
+    }
+
+    /** Emits whenever the table changes (Room re-runs it on every write), for the auto-backup. */
+    @Query("SELECT COUNT(*) FROM measurements")
+    fun count(): Flow<Int>
 
     @Query("SELECT * FROM measurements WHERE id = :id")
     suspend fun byId(id: Long): MeasurementEntity?

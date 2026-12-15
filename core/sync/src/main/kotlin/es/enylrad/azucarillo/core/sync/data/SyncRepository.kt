@@ -16,6 +16,7 @@ import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import es.enylrad.azucarillo.core.preferences.data.UserPreferences
 import es.enylrad.azucarillo.core.preferences.model.AppRole
+import es.enylrad.azucarillo.core.rotation.data.FingerSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationRepository
 import es.enylrad.azucarillo.core.rotation.data.RotationSnapshot
 import es.enylrad.azucarillo.core.rotation.data.RotationState
@@ -513,6 +514,11 @@ class SyncRepository @Inject internal constructor(
         const val RETRY_BACKOFF = 2
 
         /** What a parent's phone holds when it follows no family: nothing of the child's. */
-        val NO_DATA = RotationSnapshot(injections = emptyList(), state = RotationState(), mealPlan = MealPlan())
+        val NO_DATA = RotationSnapshot(
+            injections = emptyList(),
+            state = RotationState(),
+            mealPlan = MealPlan(),
+            fingers = FingerSnapshot(),
+        )
     }
 }

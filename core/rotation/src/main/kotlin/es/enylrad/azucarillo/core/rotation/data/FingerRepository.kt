@@ -5,6 +5,7 @@ import es.enylrad.azucarillo.core.rotation.model.Fingertip
 import es.enylrad.azucarillo.core.rotation.model.Measurement
 import es.enylrad.azucarillo.core.rotation.model.MeasurementReceipt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -86,6 +87,20 @@ class FingerRepository @Inject internal constructor(
 
     /** Makes [fingertip] the next one, for when a check was done somewhere else. */
     suspend fun setNext(fingertip: Fingertip) = mutex.withLock { store.setCursor(FingerRound.indexOf(fingertip)) }
+
+    /** Everything the checks keep, for [RotationRepository.snapshot]. */
+    internal suspend fun snapshot(): FingerSnapshot = mutex.withLock {
+        FingerSnapshot(dao.all().toModels(), store.current())
+    }
+
+    /** Replaces the whole history and rotation with [snapshot]'s, for [RotationRepository.restore]. */
+    internal suspend fun restore(snapshot: FingerSnapshot) = mutex.withLock {
+        dao.replaceAll(snapshot.measurements.map { MeasurementEntity.from(it.at, it.fingertip) })
+        store.replace(snapshot.state)
+    }
+
+    /** Emits after any change to the history or the rotation. */
+    internal val changes: Flow<Unit> = combine(dao.count(), store.state) { _, _ -> }
 
     /** Runs [change] on the check [id], if it still exists, and moves the cursor if the latest check changed. */
     private suspend fun correct(id: Long, change: suspend (Measurement) -> Unit) = mutex.withLock {
