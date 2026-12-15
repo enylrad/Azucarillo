@@ -339,7 +339,8 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
 
 /**
  * The star of the screen: where the next injection goes, on the body and on the template. The card
- * slides when the zone changes; within a zone it stays put and only what changes is animated.
+ * slides towards the zone picked, as the tiles above are laid out; within a zone it stays put and
+ * only what changes is animated.
  */
 @Composable
 private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modifier: Modifier = Modifier) {
@@ -350,8 +351,10 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
             targetState = state.zone to state.nextSite,
             transitionSpec = {
                 val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = AzMotion.bouncy())
-                (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
-                    .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
+                val toTheRight = targetState.first >= initialState.first
+                val share = if (toTheRight) NEXT_SITE_SLIDE_SHARE else -NEXT_SITE_SLIDE_SHARE
+                (slideInHorizontally { (it * share).toInt() } + fadeIn() + popIn)
+                    .togetherWith(slideOutHorizontally { -(it * share).toInt() } + fadeOut())
             },
             contentKey = { (zone, site) -> zone to (site == null) },
             label = "nextSite",
