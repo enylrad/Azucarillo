@@ -40,21 +40,13 @@ data class SiteMark(
 @Composable
 fun rotationMarks(next: Site?, disabled: Set<Site>): (Site) -> SiteMark {
     val colors = AzucarilloTheme.colors
-    val dark = colors.isDark
     return { site ->
-        when {
-            site in disabled -> colors.offMark()
-
-            site == next -> colors.chosenMark(site.zoneColor(dark))
-
-            Rotation.isDoneThisRound(site, next) -> SiteMark(
-                site.zoneColor(dark).copy(alpha = DONE_ALPHA),
-                colors.textPrimary,
-                check = true,
-            )
-
-            else -> colors.plainMark()
-        }
+        colors.rotationMark(
+            color = site.zoneColor(colors.isDark),
+            off = site in disabled,
+            next = site == next,
+            done = Rotation.isDoneThisRound(site, next),
+        )
     }
 }
 
@@ -89,6 +81,14 @@ fun recencyColor(recency: Recency): Color {
         Recency.OLDER -> accentColors(AzAccent.Legs, dark).main
         Recency.NEVER -> colors.glassStrong
     }
+}
+
+/** A point of a rotation view, in its own [color]: turned [off], the [next] one, [done] this round or still to come. */
+private fun AzColors.rotationMark(color: Color, off: Boolean, next: Boolean, done: Boolean): SiteMark = when {
+    off -> offMark()
+    next -> chosenMark(color)
+    done -> SiteMark(color.copy(alpha = DONE_ALPHA), textPrimary, check = true)
+    else -> plainMark()
 }
 
 /** A turned-off site: crossed out on plain glass. */

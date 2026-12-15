@@ -67,7 +67,7 @@ fun BodyMap(
         modifier = modifier
             .aspectRatio(BODY_BOUNDS.width / BODY_BOUNDS.height)
             .contentDescription(contentDescription)
-            .siteTaps(Site.ALL, BODY_BOUNDS, TAP_REACH, ::bodyPosition, onSiteClick),
+            .pointTaps(Site.ALL, BODY_BOUNDS, TAP_REACH, ::bodyPosition, onSiteClick),
     ) {
         val mapper = Mapper(BODY_BOUNDS, size)
         drawSilhouette(mapper, colors.body, colors.bodyOutline)

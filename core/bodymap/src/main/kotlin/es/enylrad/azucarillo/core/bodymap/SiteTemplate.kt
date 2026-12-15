@@ -23,10 +23,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import es.enylrad.azucarillo.core.designsystem.component.AzText
@@ -69,7 +66,7 @@ fun SiteTemplate(
     Canvas(
         modifier = modifier
             .contentDescription(contentDescription)
-            .siteTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
+            .pointTaps(sites, bounds, TAP_REACH, TemplateGeometry::position, onSiteClick),
     ) {
         val mapper = Mapper(bounds, size)
         val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
@@ -84,8 +81,11 @@ fun SiteTemplate(
             val navel = mapper.toPx(TemplateGeometry.navel)
             drawCircle(colors.bodyOutline, radius = mapper.scale * NAVEL_RADIUS, center = navel)
         }
+        val radius = mapper.scale * TemplateGeometry.SITE_RADIUS
         sites.forEach { site ->
-            drawSite(site, mark(site), mapper, measurer, pulse, accent.glow, colors.siteRim)
+            val center = mapper.toPx(TemplateGeometry.position(site))
+            val number = MarkLabel(site.number.toString(), measurer)
+            drawMark(mark(site), center, radius, pulse, accent.glow, colors.siteRim, number)
         }
     }
 }
@@ -184,54 +184,6 @@ private fun DrawScope.drawNavelBridge(mapper: Mapper, color: Color) {
     )
 }
 
-private fun DrawScope.drawSite(
-    site: Site,
-    mark: SiteMark,
-    mapper: Mapper,
-    measurer: TextMeasurer,
-    pulse: Float,
-    glow: Color,
-    rimColor: Color,
-) {
-    val center = mapper.toPx(TemplateGeometry.position(site))
-    val radius = mapper.scale * TemplateGeometry.SITE_RADIUS * if (mark.pulse) NEXT_SCALE else 1f
-    if (mark.pulse) {
-        // Two rings spreading out, so the next point is impossible to miss.
-        listOf(pulse, (pulse + SECOND_RING_LAG) % 1f).forEach { spread ->
-            drawPulseRing(NextRing, glow, radius, center, spread)
-        }
-        drawCircle(glow.copy(alpha = NEXT_HALO_ALPHA), radius = radius * NEXT_HALO, center = center)
-    }
-    val rim = Stroke(width = radius * RIM_WIDTH)
-    drawOutlinedCircle(mark.fill, rimColor, radius, center, rim)
-    if (mark.check) {
-        val path = Path().apply {
-            moveTo(center.x - radius * 0.42f, center.y + radius * 0.02f)
-            lineTo(center.x - radius * 0.1f, center.y + radius * 0.34f)
-            lineTo(center.x + radius * 0.45f, center.y - radius * 0.32f)
-        }
-        drawPath(path, mark.content, style = Stroke(width = radius * 0.2f, cap = StrokeCap.Round))
-    } else {
-        val numberStyle = TextStyle(
-            color = mark.content,
-            fontSize = (radius * 1.05f).toSp(),
-            fontWeight = FontWeight.Black,
-        )
-        val layout = measurer.measure(site.number.toString(), numberStyle)
-        drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
-    }
-    if (mark.crossed) {
-        val arm = radius * 0.62f
-        drawLine(
-            color = mark.content,
-            start = Offset(center.x - arm, center.y - arm),
-            end = Offset(center.x + arm, center.y + arm),
-            strokeWidth = radius * 0.14f,
-            cap = StrokeCap.Round,
-        )
-    }
-}
-
 @PreviewLightDark
 @Composable
 private fun SiteTemplateRotationPreview() {
@@ -268,15 +220,3 @@ private const val NAVEL_RADIUS = 0.22f
 
 /** How far from a point, in template units, a tap still counts as touching it: half a radius past its edge. */
 private const val TAP_REACH = TemplateGeometry.SITE_RADIUS * 1.5f
-
-/** The next point is drawn a bit bigger, inside a soft glow of this size and opacity. */
-private const val NEXT_SCALE = 1.12f
-private const val NEXT_HALO = 1.18f
-private const val NEXT_HALO_ALPHA = 0.45f
-
-/** Two rings half a beat apart, so one is always on its way out. */
-private val NextRing = PulseRing(startAlpha = 0.6f, growth = 0.9f, width = 0.18f)
-private const val SECOND_RING_LAG = 0.5f
-
-/** The faint light rim around every point, as a fraction of its radius. */
-private const val RIM_WIDTH = 0.08f
