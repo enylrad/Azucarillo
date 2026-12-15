@@ -363,7 +363,8 @@ here, ask the owner before inventing one.
   `<Composable>Preview` or `<Composable><State>Preview`, and wrap their content in
   `AzPreviewScreen` (a screen: the theme and the background, since screens are transparent) or
   `AzPreviewColumn` (components, stacked). They show made-up data, never the
-  child's: `PreviewRotation` in `core:rotation` for injections, rotation and meal plan, and the
+  child's: `PreviewRotation` in `core:rotation` for injections, rotation and meal plan,
+  `PreviewFingers` beside it for the blood sugar checks, and the
   file's own private values for a feature's state.
 
 ## Code and text

@@ -10,6 +10,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import es.enylrad.azucarillo.core.rotation.data.FingerStore
 import es.enylrad.azucarillo.core.rotation.data.InjectionDao
 import es.enylrad.azucarillo.core.rotation.data.InjectionDatabase
 import es.enylrad.azucarillo.core.rotation.data.MeasurementDao
@@ -29,6 +30,10 @@ internal object RotationModule {
     @Singleton
     fun provideRotationStore(@ApplicationContext context: Context): RotationStore =
         RotationStore(context.rotationDataStore)
+
+    @Provides
+    @Singleton
+    fun provideFingerStore(@ApplicationContext context: Context): FingerStore = FingerStore(context.rotationDataStore)
 
     @Provides
     @Singleton
