@@ -277,8 +277,8 @@ feature/pairing      Sharing with the parents: the first-run choice (child's pho
                      the child's QR and "My parents" block in Settings, a parent's scanner.
 feature/history      Control: a map tab (body and templates colored by recency) and a history
                      tab by month.
-feature/editor       Injection editor: the dialog to fix or delete a recorded injection, embedded
-                     by home and control.
+feature/editor       The dialogs to fix or delete a recorded injection (embedded by home and control) or
+                     a blood sugar check.
 feature/settings     Settings: points, reminders, theme, language, version, backup, the updater
                      block.
 feature/update       Updater UI: the update dialog and the Settings block.
