@@ -13,7 +13,9 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
+import es.enylrad.azucarillo.feature.fingers.fingerSetupScreen
 import es.enylrad.azucarillo.feature.fingers.fingersScreen
+import es.enylrad.azucarillo.feature.fingers.navigateToFingerSetup
 import es.enylrad.azucarillo.feature.fingers.navigateToFingers
 import es.enylrad.azucarillo.feature.history.controlScreen
 import es.enylrad.azucarillo.feature.history.navigateToControl
@@ -48,7 +50,11 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
             onOpenFingers = navController::navigateToFingers,
         )
         controlScreen(onBack = { navController.popBackStack() })
-        fingersScreen(onBack = { navController.popBackStack() })
+        fingersScreen(
+            onBack = { navController.popBackStack() },
+            onOpenSetup = navController::navigateToFingerSetup,
+        )
+        fingerSetupScreen(onBack = { navController.popBackStack() })
         sitesScreen(onBack = { navController.popBackStack() })
         settingsScreen(
             onBack = { navController.popBackStack() },

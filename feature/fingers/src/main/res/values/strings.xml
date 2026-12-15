@@ -10,4 +10,20 @@
     <string name="fingers_undo">Undo</string>
     <string name="fingers_none">Every finger is turned off. Turn one on to keep going.</string>
     <string name="fingers_none_parent">Every finger is turned off on their phone.</string>
+    <string name="fingers_choose">Choose fingers</string>
+    <string name="finger_setup_title">Fingers to prick</string>
+    <string name="finger_setup_mode_toggle">On / off</string>
+    <string name="finger_setup_mode_next">Choose next</string>
+    <string name="finger_setup_toggle_hint">Tap a finger to turn it off or on; the ones that are off are skipped. Decide with your diabetes team which ones to use.</string>
+    <string name="finger_setup_next_hint">Tap a finger to make it the next one, for when you pricked a different one.</string>
+    <string name="finger_setup_enable_all">All on</string>
+    <string name="finger_setup_reset">Start over</string>
+    <string name="finger_setup_reset_title">Start over?</string>
+    <string name="finger_setup_reset_text">The fingers will start again from the left index finger. The history is kept.</string>
+    <string name="finger_setup_reset_confirm">Start over</string>
+    <string name="finger_setup_cancel">Cancel</string>
+    <plurals name="finger_setup_enabled_count">
+        <item quantity="one">%1$d of %2$d fingers on</item>
+        <item quantity="other">%1$d of %2$d fingers on</item>
+    </plurals>
 </resources>
