@@ -61,6 +61,7 @@ import es.enylrad.azucarillo.core.bodymap.loudNameRes
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.bodymap.rotationMarks
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
+import es.enylrad.azucarillo.core.designsystem.component.AzButtonDefaults
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzIcon
@@ -71,7 +72,7 @@ import es.enylrad.azucarillo.core.designsystem.component.Confetti
 import es.enylrad.azucarillo.core.designsystem.component.Mascot
 import es.enylrad.azucarillo.core.designsystem.component.MascotMood
 import es.enylrad.azucarillo.core.designsystem.motion.AzMotion
-import es.enylrad.azucarillo.core.designsystem.motion.azCrossfade
+import es.enylrad.azucarillo.core.designsystem.motion.AzSwap
 import es.enylrad.azucarillo.core.designsystem.motion.azEntrance
 import es.enylrad.azucarillo.core.designsystem.motion.glow
 import es.enylrad.azucarillo.core.designsystem.motion.pressScale
@@ -409,7 +410,7 @@ private fun NumberBadge(number: Int, accent: AccentColors) {
             .clip(CircleShape)
             .background(Brush.linearGradient(listOf(accent.main, accent.glow))),
     ) {
-        Swap(number) { shown ->
+        AzSwap(number) { shown ->
             AzText(
                 shown.toString(),
                 style = AzucarilloTheme.typography.display,
@@ -417,17 +418,6 @@ private fun NumberBadge(number: Int, accent: AccentColors) {
             )
         }
     }
-}
-
-/** Cross-fades [content] in its place when [value] changes. */
-@Composable
-private fun <T> Swap(value: T, content: @Composable (T) -> Unit) {
-    AnimatedContent(
-        targetState = value,
-        transitionSpec = { azCrossfade() },
-        contentAlignment = Alignment.Center,
-        label = "swap",
-    ) { shown -> content(shown) }
 }
 
 /** Zone, side and point, one line each, shrinking only if needed: a word like IZQUIERDA must never break. */
@@ -438,7 +428,7 @@ private fun SiteName(site: Site, accent: AccentColors, modifier: Modifier = Modi
         val fit = TextAutoSize.StepBased(minFontSize = HeadlineMinSize, maxFontSize = headline.fontSize)
         AzText(stringResource(site.zone.nameRes), style = headline, maxLines = 1, autoSize = fit)
         // As wide as the column, so a longer or shorter word fades in place without sliding sideways.
-        Swap(site.side) { side ->
+        AzSwap(site.side) { side ->
             AzText(
                 stringResource(side.loudNameRes),
                 modifier = Modifier.fillMaxWidth(),
@@ -448,7 +438,7 @@ private fun SiteName(site: Site, accent: AccentColors, modifier: Modifier = Modi
                 autoSize = fit,
             )
         }
-        Swap(site.number) { number ->
+        AzSwap(site.number) { number ->
             AzText(
                 stringResource(R.string.home_point, number),
                 modifier = Modifier.fillMaxWidth(),
@@ -502,7 +492,7 @@ private fun InjectButton(meal: Meal, onInjected: () -> Unit, modifier: Modifier 
         icon = Icons.Rounded.TouchApp,
         modifier = modifier
             .fillMaxWidth()
-            .height(InjectedButtonHeight)
+            .height(AzButtonDefaults.MainHeight)
             .semantics { stateDescription = forMeal },
     )
 }
@@ -586,6 +576,3 @@ private val PointMinSize = 12.sp
 private val BodyPreviewWidth = 58.dp
 private val TemplateHeight = 190.dp
 private val EmptyMascotSize = 72.dp
-
-/** The main action: taller than a normal button, easy to hit. */
-private val InjectedButtonHeight = 60.dp

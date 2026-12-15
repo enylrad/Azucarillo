@@ -34,7 +34,7 @@ import es.enylrad.azucarillo.core.designsystem.theme.ProvideAccent
 
 object AzDropButtonDefaults {
     /** As tall as a screen's main button, to sit beside it. */
-    val Size = 60.dp
+    val Size = AzButtonDefaults.MainHeight
 }
 
 /**
