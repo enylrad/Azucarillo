@@ -339,17 +339,22 @@ private fun ZonePicker(selected: Zone, readOnly: Boolean, onSelect: (Zone) -> Un
 
 /**
  * The star of the screen: where the next injection goes, on the body and on the template. The card
- * slides when the zone changes; within a zone it stays put and only what changes is animated.
+ * slides towards the zone picked, as the tiles above are laid out; within a zone it stays put and
+ * only what changes is animated.
  */
 @Composable
 private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modifier: Modifier = Modifier) {
-    AzCard(modifier.fillMaxWidth(), glow = true) {
+    // The animated content fills the card and carries its padding: while it changes it is clipped to
+    // its own bounds, which would otherwise cut the glows and what slides short of the card's edge.
+    AzCard(modifier.fillMaxWidth(), glow = true, contentPadding = PaddingValues()) {
         AnimatedContent(
             targetState = state.zone to state.nextSite,
             transitionSpec = {
                 val popIn = scaleIn(initialScale = NEXT_SITE_POP_SCALE, animationSpec = AzMotion.bouncy())
-                (slideInHorizontally { (it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeIn() + popIn)
-                    .togetherWith(slideOutHorizontally { -(it * NEXT_SITE_SLIDE_SHARE).toInt() } + fadeOut())
+                val toTheRight = targetState.first >= initialState.first
+                val share = if (toTheRight) NEXT_SITE_SLIDE_SHARE else -NEXT_SITE_SLIDE_SHARE
+                (slideInHorizontally { (it * share).toInt() } + fadeIn() + popIn)
+                    .togetherWith(slideOutHorizontally { -(it * share).toInt() } + fadeOut())
             },
             contentKey = { (zone, site) -> zone to (site == null) },
             label = "nextSite",
@@ -367,7 +372,7 @@ private fun NextInjectionCard(state: HomeUiState, onOpenSites: () -> Unit, modif
 private fun NextSite(site: Site, disabled: Set<Site>, readOnly: Boolean) {
     val colors = AzucarilloTheme.colors
     val accent = accentColors(site.zone.accent, colors.isDark)
-    Column(verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
+    Column(Modifier.padding(AzSpacing.xLarge), verticalArrangement = Arrangement.spacedBy(AzSpacing.small)) {
         AzText(
             stringResource(if (readOnly) R.string.home_next_title_parent else R.string.home_next_title),
             style = AzucarilloTheme.typography.caption,
@@ -458,7 +463,7 @@ private fun SiteName(site: Site, accent: AccentColors, modifier: Modifier = Modi
 @Composable
 private fun NoSites(zone: Zone, onOpenSites: (() -> Unit)?) {
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(AzSpacing.xLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AzSpacing.medium),
     ) {
