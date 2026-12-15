@@ -14,10 +14,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import es.enylrad.azucarillo.core.rotation.model.Site
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * The beat shared by the body and the templates, from 0 to 1 and over again, so a highlighted
@@ -57,27 +62,89 @@ internal fun DrawScope.drawPulseRing(ring: PulseRing, color: Color, radius: Floa
     )
 }
 
+/** The text inside a point, such as its number. */
+internal class MarkLabel(val text: String, val measurer: TextMeasurer)
+
 /**
- * Reports the site closest to a tap, if it is within [reach] (in drawing units) of it. Without
- * [onSiteClick] the drawing doesn't take taps at all.
+ * One point drawn as its [mark] says: a circle with its [label], a tick or a line across it. The one
+ * that goes next is a bit bigger and beats in [glow], following [pulse].
  */
-internal fun Modifier.siteTaps(
-    sites: List<Site>,
+internal fun DrawScope.drawMark(
+    mark: SiteMark,
+    center: Offset,
+    radius: Float,
+    pulse: Float,
+    glow: Color,
+    rimColor: Color,
+    label: MarkLabel?,
+) {
+    val markRadius = radius * if (mark.pulse) NEXT_SCALE else 1f
+    if (mark.pulse) {
+        // Two rings spreading out, so the next point is impossible to miss.
+        listOf(pulse, (pulse + SECOND_RING_LAG) % 1f).forEach { spread ->
+            drawPulseRing(NextRing, glow, markRadius, center, spread)
+        }
+        drawCircle(glow.copy(alpha = NEXT_HALO_ALPHA), radius = markRadius * NEXT_HALO, center = center)
+    }
+    drawOutlinedCircle(mark.fill, rimColor, markRadius, center, Stroke(width = markRadius * RIM_WIDTH))
+    when {
+        mark.check -> drawTick(mark.content, markRadius, center)
+        label != null -> drawLabel(label, mark.content, markRadius, center)
+    }
+    if (mark.crossed) {
+        val arm = Offset(markRadius * 0.62f, markRadius * 0.62f)
+        drawLine(mark.content, center - arm, center + arm, strokeWidth = markRadius * 0.14f, cap = StrokeCap.Round)
+    }
+}
+
+private fun DrawScope.drawTick(color: Color, radius: Float, center: Offset) {
+    val path = Path().apply {
+        moveTo(center.x - radius * 0.42f, center.y + radius * 0.02f)
+        lineTo(center.x - radius * 0.1f, center.y + radius * 0.34f)
+        lineTo(center.x + radius * 0.45f, center.y - radius * 0.32f)
+    }
+    drawPath(path, color, style = Stroke(width = radius * 0.2f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawLabel(label: MarkLabel, color: Color, radius: Float, center: Offset) {
+    val style = TextStyle(color = color, fontSize = (radius * 1.05f).toSp(), fontWeight = FontWeight.Black)
+    val layout = label.measurer.measure(label.text, style)
+    drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
+}
+
+/**
+ * Reports the point closest to a tap, if it is within [reach] (in drawing units) of it. Without
+ * [onClick] the drawing doesn't take taps at all.
+ */
+internal fun <P> Modifier.pointTaps(
+    points: List<P>,
     bounds: Rect,
     reach: Float,
-    position: (Site) -> Offset,
-    onSiteClick: ((Site) -> Unit)?,
+    position: (P) -> Offset,
+    onClick: ((P) -> Unit)?,
 ): Modifier {
-    if (onSiteClick == null) return this
-    return pointerInput(sites, bounds, reach) {
+    if (onClick == null) return this
+    return pointerInput(points, bounds, reach) {
         detectTapGestures { tap ->
             val mapper = Mapper(bounds, Size(size.width.toFloat(), size.height.toFloat()))
-            fun distanceTo(site: Site) = (mapper.toPx(position(site)) - tap).getDistance()
-            sites.minByOrNull(::distanceTo)
+            fun distanceTo(point: P) = (mapper.toPx(position(point)) - tap).getDistance()
+            points.minByOrNull(::distanceTo)
                 ?.takeIf { distanceTo(it) < mapper.scale * reach }
-                ?.let(onSiteClick)
+                ?.let(onClick)
         }
     }
 }
 
 private const val PULSE_MILLIS = 1600
+
+/** The next point is drawn a bit bigger, inside a soft glow of this size and opacity. */
+private const val NEXT_SCALE = 1.12f
+private const val NEXT_HALO = 1.18f
+private const val NEXT_HALO_ALPHA = 0.45f
+
+/** Two rings half a beat apart, so one is always on its way out. */
+private val NextRing = PulseRing(startAlpha = 0.6f, growth = 0.9f, width = 0.18f)
+private const val SECOND_RING_LAG = 0.5f
+
+/** The faint light rim around every point, as a fraction of its radius. */
+private const val RIM_WIDTH = 0.08f
