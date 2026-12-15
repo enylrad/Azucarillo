@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,7 @@ import kotlin.time.Duration
 internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingerSetup: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -97,6 +99,7 @@ internal fun SettingsScreen(
         onMealReminderChange = viewModel::onMealReminderChange,
         onMealTimeChange = viewModel::onMealTimeChange,
         onOpenSites = onOpenSites,
+        onOpenFingerSetup = onOpenFingerSetup,
         onBack = onBack,
         sharingSection = { SharingSettingsSection(it) },
         backupSection = { BackupSettingsSection(it) },
@@ -123,6 +126,7 @@ private fun SettingsContent(
     onMealReminderChange: (Meal, Boolean) -> Unit,
     onMealTimeChange: (Meal, LocalTime) -> Unit,
     onOpenSites: () -> Unit,
+    onOpenFingerSetup: () -> Unit,
     onBack: () -> Unit,
     sharingSection: @Composable (Modifier) -> Unit,
     backupSection: @Composable (Modifier) -> Unit,
@@ -154,6 +158,12 @@ private fun SettingsContent(
                 subtitle = stringResource(R.string.settings_sites_summary),
                 icon = Icons.Rounded.Tune,
                 onClick = onOpenSites,
+            )
+            AzListRow(
+                title = stringResource(R.string.settings_fingers),
+                subtitle = stringResource(R.string.settings_fingers_summary),
+                icon = Icons.Rounded.WaterDrop,
+                onClick = onOpenFingerSetup,
             )
         }
 
@@ -401,6 +411,7 @@ private fun PreviewSettingsContent(
             onMealReminderChange = { _, _ -> },
             onMealTimeChange = { _, _ -> },
             onOpenSites = {},
+            onOpenFingerSetup = {},
             onBack = {},
             sharingSection = {},
             backupSection = {},

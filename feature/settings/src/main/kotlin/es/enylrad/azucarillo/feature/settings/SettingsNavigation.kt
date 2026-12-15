@@ -10,9 +10,9 @@ data object SettingsRoute
 
 fun NavController.navigateToSettings() = navigate(SettingsRoute) { launchSingleTop = true }
 
-/** [onOpenSites] opens the injection points screen. */
-fun NavGraphBuilder.settingsScreen(onBack: () -> Unit, onOpenSites: () -> Unit) {
+/** [onOpenSites] opens the injection points screen and [onOpenFingerSetup], the fingers one. */
+fun NavGraphBuilder.settingsScreen(onBack: () -> Unit, onOpenSites: () -> Unit, onOpenFingerSetup: () -> Unit) {
     composable<SettingsRoute> {
-        SettingsScreen(onBack = onBack, onOpenSites = onOpenSites)
+        SettingsScreen(onBack = onBack, onOpenSites = onOpenSites, onOpenFingerSetup = onOpenFingerSetup)
     }
 }

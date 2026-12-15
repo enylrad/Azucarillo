@@ -59,6 +59,7 @@ fun AzucarilloNavHost(modifier: Modifier = Modifier) {
         settingsScreen(
             onBack = { navController.popBackStack() },
             onOpenSites = navController::navigateToSites,
+            onOpenFingerSetup = navController::navigateToFingerSetup,
         )
     }
 }
