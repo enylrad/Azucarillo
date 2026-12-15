@@ -31,7 +31,6 @@ import es.enylrad.azucarillo.core.bodymap.loudNameRes
 import es.enylrad.azucarillo.core.bodymap.nameRes
 import es.enylrad.azucarillo.core.designsystem.component.AzButton
 import es.enylrad.azucarillo.core.designsystem.component.AzButtonDefaults
-import es.enylrad.azucarillo.core.designsystem.component.AzButtonStyle
 import es.enylrad.azucarillo.core.designsystem.component.AzCard
 import es.enylrad.azucarillo.core.designsystem.component.AzScreen
 import es.enylrad.azucarillo.core.designsystem.component.AzText
@@ -170,12 +169,7 @@ private fun NoFingers(onOpenSetup: (() -> Unit)?) {
             textAlign = TextAlign.Center,
         )
         if (onOpenSetup != null) {
-            AzButton(
-                stringResource(R.string.fingers_choose),
-                onOpenSetup,
-                icon = Icons.Rounded.Tune,
-                style = AzButtonStyle.Secondary,
-            )
+            AzButton(stringResource(R.string.fingers_choose), onOpenSetup, icon = Icons.Rounded.Tune)
         }
     }
 }
@@ -203,8 +197,14 @@ private fun previewState() = FingersUiState(
 @Composable
 private fun PreviewFingersContent(state: FingersUiState) {
     AzPreviewScreen {
-        FingersContent(state = state, onBack = {
-        }, onMeasured = {}, onUndo = {}, onToastDismissed = {}, onOpenSetup = {})
+        FingersContent(
+            state = state,
+            onBack = {},
+            onMeasured = {},
+            onUndo = {},
+            onToastDismissed = {},
+            onOpenSetup = {},
+        )
     }
 }
 
