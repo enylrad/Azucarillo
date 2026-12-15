@@ -22,7 +22,7 @@ data class AzColors(
     val textPrimary: Color,
     val textSecondary: Color,
     val textMuted: Color,
-    /** Text and icons drawn on an accent-filled surface; [AccentColors.onFill] when the accent is at hand. */
+    /** Text and icons drawn on an accent's [AccentColors.fill]. White in both themes: the fills are deep enough. */
     val onAccent: Color,
     val scrim: Color,
     /** Skin tone of the body drawings, and the line around them. */
@@ -63,7 +63,7 @@ internal val DarkColors = AzColors(
     textPrimary = AzPalette.White,
     textSecondary = AzPalette.Night200,
     textMuted = AzPalette.Night400,
-    onAccent = AzPalette.Night900,
+    onAccent = AzPalette.White,
     scrim = AzPalette.Black.copy(alpha = 0.70f),
     body = AzPalette.Night700,
     bodyOutline = AzPalette.Night500,
@@ -118,31 +118,44 @@ internal val LightColors = AzColors(
 enum class AzAccent { Brand, Abdomen, Arms, Legs, Fingers, Gold, Danger }
 
 /**
- * One accent resolved for the current theme: [main] for fills and text, [glow] for halos and [onFill] for
- * what is written on the fill.
+ * One accent resolved for the current theme: [main] for text, icons and edges over the background, [fill]
+ * and [fillEnd] for what is filled with the accent and written on in [AzColors.onAccent], and [glow] for halos.
+ * The dark theme needs them apart: text has to be light to be read, and fills deep to be written on.
  */
 @Immutable
-data class AccentColors(val main: Color, val glow: Color, val onFill: Color) {
-    /** The accent's fill, from [main] on the left to [glow] on the right, as on primary buttons. */
-    val gradient: Brush get() = Brush.horizontalGradient(listOf(main, glow))
+data class AccentColors(val main: Color, val fill: Color, val fillEnd: Color, val glow: Color) {
+    /** The accent's fill, from [fill] on the left to [fillEnd] on the right, as on primary buttons. */
+    val gradient: Brush get() = Brush.horizontalGradient(listOf(fill, fillEnd))
 }
 
-internal fun AzAccent.colors(dark: Boolean): AccentColors {
-    val (main, glow) = with(AzPalette) {
-        when (this@colors) {
-            AzAccent.Brand -> if (dark) Violet300 to Violet500 else Violet600 to Violet400
-            AzAccent.Abdomen -> if (dark) Orange400 to Orange500 else Orange600 to Orange300
-            AzAccent.Arms -> if (dark) Sky300 to Sky500 else Sky600 to Sky400
-            AzAccent.Legs -> if (dark) Green300 to Green500 else Green600 to Green400
-            AzAccent.Fingers -> if (dark) Blood400 to Blood500 else Blood600 to Blood500
-            AzAccent.Gold -> if (dark) Gold300 to Gold500 else Gold600 to Gold400
-            AzAccent.Danger -> if (dark) Red400 to Red500 else Red600 to Red400
-        }
+internal fun AzAccent.colors(dark: Boolean): AccentColors = if (dark) darkColors() else lightColors()
+
+private fun AzAccent.darkColors(): AccentColors = with(AzPalette) {
+    when (this@darkColors) {
+        AzAccent.Brand -> AccentColors(main = Violet300, fill = Violet600, fillEnd = Violet700, glow = Violet500)
+        AzAccent.Abdomen -> AccentColors(main = Orange200, fill = Orange700, fillEnd = Orange800, glow = Orange500)
+        AzAccent.Arms -> AccentColors(main = Sky300, fill = Sky700, fillEnd = Sky800, glow = Sky500)
+        AzAccent.Legs -> AccentColors(main = Green300, fill = Green700, fillEnd = Green800, glow = Green500)
+        AzAccent.Fingers -> AccentColors(main = Blood200, fill = Blood500, fillEnd = Blood600, glow = Blood500)
+        AzAccent.Gold -> AccentColors(main = Gold300, fill = Gold700, fillEnd = Gold800, glow = Gold500)
+        AzAccent.Danger -> AccentColors(main = Red300, fill = Red600, fillEnd = Red700, glow = Red500)
     }
-    // Blood red is deep enough for white in both themes; the dark theme's other accents need dark ink.
-    val onFill = if (this == AzAccent.Fingers) AzPalette.White else (if (dark) DarkColors else LightColors).onAccent
-    return AccentColors(main, glow, onFill)
 }
+
+private fun AzAccent.lightColors(): AccentColors = with(AzPalette) {
+    when (this@lightColors) {
+        AzAccent.Brand -> lightAccent(Violet600, Violet400)
+        AzAccent.Abdomen -> lightAccent(Orange600, Orange300)
+        AzAccent.Arms -> lightAccent(Sky600, Sky400)
+        AzAccent.Legs -> lightAccent(Green600, Green400)
+        AzAccent.Fingers -> lightAccent(Blood600, Blood500)
+        AzAccent.Gold -> lightAccent(Gold600, Gold400)
+        AzAccent.Danger -> lightAccent(Red600, Red400)
+    }
+}
+
+/** On the light theme one deep color does for both text and fills, and fills end in their halo's color. */
+private fun lightAccent(main: Color, glow: Color) = AccentColors(main = main, fill = main, fillEnd = glow, glow = glow)
 
 /** Resolves any accent for the current theme, for drawings that show several zones at once. */
 fun accentColors(accent: AzAccent, dark: Boolean): AccentColors = accent.colors(dark)

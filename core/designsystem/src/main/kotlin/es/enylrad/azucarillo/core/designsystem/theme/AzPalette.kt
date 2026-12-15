@@ -45,36 +45,46 @@ internal object AzPalette {
     val Violet700 = Color(0xFF5B3DD6)
 
     // Orange: the tummy. Halfway between Blood and Gold, so it reads as neither.
+    val Orange200 = Color(0xFFFFB685)
     val Orange300 = Color(0xFFFF9A5C)
-    val Orange400 = Color(0xFFFF9142)
     val Orange500 = Color(0xFFFF6F1F)
     val Orange600 = Color(0xFFE85D04)
+    val Orange700 = Color(0xFFD35400)
+    val Orange800 = Color(0xFFB84700)
 
     // Sky: the arms.
     val Sky300 = Color(0xFF5CD2FF)
     val Sky400 = Color(0xFF5CCBFF)
     val Sky500 = Color(0xFF1FB2FF)
     val Sky600 = Color(0xFF0B97E0)
+    val Sky700 = Color(0xFF0B7DC0)
+    val Sky800 = Color(0xFF0A669E)
 
     // Green: the legs.
     val Green300 = Color(0xFF8CF06A)
     val Green400 = Color(0xFF7FE05E)
     val Green500 = Color(0xFF4FD834)
     val Green600 = Color(0xFF2FA81E)
+    val Green700 = Color(0xFF25851A)
+    val Green800 = Color(0xFF1C6C14)
 
     // Gold: achievements.
     val Gold300 = Color(0xFFFFD45C)
     val Gold400 = Color(0xFFFFC94A)
     val Gold500 = Color(0xFFFFB31F)
     val Gold600 = Color(0xFFE59A00)
+    val Gold700 = Color(0xFFC98500)
+    val Gold800 = Color(0xFFA86C00)
 
     // Red: destructive actions.
+    val Red300 = Color(0xFFFFA3B4)
     val Red400 = Color(0xFFFF6B86)
     val Red500 = Color(0xFFFF3D63)
     val Red600 = Color(0xFFD8264B)
+    val Red700 = Color(0xFFB81C3D)
 
     // Blood: the fingers' blood sugar checks. Deeper and warmer than Red.
-    val Blood400 = Color(0xFFFF4B3E)
+    val Blood200 = Color(0xFFFFB3AA)
     val Blood500 = Color(0xFFD92B2B)
     val Blood600 = Color(0xFFB3121D)
 }

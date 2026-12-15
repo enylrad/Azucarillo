@@ -89,7 +89,11 @@ fun AzButton(
     val filled = style == AzButtonStyle.Primary || style == AzButtonStyle.Danger
     val contentColor by animateColorAsState(
         when {
-            filled -> accent.onFill
+            filled -> colors.onAccent
+
+            // Over the dark background the accent stays on the icon and the edge: as text it is hard to read.
+            colors.isDark -> colors.textPrimary
+
             else -> accent.main
         },
         tween(AzMotion.MEDIUM),
@@ -112,7 +116,7 @@ fun AzButton(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            LabelOrSpinner(text, icon, loading, contentColor)
+            LabelOrSpinner(text, icon, loading, contentColor, iconColor = if (filled) contentColor else accent.main)
         }
     }
 }
@@ -137,7 +141,13 @@ private fun AzButtonStyle.background(accent: AccentColors, glassFill: Color, sha
 
 /** The icon and label, or a spinner of the same size while [loading]. */
 @Composable
-private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, contentColor: Color) {
+private fun LabelOrSpinner(
+    text: String,
+    icon: ImageVector?,
+    loading: Boolean,
+    contentColor: Color,
+    iconColor: Color,
+) {
     AnimatedContent(
         targetState = loading,
         transitionSpec = { (fadeIn() + scaleIn(initialScale = AzMotion.POP_IN_SCALE)) togetherWith fadeOut() },
@@ -150,7 +160,7 @@ private fun LabelOrSpinner(text: String, icon: ImageVector?, loading: Boolean, c
                 horizontalArrangement = Arrangement.spacedBy(AzSpacing.smallPlus),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) AzIcon(icon, contentDescription = null, size = AzIconSize.xSmall)
+                if (icon != null) AzIcon(icon, contentDescription = null, tint = iconColor, size = AzIconSize.xSmall)
                 AzText(text, style = AzucarilloTheme.typography.label, maxLines = 1)
             }
         }

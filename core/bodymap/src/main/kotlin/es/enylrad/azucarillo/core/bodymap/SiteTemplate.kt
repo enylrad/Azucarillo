@@ -74,11 +74,11 @@ fun SiteTemplate(
         val mapper = Mapper(bounds, size)
         val bodyAlpha = if (colors.isDark) BODY_ALPHA_DARK else BODY_ALPHA_LIGHT
         translucentLayer(bodyAlpha) {
-            Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.main) }
-            if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.main)
+            Side.entries.forEach { side -> drawPaper(template, side, sites, mapper, accent.fill) }
+            if (template == Template.ABDOMEN) drawNavelBridge(mapper, accent.fill)
         }
         sideLights.forEach { (side, light) ->
-            translucentLayer(ACTIVE_SIDE_ALPHA * light.value) { drawPaper(template, side, sites, mapper, accent.main) }
+            translucentLayer(ACTIVE_SIDE_ALPHA * light.value) { drawPaper(template, side, sites, mapper, accent.fill) }
         }
         if (template == Template.ABDOMEN) {
             val navel = mapper.toPx(TemplateGeometry.navel)

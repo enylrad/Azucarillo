@@ -63,7 +63,7 @@ fun AzBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
                 radius = 0.65f,
             )
             blob(
-                color = accent.main.copy(alpha = glowAlpha * 0.55f),
+                color = accent.fill.copy(alpha = glowAlpha * 0.55f),
                 phase = phase + 0.66f,
                 centerX = 0.3f,
                 centerY = 0.95f,
