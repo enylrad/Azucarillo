@@ -88,6 +88,9 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
   order: `core:*` model and its tests → `data` → the `feature:*` screen. Independent changes, such
   as the topics of a review round, go as separate pull requests against `develop`.
+- **`develop` takes squash merges only**, so a merged branch's commits aren't in `develop`'s
+  history and the next pull request of the stack shows them again. When one is merged, AI assistants
+  merge `develop` into the next branch, up the stack, and push; no branch is rebased.
 - **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
   why, how to review it, how it was tested, screenshots in light and dark for any visible change,
@@ -459,8 +462,10 @@ git config core.hooksPath .githooks
 ```
 
 **On GitHub** the same checks, plus the Firestore rules tests in the emulator, run as CI
-(`.github/workflows/ci.yml`, job `checks`) on every pull request and push to `develop` and `master`. A ruleset on both branches requires a pull request and a
-green `checks`, and blocks force pushes and deletion. It requires no approval, since GitHub doesn't
+(`.github/workflows/ci.yml`, job `checks`) on every pull request, whatever its base, and on every
+push to `develop` and `master`. A ruleset on both branches requires a pull request and a green
+`checks`, and blocks force pushes and deletion; `develop` only allows squash merges and `master`
+only merge commits. It requires no approval, since GitHub doesn't
 let the author approve their own pull request: the owner reads and merges every one. The repository is
 public and takes issues, but no outside pull requests for now (`CONTRIBUTING.md`): pull requests are
 limited to collaborators, and wiki, projects and discussions are off. Issues use the two forms in
