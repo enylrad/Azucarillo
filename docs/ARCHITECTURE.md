@@ -1,6 +1,25 @@
 # Architecture
 
-Multi-module, split by feature, with the shared build setup in `build-logic` convention plugins.
+How Azucarillo is built and where each thing goes. The reasons behind what is surprising are in the
+[decisions](adr/README.md), and the names in the [glossary](GLOSSARY.md).
+
+## The idea
+
+Two rotations say where the next use goes: one per body zone for the injections, and one for the fingers of the blood
+sugar check. Their rules are pure Kotlin in `core:rotation/model`, and the rest shows them, stores them or shares them.
+
+```
+child's phone    screen ──► ViewModel ──► repository ──► rotation rules ──► Room and DataStore
+                                              │
+                                              ├──► backup file, where the family chose
+                                              └──► sealed documents in Firestore
+                                                          │
+parent's phone   screen, only looking ◄── its own copy ◄──┘
+```
+
+## The modules
+
+Split by feature, with the shared build setup in the convention plugins of `build-logic`.
 
 ```
 app/                 Assembles the app: Application, MainActivity, nav graph, DI for AppInfo, signing.
@@ -37,33 +56,70 @@ feature/settings     Settings: points, reminders, theme, language, version, back
 feature/update       Updater UI: the update dialog and the Settings block.
 ```
 
-Rules:
+## Who may use what
 
-- **Dependencies point inwards.** `app` → `feature:*` → `core:*`. Core modules never depend on
-  features; nothing depends on `app`. A feature may use another feature only through a public
-  composable meant to be embedded (as `feature:settings` does with `UpdateSettingsSection`,
-  and home and control with `InjectionEditor`).
-- **Inside a module, layers by package:** `model/` (pure types and logic), `data/` (I/O,
-  repositories), `ui/` or a screen package (ViewModel + composables). `data` never imports UI.
-- **A finger is never a `Zone` or a `Site`.** Fingertips have their own types, so nothing that
-  records an injection can offer one; both rotations share their rules through `Round`.
-- **The rotation rules live only in `core:rotation/model`** (pure Kotlin, fully unit-tested):
-  order, skipping turned-off points, undo, suggested meal, streaks. Screens never re-implement them.
-- **Template geometry lives only in `core:bodymap/TemplateGeometry`.** The home, sites and control
-  screens all draw from it, so a point is always in the same place. The fingertips' places live only
-  in `core:bodymap/HandGeometry`: palms facing the child, left hand on the left, thumbs outwards.
-- **Screens** follow route → stateless content: the public/route composable gets its ViewModel
-  with `hiltViewModel()` and passes plain state and callbacks to a private content composable,
-  which is the one previews and tests use. Every content composable has previews ([Design → Previews](DESIGN.md)).
-- **ViewModels** expose `StateFlow` or Compose state and take events; they never hold a `Context`
-  and return text as `UiText` or resource ids, not as built strings.
-- **Navigation** is type-safe: each feature declares `@Serializable` routes and a
-  `NavGraphBuilder.<name>Screen(...)` extension plus `NavController.navigateTo<Name>()`, and
-  `app/navigation/AzucarilloNavHost.kt` wires them.
-- **DI** is Hilt with KSP. Bind interfaces in a `di/` Hilt module of the module that implements
-  them.
-- **Versions** live only in `gradle/libs.versions.toml`. `minSdk` is 26 (Android 8): guard newer
-  APIs with `Build.VERSION.SDK_INT` checks.
+1. **Dependencies point inwards:** `app` → `feature:*` → `core:*`. The core does not use features, and nothing uses
+   `app`.
+2. **A feature only shows its `*Navigation.kt` and the composables made to be embedded.** Everything else is
+   `internal`, so the compiler hides it from the other modules.
+3. **`model/` does not know Compose, Android or the network**, and `data/` does not know Compose.
+4. **Only `core:sync` uses Firebase, and only `core:update` opens connections.** Nothing else talks to a server.
+5. **Only `core:designsystem` writes raw colors**, and nobody uses Material components, except the icons
+   ([0001](adr/0001-components-of-its-own.md)).
+
+These are the composables made to be embedded, and who embeds them:
+
+| Composable | Of | Embedded by |
+| --- | --- | --- |
+| `InjectionEditor` | `feature:editor` | `feature:home`, `feature:history` |
+| `MeasurementEditor` | `feature:editor` | `feature:history` |
+| `FollowingNote` | `feature:pairing` | `feature:home` |
+| `SharingSettingsSection` | `feature:pairing` | `feature:settings` |
+| `UpdateSettingsSection` | `feature:update` | `feature:settings` |
+| `PairingGate` | `feature:pairing` | `app` |
+| `UpdateDialogHost` | `feature:update` | `app` |
+
+## What lives in one place
+
+- **The rotation rules, in `core:rotation/model`**: order, skipping turned-off points, undo, suggested meal, streaks.
+  Screens never re-implement them.
+- **Template geometry, in `core:bodymap/TemplateGeometry`.** The home, sites and control screens all draw from it, so a
+  point is always in the same place. The fingertips' places live only in `core:bodymap/HandGeometry`: palms facing the
+  child, left hand on the left, thumbs outwards.
+- **A finger is never a `Zone` or a `Site`** ([0004](adr/0004-a-finger-is-not-an-injection-point.md)). Both rotations
+  share their rules through `Round`.
+- **Versions, in `gradle/libs.versions.toml`.** `minSdk` is 26 (Android 8): guard newer APIs with
+  `Build.VERSION.SDK_INT` checks.
+
+## Inside a module
+
+| Folder | Holds |
+| --- | --- |
+| `model/` | Pure types and rules |
+| `data/` | What it reads or keeps: repositories, stores, tables |
+| `ui/`, or a folder per screen | The ViewModel and its composables |
+| `di/` | The Hilt module that binds its interfaces |
+
+- **Screens** follow route → stateless content: the public/route composable gets its ViewModel with `hiltViewModel()`
+  and passes plain state and callbacks to a private content composable, which is the one previews use
+  ([Design → Previews](DESIGN.md)).
+- **ViewModels** expose `StateFlow` or Compose state and take events; they never hold a `Context` and return text as
+  `UiText` or resource ids, not as built strings.
+- **Navigation** is type-safe: each feature declares `@Serializable` routes and a `NavGraphBuilder.<name>Screen(...)`
+  extension plus `NavController.navigateTo<Name>()`, and `app/navigation/AzucarilloNavHost.kt` wires them.
+- **Dependency injection** is Hilt with KSP. Interfaces are bound in the module that implements them.
+
+## Where each thing goes
+
+| Need | Where |
+| --- | --- |
+| A rule about which point comes next, or about meals | `core:rotation/model`, with its tests |
+| Something drawn over the body, a template or the hands | `core:bodymap` |
+| A color, a shared measure, a timing or a component | `core:designsystem` |
+| Something to remember about the user's choices | `core:preferences` |
+| A new kind of data about the child | `core:rotation`, and then the backup format and `SyncDocuments`, which have to keep reading the old one |
+| Something a notification says | `core:reminders` |
+| A screen | Its feature, or a new one |
 
 ## Adding a feature module
 

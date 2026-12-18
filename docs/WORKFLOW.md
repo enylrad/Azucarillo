@@ -134,6 +134,8 @@ must match the child's real left and right.
 | `CLAUDE.md` and `.claude/rules` | A rule was missing, or is not needed any more |
 | `docs/VISION.md` | The owner changes what Azucarillo is for |
 | `docs/ARCHITECTURE.md`, `docs/DESIGN.md` | In the pull request that changes the architecture or the look |
+| `docs/GLOSSARY.md` | A concept appears |
+| `docs/adr/` | With the decision. Never rewritten: superseded |
 | `docs/ROADMAP.md` | In every pull request that finishes a piece of work, and when something is put off |
 | `docs/WORKFLOW.md` | Something in the process failed |
 | `docs/RELEASING.md`, `docs/SHARING.md` | How to publish, or how sharing works, changes |

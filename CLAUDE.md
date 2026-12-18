@@ -13,7 +13,9 @@ Read what the task needs, not everything.
 | To | Read |
 | --- | --- |
 | Know what the app does | [docs/VISION.md](docs/VISION.md) |
+| Name anything | [docs/GLOSSARY.md](docs/GLOSSARY.md), always |
 | Decide where code goes, or add a module | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Know why something is the way it is | [docs/adr/](docs/adr/README.md) |
 | Build or change a screen or a component | [docs/DESIGN.md](docs/DESIGN.md) |
 | Write Kotlin | [.claude/rules/kotlin.md](.claude/rules/kotlin.md) |
 | Write or translate a text | [.claude/rules/strings.md](.claude/rules/strings.md) |
