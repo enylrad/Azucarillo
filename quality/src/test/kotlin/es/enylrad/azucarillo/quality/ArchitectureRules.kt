@@ -50,7 +50,7 @@ enum class UseRule(val reason: String, val forbids: (path: String, name: String)
     OnlyUpdateOpensConnections("only core:update opens connections", { path, name ->
         !path.startsWith("core/update/") && name.startsWithAny(Network)
     }),
-    NothingUsesMaterial("nothing uses Material components, only its icons", { path, name ->
+    NothingUsesMaterial("nothing uses Material components, only its icons", { _, name ->
         name.startsWithAny(listOf("androidx.compose.material", "com.google.android.material.")) &&
             !name.startsWith("androidx.compose.material.icons.")
     }),
