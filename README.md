@@ -108,8 +108,8 @@ Kotlin and Jetpack Compose, `minSdk` 26.
   mascot are drawn in code.
 - **The rotation rules are pure Kotlin** in `core:rotation/model`, fully unit-tested.
 - Hilt with KSP, type-safe Navigation Compose, DataStore and Room, Firestore for parent mode.
-- **Checked on every pull request:** unit tests, ktlint, Android Lint, the debug build and the
-  Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
+- **Checked on every pull request:** unit tests, the rules of the architecture, ktlint, Android Lint, the
+  debug build and the Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
 
 The [architecture](docs/ARCHITECTURE.md), the conventions and the [release process](docs/RELEASING.md) are written down:
 [CLAUDE.md](CLAUDE.md) says where each thing is.
@@ -119,10 +119,9 @@ The [architecture](docs/ARCHITECTURE.md), the conventions and the [release proce
 Requires Android Studio with its bundled JDK.
 
 ```
-./gradlew assembleDebug                       # debug build
-./gradlew testDebugUnitTest :core:common:test # unit tests
-./gradlew lintDebug ktlintCheck               # lint and code style
-./gradlew ktlintFormat                        # fix the code style
+./gradlew assembleDebug # debug build
+./gradlew check         # tests, architecture, lint and code style
+./gradlew ktlintFormat  # fix the code style
 ```
 
 Without `app/google-services.json` the app builds and runs the same, with parent mode unavailable.
