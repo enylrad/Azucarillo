@@ -96,7 +96,7 @@ fun AzButton(
         modifier = modifier
             .alpha(contentAlpha)
             .pressScale(interaction)
-            .then(style.background(accent, colors.glassStrong, shape, enabled))
+            .styleBackground(style, accent, colors.glassStrong, shape, enabled)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -114,23 +114,26 @@ fun AzButton(
     }
 }
 
-/** What sits behind the label in this style; [glassFill] is the secondary style's. */
-private fun AzButtonStyle.background(accent: AccentColors, glassFill: Color, shape: Shape, enabled: Boolean): Modifier =
-    when (this) {
-        AzButtonStyle.Primary, AzButtonStyle.Danger ->
-            Modifier
-                .glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
-                .clip(shape)
-                .background(accent.gradient)
+/** What sits behind the label in [style]; [glassFill] is the secondary style's. */
+private fun Modifier.styleBackground(
+    style: AzButtonStyle,
+    accent: AccentColors,
+    glassFill: Color,
+    shape: Shape,
+    enabled: Boolean,
+): Modifier = when (style) {
+    AzButtonStyle.Primary, AzButtonStyle.Danger ->
+        glow(shape, accent.glow.copy(alpha = GLOW_ALPHA), if (enabled) GlowRadius else 0.dp)
+            .clip(shape)
+            .background(accent.gradient)
 
-        AzButtonStyle.Secondary ->
-            Modifier
-                .clip(shape)
-                .background(glassFill)
-                .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
+    AzButtonStyle.Secondary ->
+        clip(shape)
+            .background(glassFill)
+            .border(AzStroke.thin, accent.main.copy(alpha = SECONDARY_EDGE_ALPHA), shape)
 
-        AzButtonStyle.Ghost -> Modifier.clip(shape)
-    }
+    AzButtonStyle.Ghost -> clip(shape)
+}
 
 /** The icon and label, or a spinner of the same size while [loading]. */
 @Composable
