@@ -1,11 +1,18 @@
 #!/bin/sh
-# Refuses a commit whose Kotlin breaks ktlint: formatting, line length and the unused imports it can
-# see. ktlint matches names, so an import whose name also appears as a named argument slips past:
-# run Android Studio's Optimize Imports too. Skip once with `git commit --no-verify`.
+# Refuses a commit on the main branches, and one whose Kotlin breaks ktlint: formatting, line length and
+# the unused imports it can see. ktlint matches names, so an import whose name also appears as a named
+# argument slips past: run Android Studio's Optimize Imports too.
 #
 # Only what is staged is checked. ktlint reads the working tree, so the Kotlin changes left out of the
 # commit (and ktlint's rules in .editorconfig) are set aside while it runs and copied back byte for byte
 # afterwards, also when it fails or the hook is interrupted.
+case "$(git branch --show-current)" in
+    develop | master)
+        echo "pre-commit: develop and master only change through a pull request. Create a branch first." >&2
+        exit 1
+        ;;
+esac
+
 if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.kts?$'; then
     exit 0
 fi

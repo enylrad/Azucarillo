@@ -1,9 +1,33 @@
 #!/bin/sh
-# Refuses a push unless what develop must always hold passes: unit tests, ktlint, Android Lint and the
-# debug build. The Firestore rules tests need the emulator, so only CI runs them.
+# Refuses a push to the main branches, and any push unless what develop must always hold passes: the guards' tests,
+# unit tests, ktlint, Android Lint and the debug build. The Firestore rules tests need the emulator, so only CI runs
+# them.
+DELETED=0000000000000000000000000000000000000000
+pushes_code=false
+while read -r _ local_commit remote_ref _; do
+    case "$remote_ref" in
+        refs/heads/develop | refs/heads/master)
+            echo "pre-push: ${remote_ref#refs/heads/} only changes through a pull request; nothing was pushed." >&2
+            exit 1
+            ;;
+    esac
+    [ "$local_commit" = "$DELETED" ] || pushes_code=true
+done
+[ "$pushes_code" = true ] || exit 0
+
 . "$(dirname "$0")/gradle.sh"
-echo "pre-push: tests, ktlint, lint and the debug build"
-if ! gradle testDebugUnitTest :core:common:test ktlintCheck lintDebug :app:assembleDebug; then
+
+# The checks read the files on disk, so these have to be the ones being pushed: a file nobody added to git would make
+# everything pass here and fail for everyone else.
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: commit, stash or ignore these changes first; nothing was pushed." >&2
+    git status --short >&2
+    exit 1
+fi
+
+echo "pre-push: guards, tests, ktlint, lint and the debug build"
+if ! node --test --test-reporter=dot "tooling/**/*.test.ts" ||
+    ! gradle testDebugUnitTest :core:common:test ktlintCheck lintDebug :app:assembleDebug; then
     echo "pre-push: checks failed; nothing was pushed." >&2
     exit 1
 fi
