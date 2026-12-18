@@ -23,7 +23,7 @@ are broken. Nothing in it changes what the app shows.
 | State | Work | Level | Done when |
 | --- | --- | --- | --- |
 | `[x]` | Who may use what, the glossary and the first decisions, in `docs/adr/` | extra | Each reason comes from the code, a commit or the owner |
-| `[x]` | `quality/`: tests of the architecture, where `LocalizationTest` moves too · [#66](https://github.com/enylrad/Azucarillo/pull/66) | extra | Each rule fires when it is broken |
+| `[x]` | `quality/`: tests of the architecture, where `LocalizationTest` moves too · [#67](https://github.com/enylrad/Azucarillo/pull/67) | extra | Each rule fires when it is broken |
 | `[ ]` | `quality/`: broken links and incomplete decisions | high | Neither gets through |
 | `[ ]` | `quality/`: hidden debt | high | A pending note, a check silenced without a reason and a test that does not run are refused |
 
