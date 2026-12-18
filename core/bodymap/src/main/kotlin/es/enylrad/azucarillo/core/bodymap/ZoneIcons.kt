@@ -1,11 +1,11 @@
 package es.enylrad.azucarillo.core.bodymap
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import es.enylrad.azucarillo.core.designsystem.theme.AzIconFill
 
 /*
  * The zone icons, drawn in code because Material has no icon for a tummy, an arm or a thigh.
@@ -69,7 +69,7 @@ private fun zoneIcon(name: String, silhouette: String, details: List<String>): I
 ).addPath(
     pathData = addPathNodes(silhouette + details.joinToString(separator = "")),
     pathFillType = PathFillType.EvenOdd,
-    fill = SolidColor(Color.Black),
+    fill = SolidColor(AzIconFill),
 ).build()
 
 /** Material's icon size, so these sit beside its icons at the same scale. */
