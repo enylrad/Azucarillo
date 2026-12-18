@@ -111,7 +111,8 @@ Kotlin and Jetpack Compose, `minSdk` 26.
 - **Checked on every pull request:** unit tests, ktlint, Android Lint, the debug build and the
   Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
 
-The architecture, conventions and release process are written down in [CLAUDE.md](CLAUDE.md).
+The [architecture](docs/ARCHITECTURE.md), the conventions and the [release process](docs/RELEASING.md) are written down:
+[CLAUDE.md](CLAUDE.md) says where each thing is.
 
 ## Building
 
@@ -125,7 +126,7 @@ Requires Android Studio with its bundled JDK.
 ```
 
 Without `app/google-services.json` the app builds and runs the same, with parent mode unavailable.
-To use parent mode, set up a Firebase project of your own (the steps are in [CLAUDE.md](CLAUDE.md))
+To use parent mode, set up a Firebase project of your own (the steps are in [docs/SHARING.md](docs/SHARING.md))
 and add its `google-services.json` to `app/`. Release signing reads `keystore.properties`. Neither
 file is in the repository.
 
