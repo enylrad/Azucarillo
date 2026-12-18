@@ -2,7 +2,8 @@
 
 The rules are in [CLAUDE.md](CLAUDE.md), about this project, and in `.claude/rules/general/`, about any:
 [working.md](.claude/rules/general/working.md), [code.md](.claude/rules/general/code.md),
-[tests.md](.claude/rules/general/tests.md) and [git.md](.claude/rules/general/git.md). Read them before changing
+[tests.md](.claude/rules/general/tests.md), [git.md](.claude/rules/general/git.md) and
+[decisions.md](.claude/rules/general/decisions.md). Read them before changing
 anything, then the documents your task needs. Before writing Kotlin or a text, read
 [kotlin.md](.claude/rules/kotlin.md) or [strings.md](.claude/rules/strings.md). With any assistant, these hold:
 

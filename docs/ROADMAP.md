@@ -15,25 +15,19 @@ are broken. Nothing in it changes what the app shows.
 | State | Work | Level | Done when |
 | --- | --- | --- | --- |
 | `[x]` | `CLAUDE.md` split into documents · [#62](https://github.com/enylrad/Azucarillo/pull/62) | medium | Every rule is in one place |
-| `[x]` | The general rules and the way of working | medium | A new session can work from what the repository says |
+| `[x]` | The general rules and the way of working · [#64](https://github.com/enylrad/Azucarillo/pull/64) | medium | A new session can work from what the repository says |
 | `[x]` | Guards for Claude, for commits and for the main branches · [#63](https://github.com/enylrad/Azucarillo/pull/63) | high | A wrong message, or a push to `develop`, does not get through |
 
 ### Architecture
 
 | State | Work | Level | Done when |
 | --- | --- | --- | --- |
-| `[ ]` | Who may use what, the glossary and the first decisions, in `docs/adr/` | extra | Each reason comes from the code, a commit or the owner |
+| `[x]` | Who may use what, the glossary and the first decisions, in `docs/adr/` | extra | Each reason comes from the code, a commit or the owner |
 | `[ ]` | `quality/`: tests of the architecture, where `LocalizationTest` moves too | extra | Each rule fires when it is broken |
 | `[ ]` | `quality/`: broken links and incomplete decisions | high | Neither gets through |
 | `[ ]` | `quality/`: hidden debt | high | A pending note, a check silenced without a reason and a test that does not run are refused |
 
-The tests of the architecture watch that:
-
-1. A feature only shows its `*Navigation.kt` and the composables made to be embedded, which are in a list.
-2. `core` does not use features.
-3. `model/` does not know Compose, Android or the network, and `data/` does not know Compose.
-4. Only `core:sync` uses Firebase, and only `core:update` opens connections.
-5. Only `core:designsystem` writes raw colors, and nothing uses Material components, except the icons.
+The tests of the architecture watch the rules of [who may use what](ARCHITECTURE.md#who-may-use-what).
 
 ### Strictness
 
