@@ -37,4 +37,4 @@
 - **Every linked phone sees the others**, and a parent's phone notifies when a new one links, so
   a phone nobody expected doesn't go unnoticed. The fix for an unknown one is "New code".
 - Shared documents are the backup format split by month (`SyncDocuments`), so the [saved data
-  must keep loading](../CLAUDE.md#always) rule covers them too.
+  must keep loading](../CLAUDE.md#constraints-that-shape-every-feature) rule covers them too.

@@ -74,8 +74,9 @@ replay_pid*
 # ---------------------------------------------------------------------------
 # Tooling
 # ---------------------------------------------------------------------------
-# Claude Code per-user settings.
+# Claude Code per-user files.
 .claude/settings.local.json
+.claude/worktrees/
 # Python caches from helper scripts.
 __pycache__/
 *.pyc

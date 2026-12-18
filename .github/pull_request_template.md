@@ -11,16 +11,15 @@ Keep it reviewable in one sitting: one topic, about 400 hand-written lines. Dele
 
 <!-- Where to start, which commits are mechanical (moves, renames, formatting), what needs a closer look. -->
 
-## Testing
+## Done when
 
-<!-- What was run and checked, and what wasn't. -->
+<!-- The "Done when" of its entry in docs/ROADMAP.md or of the task, point by point, with how each one was checked.
+The hooks and CI already run the tests: say what else was tried. The rotation, the templates and the body map are also
+checked on the emulator: the highlighted side and point match the child's real left and right. -->
 
-- [ ] `./gradlew.bat testDebugUnitTest :core:common:test`
-- [ ] `./gradlew.bat ktlintCheck :app:assembleDebug`
-- [ ] Checked on the emulator, API:
+## Not checked
 
-<!-- The emulator check is required for the rotation, templates or body map: the highlighted side and point
-match the child's real left and right. -->
+<!-- What was not tried, and why. "Nothing" is a valid answer only if it is true. -->
 
 ## Screenshots
 
@@ -42,8 +41,11 @@ match the child's real left and right. -->
 ## Checklist
 
 - [ ] One topic, about 400 hand-written lines at most
-- [ ] Every commit builds on its own and follows Conventional Commits
-- [ ] Self-reviewed the whole diff: no debug leftovers, commented-out code or unused imports
+- [ ] Every commit passes the checks on its own
+- [ ] The tests fail if the behavior breaks
+- [ ] I read the whole diff as if somebody else had written it: no debug leftovers or unused imports
+- [ ] No real data about the child, also in the screenshots
 - [ ] New or changed screens and components have previews in light and dark
 - [ ] New text in `values`, `values-es` and `values-ca`
 - [ ] Saved data still loads (backup format, Room migration with a test), or nothing stored changed
+- [ ] The documents say what is true now
