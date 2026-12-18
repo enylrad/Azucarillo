@@ -1,7 +1,8 @@
 # Instructions for AI agents
 
-The rules for working on this repository (branches, commits, releases, architecture, strings,
-build and test) are in [CLAUDE.md](CLAUDE.md). Read it before making any change and follow it.
+The rules for working on this repository start in [CLAUDE.md](CLAUDE.md), which says which document has
+each of the rest. Read it before making any change, then what your task needs, and follow it. Before
+writing Kotlin or a text, read [kotlin.md](.claude/rules/kotlin.md) or [strings.md](.claude/rules/strings.md).
 
 The essentials:
 
