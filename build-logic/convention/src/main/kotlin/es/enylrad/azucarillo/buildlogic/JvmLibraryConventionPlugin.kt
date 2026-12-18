@@ -19,7 +19,10 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             targetCompatibility = JavaVersion.VERSION_17
         }
         extensions.configure<KotlinJvmProjectExtension> {
-            compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_17)
+                refuseWarnings()
+            }
         }
         dependencies {
             add("testImplementation", libs.lib("junit"))

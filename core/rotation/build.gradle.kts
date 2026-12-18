@@ -25,3 +25,14 @@ dependencies {
     androidTestImplementation(libs.kotlin.test.junit)
     androidTestImplementation(libs.room.testing)
 }
+
+kotlin {
+    compilerOptions {
+        // The code Room generates spells out `public` and never reassigns some `var`s. It can't be edited and is
+        // compiled together with ours, so these two style checks are off, in this module only.
+        freeCompilerArgs.addAll(
+            "-Xwarning-level=REDUNDANT_VISIBILITY_MODIFIER:disabled",
+            "-Xwarning-level=CAN_BE_VAL:disabled",
+        )
+    }
+}
