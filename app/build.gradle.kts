@@ -64,11 +64,6 @@ android {
     buildFeatures {
         buildConfig = true
     }
-
-    testOptions {
-        // The localization test reads every module's sources; never serve it from the cache.
-        unitTests.all { it.outputs.upToDateWhen { false } }
-    }
 }
 
 dependencies {
@@ -97,8 +92,6 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

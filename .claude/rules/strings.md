@@ -20,5 +20,5 @@ paths:
   (`generateLocaleConfig` in `app/build.gradle.kts`), and Settings links to that system page on
   Android 13+. A new language means a new `values-xx` folder in every module and adding it to
   `localeFilters`.
-- **`LocalizationTest`** (in `:app`) fails when a key is missing in any language or when Spanish
+- **`LocalizationTest`** (in `:quality`) fails when a key is missing in any language or when Spanish
   or Valencian text appears in Kotlin sources under `src/main`.

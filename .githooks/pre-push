@@ -1,7 +1,7 @@
 #!/bin/sh
 # Refuses a push to the main branches, and any push unless what develop must always hold passes: the guards' tests,
-# unit tests, ktlint, Android Lint and the debug build. The Firestore rules tests need the emulator, so only CI runs
-# them.
+# everything Gradle checks (unit tests, the rules of quality/, ktlint and Android Lint) and the debug build. The
+# Firestore rules tests need the emulator, so only CI runs them.
 DELETED=0000000000000000000000000000000000000000
 pushes_code=false
 while read -r _ local_commit remote_ref _; do
@@ -25,9 +25,9 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 1
 fi
 
-echo "pre-push: guards, tests, ktlint, lint and the debug build"
+echo "pre-push: guards, Gradle checks and the debug build"
 if ! node --test --test-reporter=dot "tooling/**/*.test.ts" ||
-    ! gradle testDebugUnitTest :core:common:test ktlintCheck lintDebug :app:assembleDebug; then
+    ! gradle check :app:assembleDebug; then
     echo "pre-push: checks failed; nothing was pushed." >&2
     exit 1
 fi

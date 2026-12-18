@@ -50,7 +50,7 @@ place; code that could be simpler. Each finding says its file, what would go wro
 | --- | --- |
 | Claude runs a command | It does not skip the hooks, rewrite pushed history, push to the main branches, approve or merge |
 | `git commit` | The branch, the message, and the style of the Kotlin code |
-| `git push` | The branch, that nothing is left uncommitted, the tests, ktlint, Android Lint and the debug build |
+| `git push` | The branch, that nothing is left uncommitted, the tests, the rules of `quality/`, ktlint, Android Lint and the debug build |
 | Pull request | All of it again, on a clean machine, with its title and the Firestore rules tests. It cannot be merged without it |
 
 The hooks are in `.githooks/` and need [Node.js](https://nodejs.org) 24. Turn them on once per clone:
@@ -112,7 +112,10 @@ export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"     # Git Bash
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"     # PowerShell
 ```
 
+- **Everything a push checks with Gradle:** `./gradlew.bat check :app:assembleDebug`.
 - **Unit tests:** `./gradlew.bat testDebugUnitTest :core:common:test`.
+- **The rules of the repository:** `./gradlew.bat :quality:test`. They read every file that git tracks or would track,
+  and say the file, what it uses and the rule it breaks.
 - **Room migration tests:** `./gradlew.bat :core:rotation:connectedDebugAndroidTest`, with
   `ANDROID_SERIAL` set to the emulator's (`emulator-5554`) so no real phone is touched. They need
   a device, so neither the hooks nor CI run them: run them whenever the schema changes.

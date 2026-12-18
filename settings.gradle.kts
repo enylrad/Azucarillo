@@ -48,3 +48,6 @@ include(":feature:home")
 include(":feature:settings")
 include(":feature:sites")
 include(":feature:update")
+
+// Only tests: what the repository must always hold.
+include(":quality")

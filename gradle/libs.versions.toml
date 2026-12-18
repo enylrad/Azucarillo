@@ -31,6 +31,7 @@ zxing = "3.5.4"
 codeScanner = "16.1.0"
 ktlintGradle = "14.2.0"
 ktlint = "1.8.0"
+konsist = "1.0.0-beta.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -82,6 +83,7 @@ kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit"
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 # Gradle plugins as libraries, for the build-logic convention plugins.

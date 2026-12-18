@@ -58,7 +58,7 @@ if (-not $env:JAVA_HOME) {
     $jbr = "C:\Program Files\Android\Android Studio\jbr"
     if (Test-Path $jbr) { $env:JAVA_HOME = $jbr }
 }
-& .\gradlew.bat testDebugUnitTest :core:common:test :app:assembleRelease
+& .\gradlew.bat testDebugUnitTest :core:common:test :quality:test :app:assembleRelease
 if ($LASTEXITCODE -ne 0) { throw "Tests or assembleRelease failed" }
 $apk = "app/build/outputs/apk/release/app-release.apk"
 if (-not (Test-Path $apk)) { throw "No signed APK at $apk (is keystore.properties complete?)" }
