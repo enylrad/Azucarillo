@@ -41,7 +41,7 @@ checked on the emulator: the highlighted side and point match the child's real l
 ## Checklist
 
 - [ ] One topic, about 400 hand-written lines at most
-- [ ] Every commit passes the checks on its own
+- [ ] Every commit is one topic
 - [ ] The tests fail if the behavior breaks
 - [ ] I read the whole diff as if somebody else had written it: no debug leftovers or unused imports
 - [ ] No real data about the child, also in the screenshots
