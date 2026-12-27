@@ -109,7 +109,8 @@ Kotlin and Jetpack Compose, `minSdk` 26.
 - **The rotation rules are pure Kotlin** in `core:rotation/model`, fully unit-tested.
 - Hilt with KSP, type-safe Navigation Compose, DataStore and Room, Firestore for parent mode.
 - **Checked on every pull request:** unit tests, the rules of the architecture, ktlint, Android Lint, the
-  debug build and the Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook.
+  debug build and the Firestore rules tests run in CI, and the same Gradle checks in a pre-push hook
+  when more than documents change.
 
 The [architecture](docs/ARCHITECTURE.md), the conventions and the [release process](docs/RELEASING.md) are written down:
 [CLAUDE.md](CLAUDE.md) says where each thing is.

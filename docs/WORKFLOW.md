@@ -50,7 +50,7 @@ place; code that could be simpler. Each finding says its file, what would go wro
 | --- | --- |
 | Claude runs a command | It does not skip the hooks, rewrite pushed history, push to the main branches, approve or merge |
 | `git commit` | The branch, the message, and the style of the Kotlin code |
-| `git push` | The branch, that nothing is left uncommitted, the tests, the rules of `quality/`, ktlint, Android Lint and the debug build |
+| `git push` | The branch, that nothing is left uncommitted, the tests, the rules of `quality/`, ktlint, Android Lint and the debug build. If only documents change, just the guards' tests |
 | Pull request | All of it again, on a clean machine, with its title and the Firestore rules tests. It cannot be merged without it |
 
 The hooks are in `.githooks/` and need [Node.js](https://nodejs.org) 24. Turn them on once per clone:
